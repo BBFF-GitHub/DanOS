@@ -3,6 +3,7 @@ import Card from '../components/Card'
 import PageHeader from '../components/PageHeader'
 import Btn from '../components/Btn'
 import { Plus, Trash2, Pencil, Upload, X, RefreshCw, AlertCircle } from 'lucide-react'
+import { tint } from 'bennett-tech-css/tint.js'
 
 // ─── Category config ──────────────────────────────────────────────
 const DEFAULT_CATEGORIES = [
@@ -204,7 +205,7 @@ function TxRow({ tx, cats, accounts, onCategoryChange, onDelete }) {
   const ci   = catInfo(cats, tx.category)
   return (
     <div style={{display:'flex',alignItems:'center',gap:'12px',padding:'9px 14px',borderBottom:'1px solid var(--border)'}}>
-      <div style={{width:34,height:34,borderRadius:'10px',background:ci.color+'22',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'15px',flexShrink:0}}>{ci.icon}</div>
+      <div style={{width:34,height:34,borderRadius:'var(--radius)',background:tint(ci.color, 13),display:'flex',alignItems:'center',justifyContent:'center',fontSize:'15px',flexShrink:0}}>{ci.icon}</div>
       <div style={{flex:1,minWidth:0}}>
         <p style={{fontSize:'13px',fontWeight:500,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{tx.description}</p>
         <p style={{fontSize:'11px',color:'var(--text-muted)'}}>
@@ -220,7 +221,7 @@ function TxRow({ tx, cats, accounts, onCategoryChange, onDelete }) {
       >
         {cats.map(c=><option key={c.name} value={c.name}>{c.icon} {c.name}</option>)}
       </select>
-      <span style={{fontSize:'14px',fontWeight:700,color:isIn?'var(--success)':'var(--danger)',minWidth:80,textAlign:'right',flexShrink:0}}>
+      <span style={{fontSize:'14px',fontWeight:700,color:isIn?'var(--success-text)':'var(--danger-text)',minWidth:80,textAlign:'right',flexShrink:0}}>
         {isIn?'+':''}{gbp(tx.amount)}
       </span>
       <button onClick={()=>onDelete(tx.id)} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)',flexShrink:0,padding:'2px'}}><Trash2 size={13}/></button>
@@ -427,8 +428,8 @@ export default function FinancePage({ financeData, setFinanceData }) {
 
       {/* ══ IMPORT MODAL ══ */}
       {importModal&&(
-        <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.6)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:200}}>
-          <div style={{background:'var(--bg-card)',borderRadius:'var(--radius-lg)',padding:'28px',width:700,maxWidth:'92vw',maxHeight:'85vh',overflowY:'auto'}}>
+        <div className="bt-modal">
+          <div className="bt-modal__panel" style={{ '--bt-modal-width': '700px' }}>
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'16px'}}>
               <h2 style={{fontFamily:'var(--font-display)',fontSize:'18px',fontWeight:600}}>Import bank statement</h2>
               <button onClick={()=>{setImportModal(false);setImportPreview([]);setImportError('');setShowMapping(false);setRawHeaders([]);setRawRows([])}} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)'}}><X size={18}/></button>
@@ -445,7 +446,7 @@ export default function FinancePage({ financeData, setFinanceData }) {
                   <p style={{fontSize:'12px',color:'var(--text-muted)',marginBottom:'6px'}}>Detected columns in your file:</p>
                   <div style={{display:'flex',flexWrap:'wrap',gap:'6px',marginBottom:'12px'}}>
                     {rawHeaders.map((h,i)=>(
-                      <span key={i} style={{fontSize:'11px',padding:'3px 8px',borderRadius:'4px',background:'var(--bg-input)',color:'var(--text-secondary)'}}>{i}: {h||'(blank)'}</span>
+                      <span key={i} style={{fontSize:'11px',padding:'3px 8px',borderRadius:'var(--radius)',background:'var(--bg-input)',color:'var(--text-secondary)'}}>{i}: {h||'(blank)'}</span>
                     ))}
                   </div>
                 </div>
@@ -470,7 +471,7 @@ export default function FinancePage({ financeData, setFinanceData }) {
                   ))}
                 </div>
 
-                {importError&&<div style={{padding:'12px',background:'var(--danger-soft)',borderRadius:'var(--radius-sm)',color:'var(--danger)',fontSize:'13px',marginBottom:'12px'}}>{importError}</div>}
+                {importError&&<div style={{padding:'12px',background:'var(--danger-soft)',borderRadius:'var(--radius-sm)',color:'var(--danger-text)',fontSize:'13px',marginBottom:'12px'}}>{importError}</div>}
 
                 <div style={{display:'flex',gap:'8px'}}>
                   <Btn onClick={applyManualMapping}>Apply mapping &amp; preview</Btn>
@@ -489,11 +490,11 @@ export default function FinancePage({ financeData, setFinanceData }) {
                     Your file needs a header row, plus a <strong>Date</strong> column and either an <strong>Amount</strong> column, or separate <strong>Money In</strong> / <strong>Money Out</strong> columns. Column names don't need to match exactly  -  DanOS looks for common variations (Date, Transaction Date, Description, Narrative, Amount, Debit, Credit, Paid In, Paid Out, etc).
                   </p>
                   <div style={{overflowX:'auto'}}>
-                    <table style={{borderCollapse:'collapse',width:'100%',fontSize:'11px'}}>
+                    <table className="bt-table bt-table--compact">
                       <thead>
-                        <tr style={{borderBottom:'1px solid var(--border)'}}>
+                        <tr>
                           {['Date','Description','Amount'].map(h=>(
-                            <th key={h} style={{padding:'5px 8px',textAlign:'left',color:'var(--text-muted)',fontWeight:600}}>{h}</th>
+                            <th key={h}>{h}</th>
                           ))}
                         </tr>
                       </thead>
@@ -503,8 +504,8 @@ export default function FinancePage({ financeData, setFinanceData }) {
                           ['03/03/2025','SALARY PAYMENT','2150.00'],
                           ['05/03/2025','NETFLIX.COM','-8.99'],
                         ].map((row,i)=>(
-                          <tr key={i} style={{borderBottom:'1px solid var(--border)'}}>
-                            {row.map((c,j)=><td key={j} style={{padding:'5px 8px',color:'var(--text-secondary)',fontFamily:'monospace'}}>{c}</td>)}
+                          <tr key={i}>
+                            {row.map((c,j)=><td key={j} style={{padding:'5px 8px',color:'var(--text-secondary)',fontFamily:'var(--bt-font-mono)'}}>{c}</td>)}
                           </tr>
                         ))}
                       </tbody>
@@ -540,12 +541,12 @@ export default function FinancePage({ financeData, setFinanceData }) {
                   <p style={{fontSize:'13px',color:'var(--text-muted)'}}>or drag and drop your bank export here</p>
                   <input ref={fileRef} type="file" accept=".csv,.txt" onChange={handleFile} style={{display:'none'}}/>
                 </div>
-                {importError&&<div style={{padding:'12px',background:'var(--danger-soft)',borderRadius:'var(--radius-sm)',color:'var(--danger)',fontSize:'13px',display:'flex',gap:'8px',alignItems:'flex-start'}}><AlertCircle size={15} style={{flexShrink:0,marginTop:1}}/>{importError}</div>}
+                {importError&&<div style={{padding:'12px',background:'var(--danger-soft)',borderRadius:'var(--radius-sm)',color:'var(--danger-text)',fontSize:'13px',display:'flex',gap:'8px',alignItems:'flex-start'}}><AlertCircle size={15} style={{flexShrink:0,marginTop:1}}/>{importError}</div>}
               </div>
             ):(
               <div>
                 <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'12px'}}>
-                  <p style={{fontSize:'14px',color:'var(--text-secondary)'}}><strong style={{color:'var(--success)'}}>{importPreview.length} transactions</strong> found  -  check categories before importing:</p>
+                  <p style={{fontSize:'14px',color:'var(--text-secondary)'}}><strong style={{color:'var(--success-text)'}}>{importPreview.length} transactions</strong> found  -  check categories before importing:</p>
                   <div style={{display:'flex',gap:'6px'}}>
                     <Btn size="sm" variant="secondary" onClick={()=>{setImportPreview([]);fileRef.current.value=''}}>← Back</Btn>
                     {rawHeaders.length>0&&<Btn size="sm" variant="ghost" onClick={()=>{setImportPreview([]);setShowMapping(true)}}>Remap columns</Btn>}
@@ -559,7 +560,7 @@ export default function FinancePage({ financeData, setFinanceData }) {
                       <select value={t.category} onChange={e=>updatePreviewCategory(t.id,e.target.value)} style={{fontSize:'11px',padding:'2px 5px',width:120,flexShrink:0}}>
                         {categories.map(c=><option key={c.name} value={c.name}>{c.icon} {c.name}</option>)}
                       </select>
-                      <span style={{fontSize:'13px',fontWeight:700,color:t.amount>0?'var(--success)':'var(--danger)',minWidth:72,textAlign:'right',flexShrink:0}}>
+                      <span style={{fontSize:'13px',fontWeight:700,color:t.amount>0?'var(--success-text)':'var(--danger-text)',minWidth:72,textAlign:'right',flexShrink:0}}>
                         {t.amount>0?'+':''}{gbp(t.amount)}
                       </span>
                     </div>
@@ -591,11 +592,11 @@ export default function FinancePage({ financeData, setFinanceData }) {
             {/* Stat cards */}
             <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(175px,1fr))',gap:'12px',marginBottom:'20px'}}>
               {[
-                {label:'Total balance',     val:Object.values(accBalances).reduce((a,b)=>a+b,0), color:'var(--accent)', sub:`across ${accounts.length} account${accounts.length!==1?'s':''}`},
-                {label:'Spent this month', val:summary.spending, color:'var(--danger)',  sub:`vs ${gbp(summary.pSpending)} last month`},
-                {label:'Income this month',val:summary.income,   color:'var(--success)', sub:`vs ${gbp(summary.pIncome)} last month`},
-                {label:'Net this month',   val:summary.income-summary.spending, color:summary.income>=summary.spending?'var(--success)':'var(--danger)', sub:'income minus spending'},
-                {label:'Total transactions',val:transactions.length, color:'var(--accent)', sub:`${thisMo.length} this month`},
+                {label:'Total balance',     val:Object.values(accBalances).reduce((a,b)=>a+b,0), color:'var(--accent-text)', sub:`across ${accounts.length} account${accounts.length!==1?'s':''}`},
+                {label:'Spent this month', val:summary.spending, color:'var(--danger-text)',  sub:`vs ${gbp(summary.pSpending)} last month`},
+                {label:'Income this month',val:summary.income,   color:'var(--success-text)', sub:`vs ${gbp(summary.pIncome)} last month`},
+                {label:'Net this month',   val:summary.income-summary.spending, color:summary.income>=summary.spending?'var(--success-text)':'var(--danger-text)', sub:'income minus spending'},
+                {label:'Total transactions',val:transactions.length, color:'var(--accent-text)', sub:`${thisMo.length} this month`},
               ].map(s=>(
                 <Card key={s.label} style={{padding:'16px'}}>
                   <p style={{fontSize:'11px',color:'var(--text-muted)',fontWeight:600,textTransform:'uppercase',letterSpacing:'0.06em',marginBottom:'8px'}}>{s.label}</p>
@@ -622,8 +623,8 @@ export default function FinancePage({ financeData, setFinanceData }) {
                             <span style={{fontSize:'12px',fontWeight:500}}>{c.name}</span>
                             <span style={{fontSize:'12px',fontWeight:700}}>{gbp(c.spent)}</span>
                           </div>
-                          <div style={{height:4,background:'var(--bg-badge)',borderRadius:2,overflow:'hidden'}}>
-                            <div style={{height:'100%',width:`${(c.spent/summary.spending)*100}%`,background:c.color,borderRadius:2}}/>
+                          <div style={{height:4,background:'var(--bg-badge)',borderRadius:'var(--radius)',overflow:'hidden'}}>
+                            <div style={{height:'100%',width:`${(c.spent/summary.spending)*100}%`,background:c.color,borderRadius:'var(--radius)'}}/>
                           </div>
                         </div>
                       </div>
@@ -639,7 +640,7 @@ export default function FinancePage({ financeData, setFinanceData }) {
                 <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:'14px',flexWrap:'wrap',gap:'8px'}}>
                   <h3 style={{fontFamily:'var(--font-display)',fontSize:'15px',fontWeight:600}}>Account balances</h3>
                   <p style={{fontSize:'13px',color:'var(--text-secondary)'}}>
-                    Total: <strong style={{fontFamily:'var(--font-display)',fontSize:'16px',color:'var(--accent)'}}>{gbp(Object.values(accBalances).reduce((a,b)=>a+b,0))}</strong>
+                    Total: <strong style={{fontFamily:'var(--font-display)',fontSize:'16px',color:'var(--accent-text)'}}>{gbp(Object.values(accBalances).reduce((a,b)=>a+b,0))}</strong>
                   </p>
                 </div>
                 <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))',gap:'10px'}}>
@@ -649,7 +650,7 @@ export default function FinancePage({ financeData, setFinanceData }) {
                       <div key={a.name} style={{padding:'14px 16px',background:'var(--bg-input)',borderRadius:'var(--radius)',borderLeft:`3px solid ${a.type==='credit'?'var(--danger)':a.type==='savings'?'var(--success)':'var(--accent)'}`}}>
                         <p style={{fontSize:'12px',color:'var(--text-muted)',marginBottom:'4px'}}>{a.institution||a.type}</p>
                         <p style={{fontSize:'14px',fontWeight:600,marginBottom:'4px'}}>{a.name}</p>
-                        <p style={{fontFamily:'var(--font-display)',fontSize:'20px',fontWeight:700,color:bal<0?'var(--danger)':'var(--success)'}}>{gbp(bal)}</p>
+                        <p style={{fontFamily:'var(--font-display)',fontSize:'20px',fontWeight:700,color:bal<0?'var(--danger-text)':'var(--success-text)'}}>{gbp(bal)}</p>
                         <p style={{fontSize:'11px',color:'var(--text-muted)',marginTop:'2px'}}>calculated from transactions</p>
                       </div>
                     )
@@ -662,7 +663,7 @@ export default function FinancePage({ financeData, setFinanceData }) {
             <Card>
               <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'12px'}}>
                 <h3 style={{fontFamily:'var(--font-display)',fontSize:'15px',fontWeight:600}}>Recent transactions</h3>
-                <button onClick={()=>setTab('transactions')} style={{fontSize:'12px',color:'var(--accent)',background:'none',border:'none',cursor:'pointer'}}>View all →</button>
+                <button onClick={()=>setTab('transactions')} style={{fontSize:'12px',color:'var(--accent-text)',background:'none',border:'none',cursor:'pointer'}}>View all →</button>
               </div>
               <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'0'}}>
                 {[...transactions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10).map(t=>(
@@ -772,13 +773,13 @@ export default function FinancePage({ financeData, setFinanceData }) {
                       <button onClick={()=>setBudgets(prev=>prev.filter(x=>x.category!==b.category))} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)'}}><Trash2 size={14}/></button>
                     </div>
                     <div style={{display:'flex',justifyContent:'space-between',marginBottom:'6px'}}>
-                      <span style={{fontSize:'13px',color:'var(--text-secondary)'}}>Spent: <strong style={{color:over?'var(--danger)':'var(--text-primary)'}}>{gbp(b.spent)}</strong></span>
-                      <span style={{fontSize:'13px',fontWeight:700,color:pct>100?'var(--danger)':pct>80?'var(--warning)':'var(--success)'}}>{pct}%</span>
+                      <span style={{fontSize:'13px',color:'var(--text-secondary)'}}>Spent: <strong style={{color:over?'var(--danger-text)':'var(--text-primary)'}}>{gbp(b.spent)}</strong></span>
+                      <span style={{fontSize:'13px',fontWeight:700,color:pct>100?'var(--danger-text)':pct>80?'var(--warning)':'var(--success-text)'}}>{pct}%</span>
                     </div>
-                    <div style={{height:6,background:'var(--bg-badge)',borderRadius:3,overflow:'hidden'}}>
-                      <div style={{height:'100%',width:`${Math.min(pct,100)}%`,background:over?'var(--danger)':'var(--success)',borderRadius:3,transition:'width 0.3s'}}/>
+                    <div style={{height:6,background:'var(--bg-badge)',borderRadius:'var(--radius)',overflow:'hidden'}}>
+                      <div style={{height:'100%',width:`${Math.min(pct,100)}%`,background:over?'var(--danger)':'var(--success)',borderRadius:'var(--radius)',transition:'width 0.3s'}}/>
                     </div>
-                    {over&&<p style={{fontSize:'11px',color:'var(--danger)',marginTop:'6px'}}>Over by {gbp(b.spent-b.monthlyTarget)}</p>}
+                    {over&&<p style={{fontSize:'11px',color:'var(--danger-text)',marginTop:'6px'}}>Over by {gbp(b.spent-b.monthlyTarget)}</p>}
                   </Card>
                 )
               })}
@@ -837,13 +838,13 @@ export default function FinancePage({ financeData, setFinanceData }) {
                 return (
                   <Card key={a.id||a.name} style={{padding:'16px'}}>
                     <div style={{display:'flex',alignItems:'center',gap:'14px'}}>
-                      <div style={{width:44,height:44,borderRadius:'12px',background:a.type==='credit'?'var(--danger-soft)':a.type==='savings'?'var(--success-soft)':'var(--accent-soft)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'20px',flexShrink:0}}>
+                      <div style={{width:44,height:44,borderRadius:'var(--radius)',background:a.type==='credit'?'var(--danger-soft)':a.type==='savings'?'var(--success-soft)':'var(--accent-soft)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'20px',flexShrink:0}}>
                         {a.type==='credit'?'💳':a.type==='savings'?'🐷':'🏦'}
                       </div>
                       <div style={{flex:1}}>
                         <div style={{display:'flex',alignItems:'center',gap:'8px',marginBottom:'3px'}}>
                           <p style={{fontSize:'14px',fontWeight:600}}>{a.name}</p>
-                          <span style={{fontSize:'11px',background:'var(--bg-badge)',padding:'1px 6px',borderRadius:'4px',color:'var(--text-muted)',textTransform:'capitalize'}}>{a.type}</span>
+                          <span style={{fontSize:'11px',background:'var(--bg-badge)',padding:'1px 6px',borderRadius:'var(--radius)',color:'var(--text-muted)',textTransform:'capitalize'}}>{a.type}</span>
                         </div>
                         <p style={{fontSize:'12px',color:'var(--text-muted)'}}>{a.institution} · {txCount} transactions imported</p>
                         {isEditingBal ? (
@@ -861,17 +862,17 @@ export default function FinancePage({ financeData, setFinanceData }) {
                               const val=parseFloat(e.target.previousSibling.value)||0
                               setAccounts(prev=>prev.map(x=>(x.id||x.name)===(a.id||a.name)?{...x,startingBalance:val}:x))
                               setEditAccBalId(null)
-                            }} style={{fontSize:'11px',padding:'3px 8px',background:'var(--accent)',color:'#fff',border:'none',borderRadius:'var(--radius-sm)',cursor:'pointer'}}>Save</button>
+                            }} style={{fontSize:'11px',padding:'3px 8px',background:'var(--accent)',color:'var(--text-on-accent)',border:'none',borderRadius:'var(--radius-sm)',cursor:'pointer'}}>Save</button>
                             <button onClick={()=>setEditAccBalId(null)} style={{fontSize:'11px',padding:'3px 8px',background:'none',border:'1px solid var(--border)',borderRadius:'var(--radius-sm)',cursor:'pointer',color:'var(--text-muted)'}}>Cancel</button>
                           </div>
                         ) : (
-                          <button onClick={()=>setEditAccBalId(a.id||a.name)} style={{fontSize:'11px',color:'var(--accent)',background:'none',border:'none',cursor:'pointer',padding:'4px 0 0',display:'flex',alignItems:'center',gap:'4px'}}>
+                          <button onClick={()=>setEditAccBalId(a.id||a.name)} style={{fontSize:'11px',color:'var(--accent-text)',background:'none',border:'none',cursor:'pointer',padding:'4px 0 0',display:'flex',alignItems:'center',gap:'4px'}}>
                             <Pencil size={10}/> Starting balance: {gbp(a.startingBalance||0)}
                           </button>
                         )}
                       </div>
                       <div style={{textAlign:'right'}}>
-                        <p style={{fontFamily:'var(--font-display)',fontSize:'20px',fontWeight:700,color:bal<0?'var(--danger)':'var(--success)'}}>{gbp(bal)}</p>
+                        <p style={{fontFamily:'var(--font-display)',fontSize:'20px',fontWeight:700,color:bal<0?'var(--danger-text)':'var(--success-text)'}}>{gbp(bal)}</p>
                         <p style={{fontSize:'11px',color:'var(--text-muted)'}}>current balance</p>
                       </div>
                       <button onClick={()=>setAccounts(prev=>prev.filter(x=>(x.id||x.name)!==(a.id||a.name)))} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)',flexShrink:0}}><Trash2 size={16}/></button>

@@ -3,6 +3,7 @@ import Card from '../components/Card'
 import PageHeader from '../components/PageHeader'
 import Btn from '../components/Btn'
 import { Plus, Trash2, Pencil, ExternalLink, CheckCircle2, Circle, X, Settings, Upload, RefreshCw } from 'lucide-react'
+import { tint } from 'bennett-tech-css/tint.js'
 
 const MG_BASE = 'http://localhost:5959'
 
@@ -107,9 +108,9 @@ const DEFAULT_92 = [
 ]
 
 const EFL_LEAGUES = ['Premier League','Championship','League One','League Two']
-const LEAGUE_COLORS = { 'Premier League':'#4f6ef7', Championship:'#f59e0b', 'League One':'#22c55e', 'League Two':'#ef4444' }
+const LEAGUE_COLORS = { 'Premier League':'var(--bt-series-5)', Championship:'var(--bt-gold)', 'League One':'var(--bt-green-text)', 'League Two':'var(--bt-orange-text)' }
 
-const LC = l => LEAGUE_COLORS[l] || '#9aa0b0'
+const LC = l => LEAGUE_COLORS[l] || 'var(--bt-ink-muted)'
 
 const LEAGUE_ORDER = ['Premier League', 'Championship', 'League One', 'League Two']
 function leagueRank(l) {
@@ -190,7 +191,7 @@ function MyGroundsImport({ clubs92, visited, games, setVis, setGm }) {
       {/* App info + server status */}
       <Card>
         <div style={{display:'flex',alignItems:'flex-start',gap:'12px',flexWrap:'wrap'}}>
-          <div style={{width:40,height:40,borderRadius:10,background:'#16a34a',display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,flexShrink:0}}>⚽</div>
+          <div style={{width:40,height:40,borderRadius:'var(--radius)',background:'var(--accent)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,flexShrink:0}}>⚽</div>
           <div style={{flex:1,minWidth:200}}>
             <p style={{fontSize:'14px',fontWeight:600,marginBottom:'3px'}}>myGrounds  -  by Andrew Brook</p>
             <p style={{fontSize:'12px',color:'var(--text-muted)',lineHeight:1.6}}>
@@ -214,10 +215,10 @@ function MyGroundsImport({ clubs92, visited, games, setVis, setGm }) {
 
       {/* Server status */}
       <div style={{display:'flex',alignItems:'center',gap:'8px',padding:'8px 12px',background:'var(--bg-input)',borderRadius:'var(--radius-sm)',fontSize:'12px'}}>
-        <span style={{color:serverOk?'var(--success)':serverOk===false?'var(--danger)':'var(--text-muted)'}}>
+        <span style={{color:serverOk?'var(--success-text)':serverOk===false?'var(--danger-text)':'var(--text-muted)'}}>
           {serverOk===null?'⟳ Checking server...':serverOk?'✅ mygrounds_server.py running':'⚠️ mygrounds_server.py not running'}
         </span>
-        {serverOk===false && <span style={{color:'var(--text-muted)'}}> -  run: <code style={{background:'var(--bg-badge)',padding:'1px 4px',borderRadius:3}}>python mygrounds_server.py</code></span>}
+        {serverOk===false && <span style={{color:'var(--text-muted)'}}> -  run: <code style={{background:'var(--bg-badge)',padding:'1px 4px',borderRadius:'var(--radius)'}}>python mygrounds_server.py</code></span>}
         <button onClick={()=>{setServerOk(null);fetch(`${MG_BASE}/health`).then(r=>r.ok?setServerOk(true):setServerOk(false)).catch(()=>setServerOk(false))}}
           style={{marginLeft:'auto',background:'none',border:'1px solid var(--border)',borderRadius:'var(--radius-sm)',cursor:'pointer',color:'var(--text-secondary)',padding:'2px 8px',fontSize:'11px'}}>
           Retry
@@ -235,7 +236,7 @@ function MyGroundsImport({ clubs92, visited, games, setVis, setGm }) {
           onChange={e=>setCsvText(e.target.value)}
           placeholder={"Paste CSV export here, or one ground/team name per line, e.g.:\n\nAnfield\nOld Trafford\nEtihad Stadium\n\nor full CSV:\n\nDate,Home,Away,Score,Ground,...\n01/09/2023,Liverpool,Newcastle,2-1,Anfield,..."}
           rows={10}
-          style={{width:'100%',fontFamily:'monospace',fontSize:'11px',padding:'8px',borderRadius:'var(--radius-sm)',border:'1px solid var(--border)',background:'var(--bg-input)',color:'var(--text-primary)',resize:'vertical',boxSizing:'border-box'}}
+          style={{width:'100%',fontFamily:'var(--bt-font-mono)',fontSize:'11px',padding:'8px',borderRadius:'var(--radius-sm)',border:'1px solid var(--border)',background:'var(--bg-input)',color:'var(--text-primary)',resize:'vertical',boxSizing:'border-box'}}
         />
         <div style={{marginTop:'10px',display:'flex',gap:'8px',flexWrap:'wrap'}}>
           <Btn onClick={doImportCsv} disabled={importing||!csvText.trim()}>
@@ -247,7 +248,7 @@ function MyGroundsImport({ clubs92, visited, games, setVis, setGm }) {
 
       {/* Message */}
       {msg && (
-        <div style={{padding:'12px 16px',borderRadius:'var(--radius-sm)',background:msg.type==='success'?'var(--success-soft)':msg.type==='error'?'var(--danger-soft)':'var(--accent-soft)',border:`1px solid ${msg.type==='success'?'var(--success)':msg.type==='error'?'var(--danger)':'var(--accent-border)'}`,fontSize:'13px',color:msg.type==='success'?'var(--success)':msg.type==='error'?'var(--danger)':'var(--text-secondary)'}}>
+        <div style={{padding:'12px 16px',borderRadius:'var(--radius-sm)',background:msg.type==='success'?'var(--success-soft)':msg.type==='error'?'var(--danger-soft)':'var(--accent-soft)',border:`1px solid ${msg.type==='success'?'var(--success)':msg.type==='error'?'var(--danger)':'var(--accent-border)'}`,fontSize:'13px',color:msg.type==='success'?'var(--success-text)':msg.type==='error'?'var(--danger-text)':'var(--text-secondary)'}}>
           {msg.text}
         </div>
       )}
@@ -272,7 +273,7 @@ function MyGroundsImport({ clubs92, visited, games, setVis, setGm }) {
                     {g.home}{g.homeScore!==''&&g.awayScore!==''?` ${g.homeScore} - ${g.awayScore} `:' vs '}{g.away}
                   </span>
                   <span style={{color:'var(--text-muted)',minWidth:110,textAlign:'right',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',flexShrink:0}}>{g.ground||' - '}</span>
-                  <span style={{fontSize:'10px',padding:'1px 6px',borderRadius:10,background:club?'var(--success-soft)':'var(--bg-badge)',color:club?'var(--success)':'var(--text-muted)',flexShrink:0,minWidth:60,textAlign:'center'}}>
+                  <span style={{fontSize:'10px',padding:'1px 6px',borderRadius:'var(--radius)',background:club?'var(--success-soft)':'var(--bg-badge)',color:club?'var(--success-text)':'var(--text-muted)',flexShrink:0,minWidth:60,textAlign:'center'}}>
                     {club?'✓ matched':'unmatched'}
                   </span>
                 </div>
@@ -402,16 +403,16 @@ export default function NinetyTwoClub({ clubData, setClubData }) {
       <Card style={{marginBottom:'20px',padding:'18px 24px'}}>
         <div style={{display:'flex',alignItems:'center',gap:'24px',flexWrap:'wrap'}}>
           <div style={{textAlign:'center'}}>
-            <p style={{fontFamily:'var(--font-display)',fontSize:'38px',fontWeight:700,color:'var(--accent)',lineHeight:1}}>{visitedCount}</p>
+            <p style={{fontFamily:'var(--font-display)',fontSize:'38px',fontWeight:700,color:'var(--accent-text)',lineHeight:1}}>{visitedCount}</p>
             <p style={{fontSize:'12px',color:'var(--text-muted)',marginTop:'4px'}}>of {clubs92.length} visited</p>
           </div>
           <div style={{flex:1,minWidth:200}}>
             <div style={{display:'flex',justifyContent:'space-between',marginBottom:'6px'}}>
               <span style={{fontSize:'13px',color:'var(--text-secondary)'}}>Overall progress</span>
-              <span style={{fontSize:'13px',fontWeight:600,color:'var(--accent)'}}>{pct}%</span>
+              <span style={{fontSize:'13px',fontWeight:600,color:'var(--accent-text)'}}>{pct}%</span>
             </div>
-            <div style={{height:10,background:'var(--bg-badge)',borderRadius:'5px',overflow:'hidden'}}>
-              <div style={{height:'100%',width:`${pct}%`,background:'linear-gradient(90deg,var(--accent),#34d974)',borderRadius:'5px',transition:'width 0.4s'}} />
+            <div style={{height:10,background:'var(--bg-badge)',borderRadius:'var(--radius)',overflow:'hidden'}}>
+              <div style={{height:'100%',width:`${pct}%`,background:'var(--accent)',borderRadius:'var(--radius)',transition:'width 0.4s'}} />
             </div>
             <div style={{display:'flex',gap:'10px',marginTop:'10px',flexWrap:'wrap'}}>
               {EFL_LEAGUES.map(l=>(
@@ -428,7 +429,7 @@ export default function NinetyTwoClub({ clubData, setClubData }) {
           </div>
           {stats && (
             <div style={{textAlign:'center'}}>
-              <p style={{fontFamily:'var(--font-display)',fontSize:'38px',fontWeight:700,color:'var(--success)',lineHeight:1}}>{stats.total}</p>
+              <p style={{fontFamily:'var(--font-display)',fontSize:'38px',fontWeight:700,color:'var(--success-text)',lineHeight:1}}>{stats.total}</p>
               <p style={{fontSize:'12px',color:'var(--text-muted)',marginTop:'4px'}}>games logged</p>
             </div>
           )}
@@ -441,11 +442,11 @@ export default function NinetyTwoClub({ clubData, setClubData }) {
           <div style={{display:'flex',gap:'8px',flexWrap:'wrap',marginBottom:'14px',alignItems:'center'}}>
             <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search club or ground…" style={{width:200}} />
             {['All',...EFL_LEAGUES,...[...new Set(clubs92.filter(c=>!EFL_LEAGUES.includes(c.league)).map(c=>c.league))]].map(l=>(
-              <button key={l} onClick={()=>setLeagueFilter(l)} style={{padding:'4px 11px',borderRadius:'20px',border:leagueFilter===l?`1px solid ${l==='All'?'var(--accent)':LC(l)}`:'1px solid var(--border)',background:leagueFilter===l?(l==='All'?'var(--accent-soft)':LC(l)+'22'):'var(--bg-card)',color:leagueFilter===l?(l==='All'?'var(--accent)':LC(l)):'var(--text-secondary)',fontSize:'12px',cursor:'pointer'}}>{l}</button>
+              <button key={l} onClick={()=>setLeagueFilter(l)} style={{padding:'4px 11px',borderRadius:'var(--radius)',border:leagueFilter===l?`1px solid ${l==='All'?'var(--accent)':LC(l)}`:'1px solid var(--border)',background:leagueFilter===l?(l==='All'?'var(--accent-soft)':tint(LC(l), 13)):'var(--bg-card)',color:leagueFilter===l?(l==='All'?'var(--accent-text)':LC(l)):'var(--text-secondary)',fontSize:'12px',cursor:'pointer'}}>{l}</button>
             ))}
             <div style={{marginLeft:'auto',display:'flex',gap:'4px'}}>
               {[['all','All'],['visited','✅ Done'],['unvisited','⬜ To go']].map(([v,lb])=>(
-                <button key={v} onClick={()=>setShowFilter(v)} style={{padding:'4px 10px',borderRadius:'20px',border:showFilter===v?'1px solid var(--accent)':'1px solid var(--border)',background:showFilter===v?'var(--accent-soft)':'var(--bg-card)',color:showFilter===v?'var(--accent)':'var(--text-secondary)',fontSize:'12px',cursor:'pointer'}}>{lb}</button>
+                <button key={v} onClick={()=>setShowFilter(v)} style={{padding:'4px 10px',borderRadius:'var(--radius)',border:showFilter===v?'1px solid var(--accent)':'1px solid var(--border)',background:showFilter===v?'var(--accent-soft)':'var(--bg-card)',color:showFilter===v?'var(--accent-text)':'var(--text-secondary)',fontSize:'12px',cursor:'pointer'}}>{lb}</button>
               ))}
             </div>
           </div>
@@ -462,7 +463,7 @@ export default function NinetyTwoClub({ clubData, setClubData }) {
                     {isV?<CheckCircle2 size={14} color="var(--success)"/>:<Circle size={14} color="var(--border)"/>}
                   </div>
                   {/* Circular initials badge */}
-                  <div style={{width:52,height:52,borderRadius:'50%',background:lc+'33',border:`2px solid ${lc}`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                  <div style={{width:52,height:52,borderRadius:'50%',background:tint(lc, 20),border:`2px solid ${lc}`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
                     <span style={{fontSize:initials.length>2?'12px':'14px',fontWeight:800,color:lc,letterSpacing:'-0.5px'}}>
                       {initials}
                     </span>
@@ -471,7 +472,7 @@ export default function NinetyTwoClub({ clubData, setClubData }) {
                     <p style={{fontSize:'12px',fontWeight:600,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{club.name}</p>
                     <p style={{fontSize:'10px',color:'var(--text-muted)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{club.ground}</p>
                   </div>
-                  <span style={{fontSize:'10px',padding:'2px 6px',borderRadius:'3px',background:lc+'22',color:lc,fontWeight:600,flexShrink:0}}>
+                  <span style={{fontSize:'10px',padding:'2px 6px',borderRadius:'var(--radius)',background:tint(lc, 13),color:lc,fontWeight:600,flexShrink:0}}>
                     {club.league==='Premier League'?'PL':club.league==='Championship'?'Ch':club.league==='League One'?'L1':club.league==='League Two'?'L2':club.league.slice(0,4)}
                   </span>
                 </div>
@@ -490,7 +491,7 @@ export default function NinetyTwoClub({ clubData, setClubData }) {
                 <div style={{display:'flex',gap:'16px',flexWrap:'wrap'}}>
                   {[['🏟️','Games logged',stats.total],['⚽','Total goals',stats.totalGoals],['📊','Avg goals/game',stats.avgGoals],['🌍','Countries',stats.countries],['📍','Grounds',stats.grounds]].map(([em,lb,val])=>(
                     <div key={lb} style={{textAlign:'center'}}>
-                      <p style={{fontSize:'20px',fontWeight:700,fontFamily:'var(--font-display)',color:'var(--accent)',lineHeight:1}}>{val}</p>
+                      <p style={{fontSize:'20px',fontWeight:700,fontFamily:'var(--font-display)',color:'var(--accent-text)',lineHeight:1}}>{val}</p>
                       <p style={{fontSize:'11px',color:'var(--text-muted)',marginTop:'2px'}}>{em} {lb}</p>
                     </div>
                   ))}
@@ -542,7 +543,7 @@ export default function NinetyTwoClub({ clubData, setClubData }) {
                   <Card key={g.id} style={{padding:'14px 16px'}}>
                     <div style={{display:'flex',alignItems:'center',gap:'14px',flexWrap:'wrap'}}>
                       <div style={{textAlign:'center',minWidth:36,flexShrink:0}}>
-                        <p style={{fontSize:'18px',fontWeight:700,fontFamily:'var(--font-display)',color:'var(--accent)',lineHeight:1}}>{d.getDate()}</p>
+                        <p style={{fontSize:'18px',fontWeight:700,fontFamily:'var(--font-display)',color:'var(--accent-text)',lineHeight:1}}>{d.getDate()}</p>
                         <p style={{fontSize:'10px',color:'var(--text-muted)',textTransform:'uppercase'}}>{d.toLocaleString('default',{month:'short'})} '{String(d.getFullYear()).slice(2)}</p>
                       </div>
                       <div style={{flex:1,minWidth:0}}>
@@ -660,7 +661,7 @@ export default function NinetyTwoClub({ clubData, setClubData }) {
                       <span style={{fontSize:'13px',fontWeight:500}}>{c.name}</span>
                       <span style={{fontSize:'12px',color:'var(--text-muted)',marginLeft:'10px'}}>{c.ground}</span>
                     </div>
-                    <span style={{fontSize:'11px',color:LC(c.league),background:LC(c.league)+'22',padding:'2px 7px',borderRadius:'4px',flexShrink:0}}>{c.league}</span>
+                    <span style={{fontSize:'11px',color:LC(c.league),background:tint(LC(c.league), 13),padding:'2px 7px',borderRadius:'var(--radius)',flexShrink:0}}>{c.league}</span>
                     {visited[c.id]&&<CheckCircle2 size={13} color="var(--success)" style={{flexShrink:0}}/>}
                     <button onClick={()=>{setEditClub(c.id);setClubEditForm({name:c.name,ground:c.ground||'',league:c.league})}} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)'}}><Pencil size={13}/></button>
                     <button onClick={()=>deleteClub(c.id)} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)'}}><Trash2 size={13}/></button>
@@ -682,20 +683,20 @@ function FixCard({ f, onEdit, onDelete, past }) {
     <Card style={{padding:'12px 16px',opacity:past?0.7:1,borderLeft:`3px solid ${LC(f.league)}`}}>
       <div style={{display:'flex',alignItems:'center',gap:'12px'}}>
         <div style={{textAlign:'center',minWidth:36,flexShrink:0}}>
-          <p style={{fontSize:'18px',fontWeight:700,fontFamily:'var(--font-display)',color:'var(--accent)',lineHeight:1}}>{d.getDate()}</p>
+          <p style={{fontSize:'18px',fontWeight:700,fontFamily:'var(--font-display)',color:'var(--accent-text)',lineHeight:1}}>{d.getDate()}</p>
           <p style={{fontSize:'10px',color:'var(--text-muted)',textTransform:'uppercase'}}>{d.toLocaleString('default',{month:'short'})}</p>
         </div>
         <div style={{flex:1,minWidth:0}}>
           <div style={{display:'flex',alignItems:'center',gap:'8px',flexWrap:'wrap'}}>
             <p style={{fontSize:'13px',fontWeight:600}}>{f.home} vs {f.away}</p>
-            {f.league&&<span style={{fontSize:'10px',padding:'2px 6px',borderRadius:'4px',background:LC(f.league)+'22',color:LC(f.league),fontWeight:600}}>{f.league}</span>}
-            {!past&&diff<=7&&<span style={{fontSize:'10px',padding:'2px 6px',borderRadius:'4px',background:'var(--warning-soft)',color:'var(--warning)',fontWeight:600}}>{diff===0?'Today!':diff===1?'Tomorrow!':`${diff}d`}</span>}
+            {f.league&&<span style={{fontSize:'10px',padding:'2px 6px',borderRadius:'var(--radius)',background:tint(LC(f.league), 13),color:LC(f.league),fontWeight:600}}>{f.league}</span>}
+            {!past&&diff<=7&&<span style={{fontSize:'10px',padding:'2px 6px',borderRadius:'var(--radius)',background:'var(--warning-soft)',color:'var(--warning)',fontWeight:600}}>{diff===0?'Today!':diff===1?'Tomorrow!':`${diff}d`}</span>}
           </div>
           {f.venue&&<p style={{fontSize:'12px',color:'var(--text-secondary)',marginTop:'2px'}}>📍 {f.venue}</p>}
           {f.notes&&<p style={{fontSize:'12px',color:'var(--text-muted)',marginTop:'2px',fontStyle:'italic'}}>{f.notes}</p>}
         </div>
         <div style={{display:'flex',gap:'4px',flexShrink:0}}>
-          {f.ticketUrl&&<a href={f.ticketUrl} target="_blank" rel="noreferrer" style={{display:'inline-flex',alignItems:'center',gap:'4px',padding:'4px 8px',borderRadius:'var(--radius-sm)',background:'var(--success-soft)',color:'var(--success)',fontSize:'12px',textDecoration:'none',border:'1px solid var(--success)',fontWeight:500}}>🎟️</a>}
+          {f.ticketUrl&&<a href={f.ticketUrl} target="_blank" rel="noreferrer" style={{display:'inline-flex',alignItems:'center',gap:'4px',padding:'4px 8px',borderRadius:'var(--radius-sm)',background:'var(--success-soft)',color:'var(--success-text)',fontSize:'12px',textDecoration:'none',border:'1px solid var(--success)',fontWeight:500}}>🎟️</a>}
           <button onClick={onEdit} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)'}}><Pencil size={13}/></button>
           <button onClick={onDelete} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)'}}><Trash2 size={13}/></button>
         </div>

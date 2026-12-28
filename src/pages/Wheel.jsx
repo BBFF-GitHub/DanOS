@@ -3,6 +3,7 @@ import Card from '../components/Card'
 import PageHeader from '../components/PageHeader'
 import Btn from '../components/Btn'
 import { Plus, Trash2, Pencil, Filter, Settings, ExternalLink, Link2 } from 'lucide-react'
+import { tint } from 'bennett-tech-css/tint.js'
 
 const DEFAULT_CATEGORIES = [
   { id: 1, name: 'Workouts & Gym',   emoji: '🏋️', color: '#f97316', entries: ['Chest & Triceps','Back & Biceps','Legs & Glutes','Shoulders & Core','Full Body HIIT','Run  -  5K','Run  -  10K','Cycling session','Yoga / Stretch','Rest day (active)'] },
@@ -180,7 +181,7 @@ function SpinWheel({ entries, onNavigate, entryRules, onResult }) {
                     textAnchor="middle" dominantBaseline="middle"
                     transform={`rotate(${labelAngle}, ${mid.x}, ${mid.y})`}
                     fill="white" fontSize={fontSize}
-                    fontWeight="700" fontFamily="Inter, sans-serif"
+                    fontWeight="700" fontFamily="var(--font-display)"
                     style={{ pointerEvents: 'none', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.6))' }}
                   >{label}</text>
                 </g>
@@ -195,15 +196,7 @@ function SpinWheel({ entries, onNavigate, entryRules, onResult }) {
       <button
         onClick={spin}
         disabled={spinning}
-        style={{
-          padding: '16px 56px', borderRadius: '40px',
-          background: spinning ? 'var(--bg-badge)' : 'var(--accent)',
-          color: spinning ? 'var(--text-muted)' : '#fff',
-          fontSize: '18px', fontWeight: 700, border: 'none', cursor: spinning ? 'not-allowed' : 'pointer',
-          fontFamily: 'var(--font-display)', letterSpacing: '-0.2px',
-          boxShadow: spinning ? 'none' : '0 4px 20px rgba(79,110,247,0.45)',
-          transition: 'background 0.2s, box-shadow 0.2s',
-        }}
+        className="bt-btn bt-btn--accent bt-btn--lg"
       >{spinning ? 'Spinning…' : '🎡  Spin!'}</button>
 
       {landed && !spinning && (() => {
@@ -230,12 +223,9 @@ function SpinWheel({ entries, onNavigate, entryRules, onResult }) {
             <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '6px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>You landed on</p>
             <p style={{ fontSize: '22px', fontWeight: 700, fontFamily: 'var(--font-display)', color: 'var(--text-primary)', marginBottom: redirect ? '14px' : '0' }}>{landed}</p>
             {redirect && (
-              <button
-                onClick={handleGo}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', padding: '9px 20px', borderRadius: '20px', background: 'var(--accent)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: 600 }}
-              >
+              <Btn onClick={handleGo}>
                 <ExternalLink size={13} /> {btnLabel}
-              </button>
+              </Btn>
             )}
           </div>
         )
@@ -255,7 +245,7 @@ function EmojiPicker({ value, onChange }) {
         style={{ width: 52, height: 38, borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', background: 'var(--bg-input)', fontSize: '22px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
       >{value || '🎯'}</button>
       {open && (
-        <div style={{ position: 'absolute', top: 44, left: 0, zIndex: 50, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: '12px', width: 280, boxShadow: 'var(--shadow-md)' }}>
+        <div style={{ position: 'absolute', top: 44, left: 0, zIndex: 50, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: '12px', width: 280, boxShadow: 'var(--bt-shadow-lines)' }}>
           <input
             value={custom}
             onChange={e => setCustom(e.target.value)}
@@ -350,11 +340,11 @@ export default function WheelPage({ wheelData, setWheelData, onNavigate }) {
           <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Filter by category</span>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-          <button onClick={() => setActiveFilter('all')} style={{ padding: '5px 14px', borderRadius: '20px', border: activeFilter === 'all' ? '1px solid var(--accent)' : '1px solid var(--border)', background: activeFilter === 'all' ? 'var(--accent-soft)' : 'var(--bg-input)', color: activeFilter === 'all' ? 'var(--accent)' : 'var(--text-secondary)', fontSize: '12px', fontWeight: activeFilter === 'all' ? 600 : 400, cursor: 'pointer' }}>
+          <button onClick={() => setActiveFilter('all')} style={{ padding: '5px 14px', borderRadius: 'var(--radius)', border: activeFilter === 'all' ? '1px solid var(--accent)' : '1px solid var(--border)', background: activeFilter === 'all' ? 'var(--accent-soft)' : 'var(--bg-input)', color: activeFilter === 'all' ? 'var(--accent-text)' : 'var(--text-secondary)', fontSize: '12px', fontWeight: activeFilter === 'all' ? 600 : 400, cursor: 'pointer' }}>
             All ({categories.reduce((a, c) => a + c.entries.length, 0)})
           </button>
           {categories.map(cat => (
-            <button key={cat.id} onClick={() => setActiveFilter(cat.id)} style={{ padding: '5px 14px', borderRadius: '20px', border: activeFilter === cat.id ? `1px solid ${cat.color}` : '1px solid var(--border)', background: activeFilter === cat.id ? cat.color + '22' : 'var(--bg-input)', color: activeFilter === cat.id ? cat.color : 'var(--text-secondary)', fontSize: '12px', fontWeight: activeFilter === cat.id ? 600 : 400, cursor: 'pointer' }}>
+            <button key={cat.id} onClick={() => setActiveFilter(cat.id)} style={{ padding: '5px 14px', borderRadius: 'var(--radius)', border: activeFilter === cat.id ? `1px solid ${cat.color}` : '1px solid var(--border)', background: activeFilter === cat.id ? tint(cat.color, 13) : 'var(--bg-input)', color: activeFilter === cat.id ? cat.color : 'var(--text-secondary)', fontSize: '12px', fontWeight: activeFilter === cat.id ? 600 : 400, cursor: 'pointer' }}>
               {cat.emoji} {cat.name} ({cat.entries.length})
             </button>
           ))}
@@ -383,7 +373,7 @@ export default function WheelPage({ wheelData, setWheelData, onNavigate }) {
                       <p style={{ fontSize: '12px', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{h.result}</p>
                       <p style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{h.filter} · {h.time}</p>
                     </div>
-                    {i === 0 && <span style={{ fontSize: '10px', background: 'var(--accent-soft)', color: 'var(--accent)', padding: '2px 6px', borderRadius: '4px', fontWeight: 600 }}>Latest</span>}
+                    {i === 0 && <span style={{ fontSize: '10px', background: 'var(--accent-soft)', color: 'var(--accent-text)', padding: '2px 6px', borderRadius: 'var(--radius)', fontWeight: 600 }}>Latest</span>}
                   </div>
                 ))}
               </div>
@@ -462,10 +452,10 @@ export default function WheelPage({ wheelData, setWheelData, onNavigate }) {
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 10px', background: 'var(--accent-soft)' }}>
                             <div style={{ flex: 1, minWidth: 0 }}>
                               <p style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '1px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{entry}</p>
-                              <p style={{ fontSize: '11px', color: 'var(--accent)' }}>→ {pageOpt?.label}{rule.params?.year ? ` · ${rule.params.year}` : ''}{rule.params?.group ? ` · ${rule.params.group}` : ''}</p>
+                              <p style={{ fontSize: '11px', color: 'var(--accent-text)' }}>→ {pageOpt?.label}{rule.params?.year ? ` · ${rule.params.year}` : ''}{rule.params?.group ? ` · ${rule.params.group}` : ''}</p>
                             </div>
                             <button onClick={() => setEditingEntry(isEditing ? null : entry)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: '2px 4px', fontSize: '11px' }}>{isEditing ? '▲' : '✏️'}</button>
-                            <button onClick={() => setEntryRule(entry, '', {})} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--danger)', padding: '2px 4px' }}><Trash2 size={13}/></button>
+                            <button onClick={() => setEntryRule(entry, '', {})} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--danger-text)', padding: '2px 4px' }}><Trash2 size={13}/></button>
                           </div>
                           {isEditing && (
                             <div style={{ padding: '10px', background: 'var(--bg-card)', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -515,7 +505,7 @@ export default function WheelPage({ wheelData, setWheelData, onNavigate }) {
                     onChange={e => setNewCatForm(f => ({ ...f, color: e.target.value }))}
                     style={{ width: 48, height: 32, border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '2px', cursor: 'pointer', background: 'var(--bg-input)' }}
                   />
-                  <span style={{ fontSize: '12px', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>{newCatForm.color}</span>
+                  <span style={{ fontSize: '12px', color: 'var(--text-secondary)', fontFamily: 'var(--bt-font-mono)' }}>{newCatForm.color}</span>
                   <div style={{ width: 24, height: 24, borderRadius: '50%', background: newCatForm.color, border: '1px solid var(--border)', flexShrink: 0 }} />
                 </div>
                 <div style={{ display: 'flex', gap: '6px' }}>

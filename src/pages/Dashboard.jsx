@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react'
-import GridLayout from 'react-grid-layout'
+import GridLayout from 'react-grid-layout/legacy'
 import 'react-grid-layout/css/styles.css'
 import 'react-resizable/css/styles.css'
 import Card from '../components/Card'
@@ -125,10 +125,10 @@ function StatsTile({events,ideas,shoppingLists,pickmeups,cfg,fontSize,onNavigate
   const todayE=events.filter(e=>{const d=new Date(e.date);return d.toDateString()===now.toDateString()})
   const needed=shoppingLists.reduce((a,l)=>a+l.items.filter(i=>!i.checked).length,0)
   const stats=[
-    {key:'events',  label:"Today",    value:todayE.length, sub:todayE[0]?.title||'Nothing on', color:'var(--accent)',  page:'calendar'},
+    {key:'events',  label:"Today",    value:todayE.length, sub:todayE[0]?.title||'Nothing on', color:'var(--accent-text)',  page:'calendar'},
     {key:'ideas',   label:'Ideas',    value:ideas.length,  sub:'on the wall',                  color:'var(--warning)', page:'ideas'},
-    {key:'shopping',label:'Shopping', value:needed,        sub:'items needed',                 color:'var(--success)', page:'shopping'},
-    {key:'pickmeups',label:'Uplifts', value:pickmeups.length,sub:'saved',                      color:'var(--danger)',  page:'pickmeup'},
+    {key:'shopping',label:'Shopping', value:needed,        sub:'items needed',                 color:'var(--success-text)', page:'shopping'},
+    {key:'pickmeups',label:'Uplifts', value:pickmeups.length,sub:'saved',                      color:'var(--danger-text)',  page:'pickmeup'},
   ].filter(s=>cfg.show?.includes(s.key))
   return (
     <div style={{display:'grid',gridTemplateColumns:`repeat(${Math.min(stats.length,4)},1fr)`,gap:'10px'}}>
@@ -174,7 +174,7 @@ function UpcomingTile({events,cfg,fontSize,onNavigate,onlyBirthdays=false}){
             <p style={{fontSize,flex:1,fontWeight:500,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
               {ev.type==='birthday'&&ev.turningAge?`${ev.title} turns ${ordinal(ev.turningAge)}`:ev.title}
             </p>
-            <span style={{fontSize:'11px',fontWeight:600,color:ev.diff<=3?'var(--warning)':'var(--text-muted)',background:'var(--bg-badge)',padding:'2px 5px',borderRadius:3,flexShrink:0}}>{label}</span>
+            <span style={{fontSize:'11px',fontWeight:600,color:ev.diff<=3?'var(--warning)':'var(--text-muted)',background:'var(--bg-badge)',padding:'2px 5px',borderRadius:'var(--radius)',flexShrink:0}}>{label}</span>
           </button>
         )
       })}
@@ -222,14 +222,14 @@ function ClubTile({clubData,cfg,fontSize,onNavigate}){
       {/* Stats row */}
       <div style={{display:'flex',alignItems:'center',gap:'12px'}}>
         <div>
-          <p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'var(--accent)',lineHeight:1}}>
+          <p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'var(--accent-text)',lineHeight:1}}>
             {visited}<span style={{fontSize:'12px',color:'var(--text-muted)',fontFamily:'var(--font-body)'}}>/92</span>
           </p>
           <p style={{fontSize:'11px',color:'var(--text-muted)'}}>grounds visited</p>
         </div>
         <div style={{flex:1}}>
-          <div style={{height:6,background:'var(--bg-badge)',borderRadius:3,overflow:'hidden'}}>
-            <div style={{height:'100%',width:`${pct}%`,background:'var(--success)',borderRadius:3}}/>
+          <div style={{height:6,background:'var(--bg-badge)',borderRadius:'var(--radius)',overflow:'hidden'}}>
+            <div style={{height:'100%',width:`${pct}%`,background:'var(--success)',borderRadius:'var(--radius)'}}/>
           </div>
           <p style={{fontSize:'11px',color:'var(--text-muted)',marginTop:'2px'}}>{pct}% complete</p>
         </div>
@@ -237,7 +237,7 @@ function ClubTile({clubData,cfg,fontSize,onNavigate}){
 
       {/* Legend */}
       <div style={{display:'flex',gap:'10px',flexWrap:'wrap'}}>
-        {[['Premier League','#4f6ef7'],['Championship','#f59e0b'],['League One','#22c55e'],['League Two','#ef4444']].map(([l,c])=>(
+        {[['Premier League','var(--bt-series-5)'],['Championship','var(--bt-gold)'],['League One','var(--bt-green-text)'],['League Two','var(--bt-orange-text)']].map(([l,c])=>(
           <div key={l} style={{display:'flex',alignItems:'center',gap:'4px'}}>
             <div style={{width:8,height:8,borderRadius:'50%',background:c,flexShrink:0}}/>
             <span style={{fontSize:'10px',color:'var(--text-muted)'}}>{l.replace('League ','L').replace('Premier ','PL').replace('Championship','Champ')}</span>
@@ -263,7 +263,7 @@ function ClubTile({clubData,cfg,fontSize,onNavigate}){
 function F1Tile({cfg,fontSize}){
   const [summary,setSummary]=useState(undefined)
   const [offline,setOffline]=useState(false)
-  const linkStyle={fontSize:'12px',color:'var(--accent)',background:'none',border:'none',cursor:'pointer',padding:'0'}
+  const linkStyle={fontSize:'12px',color:'var(--accent-text)',background:'none',border:'none',cursor:'pointer',padding:'0'}
 
   useEffect(()=>{
     const controller=new AbortController()
@@ -290,8 +290,8 @@ function F1Tile({cfg,fontSize}){
     <div>
       <p style={{fontSize:'11px',color:'var(--text-muted)',fontWeight:600,textTransform:'uppercase',marginBottom:'8px'}}>{summary.year}</p>
       <div style={{display:'flex',gap:'14px',marginBottom:'10px'}}>
-        {cfg.showWins&&<div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'#fbbf24',lineHeight:1}}>{summary.wins}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Wins</p></div>}
-        {cfg.showPodiums&&<div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'var(--accent)',lineHeight:1}}>{summary.podiums}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Pods</p></div>}
+        {cfg.showWins&&<div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'var(--bt-gold)',lineHeight:1}}>{summary.wins}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Wins</p></div>}
+        {cfg.showPodiums&&<div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'var(--accent-text)',lineHeight:1}}>{summary.podiums}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Pods</p></div>}
         <div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,lineHeight:1}}>{summary.racesDone}{summary.racesTotal>0?`/${summary.racesTotal}`:''}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Races</p></div>
       </div>
       {cfg.showLastRace&&summary.lastCircuit&&<p style={{fontSize,color:'var(--text-secondary)',marginBottom:'6px'}}>Last: {summary.lastCircuit} P{summary.lastPosition}</p>}
@@ -312,8 +312,8 @@ function FitnessTile({fitnessData,cfg,fontSize,onNavigate}){
     <div>
       <p style={{fontSize:'11px',color:'var(--text-muted)',fontWeight:600,textTransform:'uppercase',marginBottom:'8px'}}>This {cfg.period==='month'?'month':'week'}</p>
       <div style={{display:'flex',gap:'14px',marginBottom:'10px'}}>
-        <div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'var(--success)',lineHeight:1}}>{recent.length}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Sessions</p></div>
-        {dur>0&&<div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'var(--accent)',lineHeight:1}}>{Math.round(dur/60)}h</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Active</p></div>}
+        <div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'var(--success-text)',lineHeight:1}}>{recent.length}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Sessions</p></div>
+        {dur>0&&<div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'var(--accent-text)',lineHeight:1}}>{Math.round(dur/60)}h</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Active</p></div>}
         {dist>0&&<div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'var(--warning)',lineHeight:1}}>{Math.round(dist*10)/10}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>km</p></div>}
       </div>
       {last&&<p style={{fontSize,color:'var(--text-secondary)',marginBottom:'6px'}}>{tm[last.type]||'💪'} {new Date(last.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</p>}
@@ -341,16 +341,16 @@ function FinanceTile({financeData,cfg,fontSize,onNavigate}){
     <div>
       <p style={{fontSize:'11px',color:'var(--text-muted)',fontWeight:600,textTransform:'uppercase',marginBottom:'8px'}}>This month</p>
       <div style={{display:'flex',gap:'12px',flexWrap:'wrap',marginBottom:'12px'}}>
-        {cfg.showIncome&&<div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'var(--success)',lineHeight:1}}>{gbp(income)}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>In</p></div>}
-        {cfg.showSpend&&<div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'var(--danger)',lineHeight:1}}>{gbp(spend)}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Out</p></div>}
-        {cfg.showNet&&<div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:income>=spend?'var(--success)':'var(--danger)',lineHeight:1}}>{gbp(income-spend)}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Net</p></div>}
+        {cfg.showIncome&&<div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'var(--success-text)',lineHeight:1}}>{gbp(income)}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>In</p></div>}
+        {cfg.showSpend&&<div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'var(--danger-text)',lineHeight:1}}>{gbp(spend)}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Out</p></div>}
+        {cfg.showNet&&<div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:income>=spend?'var(--success-text)':'var(--danger-text)',lineHeight:1}}>{gbp(income-spend)}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Net</p></div>}
       </div>
 
       {accounts.length>0 && (
         <>
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:'6px'}}>
             <p style={{fontSize:'11px',color:'var(--text-muted)',fontWeight:600,textTransform:'uppercase'}}>Accounts</p>
-            <p style={{fontSize:'12px',color:'var(--text-secondary)'}}>Total: <strong style={{color:'var(--accent)'}}>{gbp(totalBalance)}</strong></p>
+            <p style={{fontSize:'12px',color:'var(--text-secondary)'}}>Total: <strong style={{color:'var(--accent-text)'}}>{gbp(totalBalance)}</strong></p>
           </div>
           <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:'6px'}}>
             {accounts.map(a=>{
@@ -358,7 +358,7 @@ function FinanceTile({financeData,cfg,fontSize,onNavigate}){
               return (
                 <div key={a.name} style={{padding:'6px 8px',background:'var(--bg-input)',borderRadius:'var(--radius-sm)',borderLeft:`3px solid ${a.type==='credit'?'var(--danger)':a.type==='savings'?'var(--success)':'var(--accent)'}`,minWidth:0}}>
                   <p style={{fontSize:'10px',fontWeight:600,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{a.name}</p>
-                  <p style={{fontFamily:'var(--font-display)',fontSize:'13px',fontWeight:700,color:bal<0?'var(--danger)':'var(--success)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{gbp(bal)}</p>
+                  <p style={{fontFamily:'var(--font-display)',fontSize:'13px',fontWeight:700,color:bal<0?'var(--danger-text)':'var(--success-text)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{gbp(bal)}</p>
                 </div>
               )
             })}
@@ -457,10 +457,10 @@ export default function Dashboard({events,ideas,shoppingLists,pickmeups,clubData
   return (
     <div>
       {/* Header */}
-      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'20px',flexWrap:'wrap',gap:'10px'}}>
+      <div className="bt-page-header">
         <div>
-          <h1 style={{fontFamily:'var(--font-display)',fontSize:'26px',fontWeight:700,lineHeight:1,marginBottom:'4px'}}>{greeting}, Dan 👋</h1>
-          <p style={{fontSize:'13px',color:'var(--text-secondary)'}}>{now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p>
+          <h1 className="bt-page-header__title">{greeting}, Dan 👋</h1>
+          <p className="bt-page-header__subtitle">{now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p>
         </div>
         <div style={{display:'flex',gap:'8px'}}>
           {hasOldF1Data()&&<Btn variant="secondary" size="sm" onClick={exportOldF1Data}>⬇ Export F1 Sim data</Btn>}
@@ -485,7 +485,7 @@ export default function Dashboard({events,ideas,shoppingLists,pickmeups,clubData
 
       {/* Edit mode hint */}
       {editing&&(
-        <div style={{padding:'8px 12px',background:'var(--accent-soft)',borderRadius:'var(--radius)',marginBottom:'14px',fontSize:'12px',color:'var(--accent)',border:'1px solid var(--accent-border)'}}>
+        <div style={{padding:'8px 12px',background:'var(--accent-soft)',borderRadius:'var(--radius)',marginBottom:'14px',fontSize:'12px',color:'var(--accent-text)',border:'1px solid var(--accent-border)'}}>
           🖱️ <strong>Drag</strong> tiles to rearrange · <strong>Drag the bottom-right corner</strong> to resize · Click <strong>⚙️</strong> to configure content
         </div>
       )}

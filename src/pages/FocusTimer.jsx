@@ -4,6 +4,7 @@ import PageHeader from '../components/PageHeader'
 import Btn from '../components/Btn'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { Play, Pause, RotateCcw, SkipForward, Plus, Trash2, Check, X } from 'lucide-react'
+import { tint } from 'bennett-tech-css/tint.js'
 
 // ── Presets ────────────────────────────────────────────────────────
 const DEFAULT_PRESETS = [
@@ -233,7 +234,7 @@ export default function FocusTimer() {
   const total     = phase === 'work' ? preset.work*60 : phase === 'longrest' ? preset.long*60 : preset.rest*60
   const pct       = remaining / total
   const isWork    = phase === 'work'
-  const phaseColor= isWork ? '#4f6ef7' : phase === 'longrest' ? '#22c55e' : '#f97316'
+  const phaseColor= isWork ? 'var(--bt-green)' : phase === 'longrest' ? 'var(--bt-series-7)' : 'var(--bt-blue)'
   const phaseName = isWork ? 'Focus' : phase === 'longrest' ? 'Long Break' : 'Short Break'
 
   const SIZE = 240, R = 96, CX = SIZE/2
@@ -254,7 +255,7 @@ export default function FocusTimer() {
           <div style={{display:'flex',gap:'8px',flexWrap:'wrap',justifyContent:'center'}}>
             {allPresets.map(p=>(
               <button key={p.id||p.label} onClick={()=>applyPreset(p)}
-                style={{padding:'6px 16px',borderRadius:'20px',border:`1px solid ${preset.id===p.id||preset.label===p.label?phaseColor:'var(--border)'}`,background:preset.id===p.id||preset.label===p.label?phaseColor+'22':'transparent',color:preset.id===p.id||preset.label===p.label?phaseColor:'var(--text-secondary)',fontSize:'13px',cursor:'pointer',fontWeight:preset.label===p.label?600:400}}>
+                style={{padding:'6px 16px',borderRadius:'var(--radius)',border:`1px solid ${preset.id===p.id||preset.label===p.label?phaseColor:'var(--border)'}`,background:preset.id===p.id||preset.label===p.label?tint(phaseColor, 13):'transparent',color:preset.id===p.id||preset.label===p.label?phaseColor:'var(--text-secondary)',fontSize:'13px',cursor:'pointer',fontWeight:preset.label===p.label?600:400}}>
                 {p.label}
               </button>
             ))}
@@ -272,7 +273,7 @@ export default function FocusTimer() {
             </div>
           ) : (
             <div style={{display:'flex',alignItems:'center',gap:'8px',padding:'8px 14px',background:'var(--accent-soft)',borderRadius:'var(--radius)',border:'1px solid var(--accent-border)'}}>
-              <span style={{fontSize:'13px',color:'var(--accent)',fontWeight:500}}>🎯 {currentTask}</span>
+              <span style={{fontSize:'13px',color:'var(--accent-text)',fontWeight:500}}>🎯 {currentTask}</span>
               <button onClick={()=>{setCurrentTask('');setTaskInput('')}} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)',padding:'0 2px'}}><X size={13}/></button>
             </div>
           )}
@@ -309,7 +310,7 @@ export default function FocusTimer() {
               <RotateCcw size={16}/>
             </button>
             <button onClick={()=>setRunning(r=>!r)}
-              style={{background:phaseColor,border:'none',borderRadius:'50%',width:64,height:64,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:'#fff',boxShadow:`0 4px 20px ${phaseColor}66`,transition:'transform 0.1s'}}>
+              style={{background:phaseColor,border:'none',borderRadius:'50%',width:64,height:64,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:'var(--text-on-accent)',transition:'transform 0.1s'}}>
               {running ? <Pause size={26}/> : <Play size={26} style={{marginLeft:3}}/>}
             </button>
             <button onClick={skip} title="Skip phase"
@@ -341,7 +342,7 @@ export default function FocusTimer() {
                   <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'6px'}}>
                     {[['chime','🎵 Chime'],['bell','🔔 Bell'],['pulse','📳 Pulse'],['silent','🔇 Silent']].map(([val,label])=>(
                       <button key={val} onClick={()=>setTimerData(td=>({...td,ringStyle:val}))}
-                        style={{padding:'8px',borderRadius:'var(--radius-sm)',border:`1px solid ${(timerData.ringStyle||'chime')===val?'var(--accent)':'var(--border)'}`,background:(timerData.ringStyle||'chime')===val?'var(--accent-soft)':'transparent',color:(timerData.ringStyle||'chime')===val?'var(--accent)':'var(--text-secondary)',cursor:'pointer',fontSize:'12px',fontWeight:(timerData.ringStyle||'chime')===val?600:400}}>
+                        style={{padding:'8px',borderRadius:'var(--radius-sm)',border:`1px solid ${(timerData.ringStyle||'chime')===val?'var(--accent)':'var(--border)'}`,background:(timerData.ringStyle||'chime')===val?'var(--accent-soft)':'transparent',color:(timerData.ringStyle||'chime')===val?'var(--accent-text)':'var(--text-secondary)',cursor:'pointer',fontSize:'12px',fontWeight:(timerData.ringStyle||'chime')===val?600:400}}>
                         {label}
                       </button>
                     ))}
@@ -387,7 +388,7 @@ export default function FocusTimer() {
                   {timerData.customPresets.map((p,i)=>(
                     <div key={i} style={{display:'flex',alignItems:'center',gap:'8px',fontSize:'12px',padding:'4px 0'}}>
                       <span style={{flex:1}}>{p.label}  -  {p.work}m focus / {p.rest}m break</span>
-                      <button onClick={()=>setTimerData(td=>({...td,customPresets:(td.customPresets||[]).filter((_,j)=>j!==i)}))} style={{background:'none',border:'none',cursor:'pointer',color:'var(--danger)'}}><Trash2 size={12}/></button>
+                      <button onClick={()=>setTimerData(td=>({...td,customPresets:(td.customPresets||[]).filter((_,j)=>j!==i)}))} style={{background:'none',border:'none',cursor:'pointer',color:'var(--danger-text)'}}><Trash2 size={12}/></button>
                     </div>
                   ))}
                 </div>
@@ -406,7 +407,7 @@ export default function FocusTimer() {
               ].map(([em,label,val])=>(
                 <div key={label} style={{textAlign:'center',padding:'10px',background:'var(--bg-input)',borderRadius:'var(--radius-sm)'}}>
                   <p style={{fontSize:'18px',marginBottom:'2px'}}>{em}</p>
-                  <p style={{fontFamily:'var(--font-display)',fontSize:'16px',fontWeight:700,color:'var(--accent)'}}>{val}</p>
+                  <p style={{fontFamily:'var(--font-display)',fontSize:'16px',fontWeight:700,color:'var(--accent-text)'}}>{val}</p>
                   <p style={{fontSize:'10px',color:'var(--text-muted)'}}>{label}</p>
                 </div>
               ))}
@@ -421,7 +422,7 @@ export default function FocusTimer() {
               <div style={{display:'flex',flexDirection:'column',gap:'4px',maxHeight:280,overflowY:'auto'}}>
                 {(timerData.taskLog||[]).slice(0,20).map((entry,i)=>(
                   <div key={i} style={{display:'flex',alignItems:'center',gap:'8px',padding:'6px 8px',background:'var(--bg-input)',borderRadius:'var(--radius-sm)',fontSize:'12px'}}>
-                    <span style={{color:'var(--accent)',flexShrink:0}}>⏱ {entry.mins}m</span>
+                    <span style={{color:'var(--accent-text)',flexShrink:0}}>⏱ {entry.mins}m</span>
                     <span style={{flex:1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{entry.task}</span>
                     <span style={{color:'var(--text-muted)',flexShrink:0,fontSize:'10px'}}>{entry.date}</span>
                   </div>

@@ -6,14 +6,15 @@ import { RefreshCw, Trophy, Zap, Target, ChevronRight, Check, X, Plus, Trash2, P
 import { getQuestion, getBankSize, QUESTION_BANK } from '../quizData'
 import { getChallengeTopics, getChallengeBank, getDualModeQuestions } from '../quizChallenges'
 import { useLocalStorage } from '../hooks/useLocalStorage'
+import { tint } from 'bennett-tech-css/tint.js'
 
 // ─── Topic config ──────────────────────────────────────────────────
 const TOPICS = [
-  { id:'f1_winners',       label:'F1 Race Winners',   emoji:'🏎️', color:'#ef4444', description:'Who won each Grand Prix from 1993 to present' },
-  { id:'f1_general',       label:'F1 General',         emoji:'🏁', color:'#f97316', description:'Constructors, records, champions, circuits' },
-  { id:'football_english', label:'English Football',   emoji:'⚽', color:'#4f6ef7', description:'Premier League, EFL, FA Cup history' },
-  { id:'football_world',   label:'World Cup',          emoji:'🌍', color:'#22c55e', description:'FIFA World Cup history  -  all tournaments' },
-  { id:'mixed',            label:'Mixed Bag',          emoji:'🎲', color:'#a78bfa', description:'All topics combined  -  keep you on your toes' },
+  { id:'f1_winners',       label:'F1 Race Winners',   emoji:'🏎️', color:'var(--bt-orange-text)', description:'Who won each Grand Prix from 1993 to present' },
+  { id:'f1_general',       label:'F1 General',         emoji:'🏁', color:'var(--bt-series-9)', description:'Constructors, records, champions, circuits' },
+  { id:'football_english', label:'English Football',   emoji:'⚽', color:'var(--bt-series-5)', description:'Premier League, EFL, FA Cup history' },
+  { id:'football_world',   label:'World Cup',          emoji:'🌍', color:'var(--bt-green-text)', description:'FIFA World Cup history  -  all tournaments' },
+  { id:'mixed',            label:'Mixed Bag',          emoji:'🎲', color:'var(--bt-series-7)', description:'All topics combined  -  keep you on your toes' },
 ]
 
 const MODES = [
@@ -235,7 +236,7 @@ function ChallengeMode({ topic: preSelectedTopic, onBack, quizStats, setQuizStat
       />
       <div style={{display:'flex',gap:'10px',alignItems:'center',marginBottom:'16px'}}>
         <span style={{fontSize:'12px',color:'var(--text-muted)'}}>Challenge {total+1}</span>
-        <span style={{fontSize:'13px',fontWeight:700,color:'var(--success)',marginLeft:'auto'}}>✓ {score}</span>
+        <span style={{fontSize:'13px',fontWeight:700,color:'var(--success-text)',marginLeft:'auto'}}>✓ {score}</span>
       </div>
 
       <Card style={{maxWidth:700,padding:'28px'}}>
@@ -271,7 +272,7 @@ function ChallengeMode({ topic: preSelectedTopic, onBack, quizStats, setQuizStat
                 <div key={label} style={{padding:'10px 14px',background:i%2===0?'var(--bg-card)':'var(--bg-input)',borderBottom:'1px solid var(--border)'}}>
                   <p style={{fontSize:'10px',color:'var(--text-muted)',fontWeight:600,textTransform:'uppercase',letterSpacing:'0.05em',marginBottom:'3px'}}>{label}</p>
                   <div style={{display:'flex',alignItems:'center',gap:'8px'}}>
-                    {cc&&<img src={`https://flagcdn.com/w40/${cc}.png`} alt={val||''} style={{height:14,borderRadius:2,flexShrink:0}} onError={e=>e.target.style.display='none'}/>}
+                    {cc&&<img src={`https://flagcdn.com/w40/${cc}.png`} alt={val||''} style={{height:14,borderRadius:'var(--radius)',flexShrink:0}} onError={e=>e.target.style.display='none'}/>}
                     <p style={{fontSize:'13px',color:'var(--text-primary)',lineHeight:1.4}}>{val}</p>
                   </div>
                 </div>
@@ -280,7 +281,7 @@ function ChallengeMode({ topic: preSelectedTopic, onBack, quizStats, setQuizStat
                 <p style={{fontSize:'10px',color:'var(--text-muted)',fontWeight:600,textTransform:'uppercase',letterSpacing:'0.05em',marginBottom:'6px'}}>🏆 Achievements</p>
                 <div style={{display:'flex',flexWrap:'wrap',gap:'5px'}}>
                   {challenge.profile.achievements?.map((a,i)=>(
-                    <span key={i} style={{fontSize:'11px',padding:'2px 8px',borderRadius:10,background:'var(--warning-soft)',color:'var(--warning)',fontWeight:500}}>{a}</span>
+                    <span key={i} style={{fontSize:'11px',padding:'2px 8px',borderRadius:'var(--radius)',background:'var(--warning-soft)',color:'var(--warning)',fontWeight:500}}>{a}</span>
                   ))}
                 </div>
               </div>
@@ -318,7 +319,7 @@ function ChallengeMode({ topic: preSelectedTopic, onBack, quizStats, setQuizStat
                 {challenge.year&&<span style={{fontSize:'13px',color:'var(--text-muted)'}}>{challenge.year}</span>}
               </div>
               <div style={{display:'flex',justifyContent:'center',marginBottom:'12px'}}>
-                <div style={{background:'#3d8b3d',borderRadius:6,position:'relative',overflow:'hidden',width:280,boxSizing:'border-box'}}>
+                <div style={{background:'#3d8b3d',borderRadius:'var(--radius)',position:'relative',overflow:'hidden',width:280,boxSizing:'border-box'}}>
                   {/* Grass stripes */}
                   {Array.from({length:8}).map((_,i)=>(
                     <div key={i} style={{position:'absolute',top:0,bottom:0,left:`${i*12.5}%`,width:'12.5%',background:i%2===0?'#3a8b3a':'#3d8b3d',pointerEvents:'none'}}/>
@@ -394,7 +395,7 @@ function ChallengeMode({ topic: preSelectedTopic, onBack, quizStats, setQuizStat
                 <datalist id={`podium-suggestions-${i}`}>
                   {podiumOptions.map(p=><option key={p} value={p}/>)}
                 </datalist>
-                {submitted&&<p style={{fontSize:'11px',color:answers[i]?.toLowerCase()===challenge.positions[i]?.toLowerCase()?'var(--success)':'var(--danger)',marginTop:'3px'}}>{answers[i]?.toLowerCase()===challenge.positions[i]?.toLowerCase()?'✓ Correct!':'✗ Was: '+challenge.positions[i]}</p>}
+                {submitted&&<p style={{fontSize:'11px',color:answers[i]?.toLowerCase()===challenge.positions[i]?.toLowerCase()?'var(--success-text)':'var(--danger-text)',marginTop:'3px'}}>{answers[i]?.toLowerCase()===challenge.positions[i]?.toLowerCase()?'✓ Correct!':'✗ Was: '+challenge.positions[i]}</p>}
               </div>
             ))}
           </div>
@@ -419,10 +420,10 @@ function ChallengeMode({ topic: preSelectedTopic, onBack, quizStats, setQuizStat
               const isSelected = input===opt
               let bg='var(--bg-input)', border='var(--border)', color='var(--text-primary)'
               if (submitted) {
-                if (isCorrect) { bg='var(--success-soft)'; border='var(--success)'; color='var(--success)' }
-                else if (isSelected&&!isCorrect) { bg='var(--danger-soft)'; border='var(--danger)'; color='var(--danger)' }
+                if (isCorrect) { bg='var(--success-soft)'; border='var(--success)'; color='var(--success-text)' }
+                else if (isSelected&&!isCorrect) { bg='var(--danger-soft)'; border='var(--danger)'; color='var(--danger-text)' }
               } else if (isSelected) {
-                bg='var(--accent-soft)'; border='var(--accent)'; color='var(--accent)'
+                bg='var(--accent-soft)'; border='var(--accent)'; color='var(--accent-text)'
               }
               return (
                 <button key={opt} onClick={()=>!submitted&&setInput(opt)}
@@ -443,10 +444,10 @@ function ChallengeMode({ topic: preSelectedTopic, onBack, quizStats, setQuizStat
                 const isSelected = input===opt
                 let bg='var(--bg-input)', border='var(--border)', color='var(--text-primary)'
                 if (submitted) {
-                  if (isCorrect) { bg='var(--success-soft)'; border='var(--success)'; color='var(--success)' }
-                  else if (isSelected) { bg='var(--danger-soft)'; border='var(--danger)'; color='var(--danger)' }
+                  if (isCorrect) { bg='var(--success-soft)'; border='var(--success)'; color='var(--success-text)' }
+                  else if (isSelected) { bg='var(--danger-soft)'; border='var(--danger)'; color='var(--danger-text)' }
                 } else if (isSelected) {
-                  bg='var(--accent-soft)'; border='var(--accent)'; color='var(--accent)'
+                  bg='var(--accent-soft)'; border='var(--accent)'; color='var(--accent-text)'
                 }
                 return (
                   <button key={opt} onClick={()=>!submitted&&setInput(opt)}
@@ -471,7 +472,7 @@ function ChallengeMode({ topic: preSelectedTopic, onBack, quizStats, setQuizStat
         {/* Result feedback */}
         {submitted&&(
           <div style={{padding:'12px 14px',borderRadius:'var(--radius-sm)',background:correct?'var(--success-soft)':'var(--danger-soft)',border:`1px solid ${correct?'var(--success)':'var(--danger)'}`,marginBottom:'16px'}}>
-            <p style={{fontSize:'14px',fontWeight:700,color:correct?'var(--success)':'var(--danger)',marginBottom:'4px'}}>{correct?'✅ Correct!':'❌ Not quite'}</p>
+            <p style={{fontSize:'14px',fontWeight:700,color:correct?'var(--success-text)':'var(--danger-text)',marginBottom:'4px'}}>{correct?'✅ Correct!':'❌ Not quite'}</p>
             {!correct&&challenge.type!=='podium'&&<p style={{fontSize:'13px',color:'var(--text-secondary)',marginBottom:'4px'}}>Answer: <strong>{challenge.a}</strong></p>}
             {challenge.f&&<p style={{fontSize:'12px',color:'var(--text-muted)',fontStyle:'italic'}}>💡 {challenge.f}</p>}
           </div>
@@ -553,13 +554,13 @@ function AiGenerator({ topicId, isChallengeTopic, onAdd }) {
 
   return (
     <div style={{display:'inline-flex',flexDirection:'column',gap:'8px'}}>
-      <Btn size="sm" variant="secondary" onClick={generate} disabled={generating} style={{background:'linear-gradient(135deg,#7c3aed22,#4f6ef722)',borderColor:'#7c3aed66'}}>
+      <Btn size="sm" variant="secondary" onClick={generate} disabled={generating}>
         {generating ? '⟳ Generating...' : '✨ Generate with AI'}
       </Btn>
-      {error && <p style={{fontSize:'11px',color:'var(--danger)',maxWidth:300}}>{error}</p>}
+      {error && <p style={{fontSize:'11px',color:'var(--danger-text)',maxWidth:300}}>{error}</p>}
       {preview && (
-        <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.6)',zIndex:100,display:'flex',alignItems:'center',justifyContent:'center',padding:'20px'}}>
-          <div style={{background:'var(--bg-card)',borderRadius:'var(--radius)',padding:'24px',maxWidth:600,width:'100%',maxHeight:'80vh',overflowY:'auto',boxShadow:'0 20px 60px rgba(0,0,0,0.4)'}}>
+        <div className="bt-modal">
+          <div className="bt-modal__panel" style={{ '--bt-modal-width': '600px' }}>
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'16px'}}>
               <h3 style={{fontFamily:'var(--font-display)',fontSize:'16px',fontWeight:700}}>✨ AI Generated  -  Review & Add</h3>
               <button onClick={()=>{setPreview(null);setSelected([])}} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)'}}><X size={16}/></button>
@@ -572,8 +573,8 @@ function AiGenerator({ topicId, isChallengeTopic, onAdd }) {
                   <div key={i} onClick={()=>setSelected(s=>s.includes(i)?s.filter(x=>x!==i):[...s,i])}
                     style={{padding:'12px',borderRadius:'var(--radius-sm)',border:`1px solid ${isSel?'var(--accent)':'var(--border)'}`,background:isSel?'var(--accent-soft)':'var(--bg-input)',cursor:'pointer',transition:'all 0.15s'}}>
                     <div style={{display:'flex',gap:'8px',alignItems:'flex-start'}}>
-                      <div style={{width:16,height:16,borderRadius:3,border:`2px solid ${isSel?'var(--accent)':'var(--border)'}`,background:isSel?'var(--accent)':'transparent',flexShrink:0,marginTop:2,display:'flex',alignItems:'center',justifyContent:'center'}}>
-                        {isSel&&<Check size={10} color="#fff"/>}
+                      <div style={{width:16,height:16,borderRadius:'var(--radius)',border:`2px solid ${isSel?'var(--accent)':'var(--border)'}`,background:isSel?'var(--accent)':'transparent',flexShrink:0,marginTop:2,display:'flex',alignItems:'center',justifyContent:'center'}}>
+                        {isSel&&<Check size={10} color="var(--text-on-accent)"/>}
                       </div>
                       <div style={{flex:1,minWidth:0}}>
                         {q.type==='player_profile' ? (
@@ -589,7 +590,7 @@ function AiGenerator({ topicId, isChallengeTopic, onAdd }) {
                         ) : (
                           <>
                             <p style={{fontSize:'12px',fontWeight:500,marginBottom:'2px'}}>{q.q}</p>
-                            <p style={{fontSize:'11px',color:'var(--success)'}}>✓ {q.a}</p>
+                            <p style={{fontSize:'11px',color:'var(--success-text)'}}>✓ {q.a}</p>
                           </>
                         )}
                       </div>
@@ -750,7 +751,7 @@ export default function QuizPage() {
                 style={{display:'flex',alignItems:'center',gap:'12px',padding:'12px',borderRadius:'var(--radius)',border:`1px solid ${active?'var(--accent)':'var(--border)'}`,background:active?'var(--accent-soft)':'transparent',cursor:'pointer',textAlign:'left'}}>
                 <span style={{fontSize:'24px',flexShrink:0}}>{m.emoji}</span>
                 <div style={{flex:1,minWidth:0}}>
-                  <p style={{fontSize:'13px',fontWeight:600,color:active?'var(--accent)':'var(--text-primary)'}}>{m.label}</p>
+                  <p style={{fontSize:'13px',fontWeight:600,color:active?'var(--accent-text)':'var(--text-primary)'}}>{m.label}</p>
                   <p style={{fontSize:'11px',color:'var(--text-muted)',lineHeight:1.4}}>{m.description}</p>
                 </div>
                 {active&&<Check size={14} color="var(--accent)" style={{flexShrink:0}}/>}
@@ -772,7 +773,7 @@ export default function QuizPage() {
               const active = topic?.id===t.id
               return (
                 <button key={t.id} onClick={()=>setTopic(t)}
-                  style={{display:'flex',alignItems:'center',gap:'12px',padding:'12px',borderRadius:'var(--radius)',border:`1px solid ${active?t.color:'var(--border)'}`,background:active?t.color+'18':'transparent',cursor:'pointer',textAlign:'left'}}>
+                  style={{display:'flex',alignItems:'center',gap:'12px',padding:'12px',borderRadius:'var(--radius)',border:`1px solid ${active?t.color:'var(--border)'}`,background:active?tint(t.color, 9):'transparent',cursor:'pointer',textAlign:'left'}}>
                   <span style={{fontSize:'22px',flexShrink:0}}>{t.emoji}</span>
                   <div style={{flex:1,minWidth:0}}>
                     <p style={{fontSize:'13px',fontWeight:600,color:active?t.color:'var(--text-primary)'}}>{t.label}</p>
@@ -828,9 +829,9 @@ export default function QuizPage() {
         {/* Headline stats */}
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(140px,1fr))',gap:'12px',marginBottom:'20px'}}>
           {[
-            ['🎯','Attempts',quizStats.length,'var(--accent)'],
-            ['✅','Avg score',`${overallPct}%`,'var(--success)'],
-            ['🔥','Best streak',Math.max(0,...quizStats.filter(s=>s.mode==='endless').map(s=>s.score)),'#fbbf24'],
+            ['🎯','Attempts',quizStats.length,'var(--accent-text)'],
+            ['✅','Avg score',`${overallPct}%`,'var(--success-text)'],
+            ['🔥','Best streak',Math.max(0,...quizStats.filter(s=>s.mode==='endless').map(s=>s.score)),'var(--bt-gold)'],
             ['🏆','Perfect scores',quizStats.filter(s=>s.pct===100).length,'var(--warning)'],
           ].map(([em,label,val,color])=>(
             <Card key={label} style={{padding:'16px',textAlign:'center'}}>
@@ -853,8 +854,8 @@ export default function QuizPage() {
                     <span style={{fontSize:'12px',fontWeight:500}}>{t.label}</span>
                     <span style={{fontSize:'11px',color:'var(--text-muted)'}}>{t.attempts} attempts · best {t.best}%</span>
                   </div>
-                  <div style={{height:5,background:'var(--bg-badge)',borderRadius:3,overflow:'hidden'}}>
-                    <div style={{height:'100%',width:`${t.totalQs>0?Math.round(t.totalScore/t.totalQs*100):0}%`,background:t.color,borderRadius:3}}/>
+                  <div style={{height:5,background:'var(--bg-badge)',borderRadius:'var(--radius)',overflow:'hidden'}}>
+                    <div style={{height:'100%',width:`${t.totalQs>0?Math.round(t.totalScore/t.totalQs*100):0}%`,background:t.color,borderRadius:'var(--radius)'}}/>
                   </div>
                 </div>
                 <span style={{fontSize:'12px',fontWeight:700,color:t.color,minWidth:32,textAlign:'right'}}>{t.totalQs>0?Math.round(t.totalScore/t.totalQs*100):0}%</span>
@@ -877,7 +878,7 @@ export default function QuizPage() {
                       <p style={{fontSize:'11px',color:'var(--text-muted)'}}>{new Date(s.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</p>
                     </div>
                     <div style={{textAlign:'right',flexShrink:0}}>
-                      <p style={{fontFamily:'var(--font-display)',fontSize:'14px',fontWeight:700,color:s.pct>=70?'var(--success)':s.pct>=40?'var(--warning)':'var(--danger)'}}>{s.mode==='quickfire'?`${s.score}/${s.total}`:`${s.score} streak`}</p>
+                      <p style={{fontFamily:'var(--font-display)',fontSize:'14px',fontWeight:700,color:s.pct>=70?'var(--success-text)':s.pct>=40?'var(--warning)':'var(--danger-text)'}}>{s.mode==='quickfire'?`${s.score}/${s.total}`:`${s.score} streak`}</p>
                       <p style={{fontSize:'10px',color:'var(--text-muted)'}}>{s.pct}%</p>
                     </div>
                   </div>
@@ -1080,7 +1081,7 @@ export default function QuizPage() {
           <span style={{fontSize:'11px',color:'var(--text-muted)',fontWeight:600,textTransform:'uppercase',alignSelf:'center',paddingRight:4}}>Standard:</span>
           {TOPICS.filter(t=>t.id!=='mixed').map(t=>(
             <button key={t.id} onClick={()=>{setManageTopic(t);setShowForm(false);setQForm(EMPTY_Q);setEditingIdx(null)}}
-              style={{padding:'5px 12px',borderRadius:'20px',border:`1px solid ${manageTopic.id===t.id?t.color:'var(--border)'}`,background:manageTopic.id===t.id?t.color+'18':'transparent',color:manageTopic.id===t.id?t.color:'var(--text-secondary)',fontSize:'12px',cursor:'pointer',fontWeight:manageTopic.id===t.id?700:400}}>
+              style={{padding:'5px 12px',borderRadius:'var(--radius)',border:`1px solid ${manageTopic.id===t.id?t.color:'var(--border)'}`,background:manageTopic.id===t.id?tint(t.color, 9):'transparent',color:manageTopic.id===t.id?t.color:'var(--text-secondary)',fontSize:'12px',cursor:'pointer',fontWeight:manageTopic.id===t.id?700:400}}>
               {t.emoji} {t.label} <span style={{opacity:0.6}}>({(QUESTION_BANK[t.id]||[]).length}+{(customQs[t.id]||[]).length})</span>
             </button>
           ))}
@@ -1089,7 +1090,7 @@ export default function QuizPage() {
           <span style={{fontSize:'11px',color:'var(--text-muted)',fontWeight:600,textTransform:'uppercase',alignSelf:'center',paddingRight:4}}>Challenge:</span>
           {CTOPICS_ALL.map(t=>(
             <button key={t.id} onClick={()=>{setManageTopic(t);setShowForm(false);setQForm(EMPTY_Q);setEditingIdx(null)}}
-              style={{padding:'5px 12px',borderRadius:'20px',border:`1px solid ${manageTopic.id===t.id?t.color:'var(--border)'}`,background:manageTopic.id===t.id?t.color+'18':'transparent',color:manageTopic.id===t.id?t.color:'var(--text-secondary)',fontSize:'12px',cursor:'pointer',fontWeight:manageTopic.id===t.id?700:400}}>
+              style={{padding:'5px 12px',borderRadius:'var(--radius)',border:`1px solid ${manageTopic.id===t.id?t.color:'var(--border)'}`,background:manageTopic.id===t.id?tint(t.color, 9):'transparent',color:manageTopic.id===t.id?t.color:'var(--text-secondary)',fontSize:'12px',cursor:'pointer',fontWeight:manageTopic.id===t.id?700:400}}>
               {t.emoji} {t.label} <span style={{opacity:0.6}}>({challengeBank.length||getChallengeBank(t.id).length})</span>
             </button>
           ))}
@@ -1174,7 +1175,7 @@ export default function QuizPage() {
                     📋 Copy path
                   </button>
                 </div>
-                <p style={{fontSize:'11px',color:'var(--text-muted)'}}>Tip: In VS Code press <kbd style={{fontSize:'10px',padding:'1px 5px',borderRadius:3,border:'1px solid var(--border)',background:'var(--bg-badge)'}}>Ctrl+P</kbd> and paste the path to jump straight to the file.</p>
+                <p style={{fontSize:'11px',color:'var(--text-muted)'}}>Tip: In VS Code press <kbd style={{fontSize:'10px',padding:'1px 5px',borderRadius:'var(--radius)',border:'1px solid var(--border)',background:'var(--bg-badge)'}}>Ctrl+P</kbd> and paste the path to jump straight to the file.</p>
                 <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'10px'}}>
                   <div>
                     <label style={{fontSize:'11px',color:'var(--text-muted)',display:'block',marginBottom:'3px'}}>Squad/team name (answer) *</label>
@@ -1208,11 +1209,11 @@ export default function QuizPage() {
               /* STANDARD form  -  podium, free, multi */
               <div style={{display:'flex',flexDirection:'column',gap:'10px'}}>
                 <div>
-                  <label style={{fontSize:'11px',color:'var(--text-muted)',display:'block',marginBottom:'3px'}}>Question <span style={{color:'var(--danger)'}}>*</span></label>
+                  <label style={{fontSize:'11px',color:'var(--text-muted)',display:'block',marginBottom:'3px'}}>Question <span style={{color:'var(--danger-text)'}}>*</span></label>
                   <input value={qForm.question||''} onChange={e=>setQForm(f=>({...f,question:e.target.value}))} placeholder="e.g. Who won the 2023 British Grand Prix?" style={{width:'100%'}} autoFocus/>
                 </div>
                 <div>
-                  <label style={{fontSize:'11px',color:'var(--text-muted)',display:'block',marginBottom:'3px'}}>Answer <span style={{color:'var(--danger)'}}>*</span></label>
+                  <label style={{fontSize:'11px',color:'var(--text-muted)',display:'block',marginBottom:'3px'}}>Answer <span style={{color:'var(--danger-text)'}}>*</span></label>
                   <input value={qForm.answer||''} onChange={e=>setQForm(f=>({...f,answer:e.target.value}))} placeholder="e.g. Max Verstappen" style={{width:'100%'}}/>
                 </div>
                 <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'10px'}}>
@@ -1249,7 +1250,7 @@ export default function QuizPage() {
             {overrideCount>0&&<span style={{fontSize:'12px',color:'var(--warning)'}}>✏️ {overrideCount} built-in question{overrideCount!==1?'s':''} edited</span>}
             <div style={{display:'flex',gap:'4px',marginLeft:'auto'}}>
               {[['all','All'],['builtin','Built-in'],['custom','My questions']].map(([v,l])=>(
-                <button key={v} onClick={()=>setFilter(v)} style={{padding:'4px 10px',borderRadius:'20px',border:`1px solid ${filter===v?'var(--accent)':'var(--border)'}`,background:filter===v?'var(--accent-soft)':'transparent',color:filter===v?'var(--accent)':'var(--text-secondary)',fontSize:'12px',cursor:'pointer'}}>{l}</button>
+                <button key={v} onClick={()=>setFilter(v)} style={{padding:'4px 10px',borderRadius:'var(--radius)',border:`1px solid ${filter===v?'var(--accent)':'var(--border)'}`,background:filter===v?'var(--accent-soft)':'transparent',color:filter===v?'var(--accent-text)':'var(--text-secondary)',fontSize:'12px',cursor:'pointer'}}>{l}</button>
               ))}
             </div>
           </div>
@@ -1266,31 +1267,31 @@ export default function QuizPage() {
               <div key={i} style={{display:'flex',alignItems:'flex-start',gap:'12px',padding:'12px 14px',borderBottom:'1px solid var(--border)',background:i%2===0?'var(--bg-card)':'var(--bg-input)'}}>
                 <div style={{flex:1,minWidth:0}}>
                   <div style={{display:'flex',alignItems:'center',gap:'6px',marginBottom:'3px',flexWrap:'wrap'}}>
-                    {q._custom&&<span style={{fontSize:'10px',padding:'1px 6px',borderRadius:10,background:'var(--accent-soft)',color:'var(--accent)',fontWeight:600}}>Custom</span>}
-                    {q._overridden&&<span style={{fontSize:'10px',padding:'1px 6px',borderRadius:10,background:'var(--warning-soft)',color:'var(--warning)',fontWeight:600}}>Edited</span>}
-                    {q._challenge&&q.dual&&<span style={{fontSize:'10px',padding:'1px 6px',borderRadius:10,background:'var(--success-soft)',color:'var(--success)',fontWeight:600}}>Also in Quickfire</span>}
+                    {q._custom&&<span style={{fontSize:'10px',padding:'1px 6px',borderRadius:'var(--radius)',background:'var(--accent-soft)',color:'var(--accent-text)',fontWeight:600}}>Custom</span>}
+                    {q._overridden&&<span style={{fontSize:'10px',padding:'1px 6px',borderRadius:'var(--radius)',background:'var(--warning-soft)',color:'var(--warning)',fontWeight:600}}>Edited</span>}
+                    {q._challenge&&q.dual&&<span style={{fontSize:'10px',padding:'1px 6px',borderRadius:'var(--radius)',background:'var(--success-soft)',color:'var(--success-text)',fontWeight:600}}>Also in Quickfire</span>}
                     <p style={{fontSize:'13px',fontWeight:500}}>{q.question}</p>
                   </div>
-                  <p style={{fontSize:'12px',color:'var(--success)'}}>✓ {q.answer||q.positions?.join(' / ')}</p>
+                  <p style={{fontSize:'12px',color:'var(--success-text)'}}>✓ {q.answer||q.positions?.join(' / ')}</p>
                   {q.hint&&<p style={{fontSize:'11px',color:'var(--text-muted)'}}>💡 {q.hint}</p>}
                 </div>
                 <div style={{display:'flex',gap:'4px',flexShrink:0}}>
                   {q._challenge&&!q._custom&&(
                     <button onClick={()=>toggleDual(q._idx)}
                       title={q.dual?'Remove from Quickfire/Endless':'Add to Quickfire/Endless'}
-                      style={{background:'none',border:`1px solid ${q.dual?'var(--success)':'var(--border)'}`,cursor:'pointer',color:q.dual?'var(--success)':'var(--text-muted)',padding:'2px 5px',borderRadius:4,fontSize:'10px'}}>
+                      style={{background:'none',border:`1px solid ${q.dual?'var(--success)':'var(--border)'}`,cursor:'pointer',color:q.dual?'var(--success-text)':'var(--text-muted)',padding:'2px 5px',borderRadius:'var(--radius)',fontSize:'10px'}}>
                       {q.dual?'⚡QF':'+QF'}
                     </button>
                   )}
                   {q._custom ? (
                     <>
                       <button onClick={()=>editCustom(q,q._idx)} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)',padding:'3px'}} title="Edit"><Pencil size={13}/></button>
-                      <button onClick={()=>deleteCustom(q._idx)} style={{background:'none',border:'none',cursor:'pointer',color:'var(--danger)',padding:'3px'}} title="Delete"><Trash2 size={13}/></button>
+                      <button onClick={()=>deleteCustom(q._idx)} style={{background:'none',border:'none',cursor:'pointer',color:'var(--danger-text)',padding:'3px'}} title="Delete"><Trash2 size={13}/></button>
                     </>
                   ) : (
                     <>
                       <button onClick={()=>editBuiltIn(q)} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)',padding:'3px'}} title="Edit answer"><Pencil size={13}/></button>
-                      {q._overridden&&<button onClick={()=>resetOverride(q._idx)} style={{background:'none',border:'1px solid var(--border)',cursor:'pointer',color:'var(--text-muted)',padding:'2px 6px',borderRadius:4,fontSize:'10px'}} title="Reset to original">Reset</button>}
+                      {q._overridden&&<button onClick={()=>resetOverride(q._idx)} style={{background:'none',border:'1px solid var(--border)',cursor:'pointer',color:'var(--text-muted)',padding:'2px 6px',borderRadius:'var(--radius)',fontSize:'10px'}} title="Reset to original">Reset</button>}
                     </>
                   )}
                 </div>
@@ -1361,16 +1362,16 @@ export default function QuizPage() {
       <div style={{display:'flex',alignItems:'center',gap:'12px',marginBottom:'16px'}}>
         {progress!==null&&(
           <div style={{flex:1}}>
-            <div style={{height:6,background:'var(--bg-badge)',borderRadius:3,overflow:'hidden'}}>
-              <div style={{height:'100%',width:`${progress}%`,background:'var(--accent)',borderRadius:3,transition:'width 0.3s'}}/>
+            <div style={{height:6,background:'var(--bg-badge)',borderRadius:'var(--radius)',overflow:'hidden'}}>
+              <div style={{height:'100%',width:`${progress}%`,background:'var(--accent)',borderRadius:'var(--radius)',transition:'width 0.3s'}}/>
             </div>
             <p style={{fontSize:'11px',color:'var(--text-muted)',marginTop:'3px'}}>Question {qNum+1} of {mode.total}</p>
           </div>
         )}
         {mode.id==='endless'&&<p style={{fontSize:'12px',color:'var(--text-muted)'}}>Question {qNum+1}</p>}
         <div style={{display:'flex',gap:'10px',flexShrink:0}}>
-          <span style={{fontSize:'13px',fontWeight:700,color:'var(--success)'}}>✓ {score}</span>
-          {streak>=3&&<span style={{fontSize:'13px',fontWeight:700,color:'#fbbf24'}}>🔥 {streak}</span>}
+          <span style={{fontSize:'13px',fontWeight:700,color:'var(--success-text)'}}>✓ {score}</span>
+          {streak>=3&&<span style={{fontSize:'13px',fontWeight:700,color:'var(--bt-gold)'}}>🔥 {streak}</span>}
         </div>
       </div>
 
@@ -1409,7 +1410,7 @@ export default function QuizPage() {
 
         {submitted&&(
           <div style={{padding:'14px 16px',borderRadius:'var(--radius)',background:correct?'var(--success-soft)':'var(--danger-soft)',border:`1px solid ${correct?'var(--success)':'var(--danger)'}`,marginBottom:'16px'}}>
-            <p style={{fontSize:'15px',fontWeight:700,color:correct?'var(--success)':'var(--danger)',marginBottom:'4px'}}>
+            <p style={{fontSize:'15px',fontWeight:700,color:correct?'var(--success-text)':'var(--danger-text)',marginBottom:'4px'}}>
               {correct?'✅ Correct!':'❌ Not quite'}
             </p>
             {!correct&&<p style={{fontSize:'13px',color:'var(--text-secondary)',marginBottom:'4px'}}>The answer was: <strong>{question.answer}</strong></p>}

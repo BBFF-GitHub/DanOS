@@ -206,14 +206,14 @@ export default function ShoppingPage({ shoppingLists, setShoppingLists, pantryIt
       <div style={{display:'flex',gap:'6px',marginBottom:'20px'}}>
         <Btn variant={tab==='lists'?'primary':'secondary'} size="sm" onClick={()=>setTab('lists')}>🛒 Shopping lists</Btn>
         <Btn variant={tab==='pantry'?'primary':'secondary'} size="sm" onClick={()=>setTab('pantry')}>
-          📦 Pantry / Stock {lowStockCount>0&&<span style={{background:'var(--danger)',color:'#fff',borderRadius:'10px',padding:'1px 6px',fontSize:'10px',marginLeft:'4px'}}>{lowStockCount}</span>}
+          📦 Pantry / Stock {lowStockCount>0&&<span style={{background:'var(--danger)',color:'var(--text-on-accent)',borderRadius:'var(--radius)',padding:'1px 6px',fontSize:'10px',marginLeft:'4px'}}>{lowStockCount}</span>}
         </Btn>
       </div>
 
       {/* ── SHARE MODAL ── */}
       {shareModal && currentList && (
-        <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.6)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:200}}>
-          <div style={{background:'var(--bg-card)',borderRadius:'var(--radius-lg)',padding:'28px',width:480,maxWidth:'92vw'}}>
+        <div className="bt-modal">
+          <div className="bt-modal__panel" style={{ '--bt-modal-width': '480px' }}>
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'16px'}}>
               <h2 style={{fontFamily:'var(--font-display)',fontSize:'17px',fontWeight:600}}>Share "{currentList.name}"</h2>
               <button onClick={()=>setShareModal(false)} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)'}}><X size={18}/></button>
@@ -258,7 +258,7 @@ export default function ShoppingPage({ shoppingLists, setShoppingLists, pantryIt
               return (
                 <div key={list.id} onClick={()=>setActiveList(list.id)} style={{display:'flex',alignItems:'center',gap:'10px',padding:'10px 14px',borderRadius:'var(--radius)',background:isActive?'var(--accent-soft)':'var(--bg-card)',border:isActive?'1px solid var(--accent-border)':'1px solid var(--border)',cursor:'pointer'}}>
                   <div style={{flex:1,minWidth:0}}>
-                    <p style={{fontSize:'13px',fontWeight:500,color:isActive?'var(--accent)':'var(--text-primary)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{list.name}</p>
+                    <p style={{fontSize:'13px',fontWeight:500,color:isActive?'var(--accent-text)':'var(--text-primary)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{list.name}</p>
                     <p style={{fontSize:'11px',color:'var(--text-muted)'}}>{remaining} left · {list.items.length} total</p>
                   </div>
                   <button onClick={e=>{e.stopPropagation();deleteList(list.id)}} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)',flexShrink:0}}>
@@ -358,7 +358,7 @@ export default function ShoppingPage({ shoppingLists, setShoppingLists, pantryIt
             <input value={pantrySearch} onChange={e=>setPantrySearch(e.target.value)} placeholder="Search pantry…" style={{width:200}}/>
             <div style={{display:'flex',gap:'4px'}}>
               {[['all','All'],['low','🔴 Low stock'],['ok','✅ OK']].map(([v,l])=>(
-                <button key={v} onClick={()=>setPantryFilter(v)} style={{padding:'4px 10px',borderRadius:'20px',border:pantryFilter===v?'1px solid var(--accent)':'1px solid var(--border)',background:pantryFilter===v?'var(--accent-soft)':'transparent',color:pantryFilter===v?'var(--accent)':'var(--text-secondary)',fontSize:'12px',cursor:'pointer'}}>{l}</button>
+                <button key={v} onClick={()=>setPantryFilter(v)} style={{padding:'4px 10px',borderRadius:'var(--radius)',border:pantryFilter===v?'1px solid var(--accent)':'1px solid var(--border)',background:pantryFilter===v?'var(--accent-soft)':'transparent',color:pantryFilter===v?'var(--accent-text)':'var(--text-secondary)',fontSize:'12px',cursor:'pointer'}}>{l}</button>
               ))}
             </div>
             <span style={{fontSize:'12px',color:'var(--text-muted)',marginLeft:'auto'}}>{filteredPantry.length} items</span>
@@ -386,16 +386,16 @@ export default function ShoppingPage({ shoppingLists, setShoppingLists, pantryIt
                   {items.map(p => {
                     const isLow = (p.qty||0) < (p.minQty||1)
                     return (
-                      <div key={p.id} style={{display:'flex',alignItems:'center',gap:'12px',padding:'9px 14px',borderBottom:'1px solid var(--border)',background:isLow?'rgba(239,68,68,0.04)':'transparent'}}>
+                      <div key={p.id} style={{display:'flex',alignItems:'center',gap:'12px',padding:'9px 14px',borderBottom:'1px solid var(--border)',background:isLow?'var(--danger-soft)':'transparent'}}>
                         <div style={{flex:1,minWidth:0}}>
                           <p style={{fontSize:'13px',fontWeight:500}}>{p.name}</p>
                           <p style={{fontSize:'11px',color:'var(--text-muted)'}}>Min: {p.minQty||1}{p.unit?' '+p.unit:''}</p>
                         </div>
-                        {isLow && <span style={{fontSize:'11px',background:'var(--danger-soft)',color:'var(--danger)',padding:'2px 7px',borderRadius:'4px',fontWeight:600,flexShrink:0}}>Low stock</span>}
+                        {isLow && <span style={{fontSize:'11px',background:'var(--danger-soft)',color:'var(--danger-text)',padding:'2px 7px',borderRadius:'var(--radius)',fontWeight:600,flexShrink:0}}>Low stock</span>}
                         {/* Qty stepper */}
                         <div style={{display:'flex',alignItems:'center',gap:'4px',background:'var(--bg-badge)',borderRadius:'var(--radius-sm)',padding:'3px 6px',flexShrink:0}}>
                           <button onClick={()=>updatePantryQty(p.id,-1)} disabled={(p.qty||0)<=0} style={{background:'none',border:'none',cursor:(p.qty||0)>0?'pointer':'not-allowed',color:(p.qty||0)>0?'var(--text-primary)':'var(--text-muted)',padding:'0 4px',opacity:(p.qty||0)>0?1:0.4}}><Minus size={12}/></button>
-                          <span style={{fontSize:'13px',fontWeight:700,color:isLow?'var(--danger)':'var(--success)',minWidth:28,textAlign:'center'}}>{p.qty||0}{p.unit?' '+p.unit:''}</span>
+                          <span style={{fontSize:'13px',fontWeight:700,color:isLow?'var(--danger-text)':'var(--success-text)',minWidth:28,textAlign:'center'}}>{p.qty||0}{p.unit?' '+p.unit:''}</span>
                           <button onClick={()=>updatePantryQty(p.id,1)} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-primary)',padding:'0 4px'}}><Plus size={12}/></button>
                         </div>
                         <button onClick={()=>deletePantryItem(p.id)} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)',flexShrink:0}}><Trash2 size={13}/></button>
@@ -420,7 +420,7 @@ function ItemRow({ item, listId, onToggle, onDelete, onIncrement, onDecrement })
 
   return (
     <div style={{display:'flex',alignItems:'center',gap:'10px',padding:'9px 10px',borderRadius:'var(--radius-sm)',background:allDone?'transparent':'var(--bg-input)',opacity:allDone?0.5:1}}>
-      <button onClick={()=>onToggle(listId,item.id)} style={{background:'none',border:'none',cursor:'pointer',color:allDone?'var(--success)':'var(--text-muted)',flexShrink:0}}>
+      <button onClick={()=>onToggle(listId,item.id)} style={{background:'none',border:'none',cursor:'pointer',color:allDone?'var(--success-text)':'var(--text-muted)',flexShrink:0}}>
         {allDone ? <CheckCircle2 size={18}/> : <Circle size={18}/>}
       </button>
 
@@ -432,7 +432,7 @@ function ItemRow({ item, listId, onToggle, onDelete, onIncrement, onDecrement })
             style={{background:'none',border:'none',cursor:got>0?'pointer':'not-allowed',color:got>0?'var(--text-primary)':'var(--text-muted)',padding:'0 3px',opacity:got>0?1:0.4}}>
             <Minus size={11}/>
           </button>
-          <span style={{fontSize:'12px',fontWeight:600,color:got>=item.qtyNum?'var(--success)':'var(--text-primary)',minWidth:32,textAlign:'center'}}>
+          <span style={{fontSize:'12px',fontWeight:600,color:got>=item.qtyNum?'var(--success-text)':'var(--text-primary)',minWidth:32,textAlign:'center'}}>
             {got}/{item.qtyNum}
           </span>
           <button onClick={()=>onIncrement(listId,item.id)} disabled={got>=item.qtyNum}

@@ -57,10 +57,10 @@ export default function IdeasWall({ ideas, setIdeas }) {
             onClick={() => setFilter(tag)}
             style={{
               padding: '4px 12px',
-              borderRadius: '20px',
+              borderRadius: 'var(--radius)',
               border: filter === tag ? '1px solid var(--accent)' : '1px solid var(--border)',
               background: filter === tag ? 'var(--accent-soft)' : 'var(--bg-card)',
-              color: filter === tag ? 'var(--accent)' : 'var(--text-secondary)',
+              color: filter === tag ? 'var(--accent-text)' : 'var(--text-secondary)',
               fontSize: '12px',
               fontWeight: filter === tag ? 500 : 400,
               cursor: 'pointer',
@@ -134,7 +134,7 @@ export default function IdeasWall({ ideas, setIdeas }) {
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
-                <span style={{ fontSize: '10px', fontWeight: 600, background: 'rgba(0,0,0,0.12)', padding: '2px 8px', borderRadius: '20px', color: 'rgba(0,0,0,0.6)' }}>
+                <span style={{ fontSize: '10px', fontWeight: 600, background: 'rgba(0,0,0,0.12)', padding: '2px 8px', borderRadius: 'var(--radius)', color: 'rgba(0,0,0,0.6)' }}>
                   {idea.tag}
                 </span>
                 <div style={{ display: 'flex', gap: '4px' }}>

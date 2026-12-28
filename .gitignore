@@ -1,0 +1,23 @@
+# Node and Vite
+node_modules/
+dist/
+
+# API keys and local settings
+.env
+.env.*
+!.env.example
+
+# Strava login tokens (strava_server.py) and bank statements (scripts/)
+.strava_tokens.json
+*.csv
+*.pdf
+
+# Python
+__pycache__/
+
+# Dan Linter reports
+.dan-linter/
+
+# OS and editors
+.DS_Store
+Thumbs.db

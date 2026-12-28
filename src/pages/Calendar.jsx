@@ -3,14 +3,15 @@ import Card from '../components/Card'
 import PageHeader from '../components/PageHeader'
 import Btn from '../components/Btn'
 import { Plus, Trash2, ChevronLeft, ChevronRight, Pencil, X } from 'lucide-react'
+import { tint } from 'bennett-tech-css/tint.js'
 
 export const EVENT_TYPES = [
-  { value: 'event',    label: 'Event',    color: '#4f6ef7', emoji: '📌' },
-  { value: 'birthday', label: 'Birthday', color: '#ef4444', emoji: '🎂' },
-  { value: 'reminder', label: 'Reminder', color: '#f59e0b', emoji: '🔔' },
-  { value: 'football', label: 'Football', color: '#22c55e', emoji: '⚽' },
-  { value: 'holiday',  label: 'Holiday',  color: '#a78bfa', emoji: '✈️' },
-  { value: 'workout',  label: 'Workout',  color: '#f97316', emoji: '🏋️' },
+  { value: 'event',    label: 'Event',    color: 'var(--bt-series-5)', emoji: '📌' },
+  { value: 'birthday', label: 'Birthday', color: 'var(--bt-orange-text)', emoji: '🎂' },
+  { value: 'reminder', label: 'Reminder', color: 'var(--bt-gold)', emoji: '🔔' },
+  { value: 'football', label: 'Football', color: 'var(--bt-green-text)', emoji: '⚽' },
+  { value: 'holiday',  label: 'Holiday',  color: 'var(--bt-series-7)', emoji: '✈️' },
+  { value: 'workout',  label: 'Workout',  color: 'var(--bt-series-9)', emoji: '🏋️' },
 ]
 
 function typeInfo(type) {
@@ -197,11 +198,11 @@ function UpcomingCard({ label, emoji, events, isBirthday }) {
             return (
               <div key={e.id} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <div style={{ textAlign: 'center', minWidth: 36 }}>
-                  <div style={{ fontSize: '15px', fontWeight: 700, fontFamily: 'var(--font-display)', color: 'var(--danger)', lineHeight: 1 }}>{ordinal(turningAge)}</div>
+                  <div style={{ fontSize: '15px', fontWeight: 700, fontFamily: 'var(--font-display)', color: 'var(--danger-text)', lineHeight: 1 }}>{ordinal(turningAge)}</div>
                 </div>
                 <div style={{ flex: 1 }}>
                   <p style={{ fontSize: '13px', fontWeight: 500 }}>{e.title}</p>
-                  <p style={{ fontSize: '11px', color: daysUntil <= 7 ? 'var(--danger)' : 'var(--text-muted)' }}>
+                  <p style={{ fontSize: '11px', color: daysUntil <= 7 ? 'var(--danger-text)' : 'var(--text-muted)' }}>
                     {daysUntil === 0 ? 'Today! 🎉' : daysUntil === 1 ? 'Tomorrow!' : `In ${daysUntil} days`}
                   </p>
                 </div>
@@ -214,7 +215,7 @@ function UpcomingCard({ label, emoji, events, isBirthday }) {
           return (
             <div key={e.id} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <div style={{ textAlign: 'center', minWidth: 34 }}>
-                <div style={{ fontSize: '16px', fontWeight: 700, fontFamily: 'var(--font-display)', color: 'var(--accent)', lineHeight: 1 }}>{d.getDate()}</div>
+                <div style={{ fontSize: '16px', fontWeight: 700, fontFamily: 'var(--font-display)', color: 'var(--accent-text)', lineHeight: 1 }}>{d.getDate()}</div>
                 <div style={{ fontSize: '9px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{d.toLocaleString('default', { month: 'short' })}</div>
               </div>
               <div style={{ flex: 1 }}>
@@ -427,11 +428,11 @@ export default function CalendarPage({ events, setEvents }) {
                     onClick={() => setSelectedDate(isSel ? null : day)}
                     style={{
                       minHeight: '54px', borderRadius: 'var(--radius-sm)', padding: '4px 3px', cursor: 'pointer',
-                      background: isSel ? 'var(--accent-soft)' : hasHoliday ? 'rgba(167,139,250,0.12)' : isToday ? 'var(--bg-badge)' : 'transparent',
+                      background: isSel ? 'var(--accent-soft)' : hasHoliday ? tint('var(--bt-series-7)', 12) : isToday ? 'var(--bg-badge)' : 'transparent',
                       border: isToday ? '1px solid var(--accent-border)' : '1px solid transparent',
                     }}
                   >
-                    <span style={{ fontSize: '12px', fontWeight: isToday ? 700 : 400, color: isToday ? 'var(--accent)' : 'var(--text-primary)', display: 'block', textAlign: 'center', lineHeight: 1.6 }}>{day}</span>
+                    <span style={{ fontSize: '12px', fontWeight: isToday ? 700 : 400, color: isToday ? 'var(--accent-text)' : 'var(--text-primary)', display: 'block', textAlign: 'center', lineHeight: 1.6 }}>{day}</span>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1px', justifyContent: 'center' }}>
                       {[...new Map(dayEvents.map(e => [e.id, e])).values()].slice(0, 3).map((e) => (
                         <span key={e.id} title={e.title} style={{ fontSize: '10px', lineHeight: 1 }}>{typeInfo(e.type).emoji}</span>
@@ -469,7 +470,7 @@ export default function CalendarPage({ events, setEvents }) {
                           {isHol && <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>{formatHolidayRange(e)}</p>}
                           {!isBday && !isHol && e.allDay && <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>All day</p>}
                           {!isBday && !isHol && !e.allDay && e.time && <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>⏰ {formatTime(e)}</p>}
-                          {e.recurrence && e.recurrence !== 'none' && <p style={{ fontSize: '11px', color: 'var(--accent)', marginTop: '2px' }}>🔁 Repeats {e.recurrence}</p>}
+                          {e.recurrence && e.recurrence !== 'none' && <p style={{ fontSize: '11px', color: 'var(--accent-text)', marginTop: '2px' }}>🔁 Repeats {e.recurrence}</p>}
                           {e.notes && <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>{e.notes}</p>}
                         </div>
                         <div style={{ display: 'flex', gap: '4px', flexShrink: 0 }}>
@@ -513,7 +514,7 @@ export default function CalendarPage({ events, setEvents }) {
                             <p style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                               {dob.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
                               {' · '}
-                              <span style={{ color: daysUntil <= 14 ? 'var(--danger)' : 'var(--text-muted)' }}>
+                              <span style={{ color: daysUntil <= 14 ? 'var(--danger-text)' : 'var(--text-muted)' }}>
                                 {daysUntil === 0 ? 'Today! 🎉' : daysUntil === 1 ? 'Tomorrow!' : `${daysUntil}d away`}
                               </span>
                             </p>

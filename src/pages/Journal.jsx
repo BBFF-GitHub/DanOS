@@ -122,7 +122,7 @@ function SectionField({ section, value, onChange, readOnly }) {
                 <button key={m.value} onClick={() => onChange(m.value)}
                   style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', padding: '10px 14px', borderRadius: 'var(--radius)', border: `2px solid ${value === m.value ? 'var(--accent)' : 'var(--border)'}`, background: value === m.value ? 'var(--accent-soft)' : 'transparent', cursor: 'pointer' }}>
                   <span style={{ fontSize: '22px' }}>{m.label}</span>
-                  <span style={{ fontSize: '10px', color: value === m.value ? 'var(--accent)' : 'var(--text-muted)', fontWeight: value === m.value ? 600 : 400 }}>{m.desc}</span>
+                  <span style={{ fontSize: '10px', color: value === m.value ? 'var(--accent-text)' : 'var(--text-muted)', fontWeight: value === m.value ? 600 : 400 }}>{m.desc}</span>
                 </button>
               ))}
             </div>
@@ -144,7 +144,7 @@ function SectionField({ section, value, onChange, readOnly }) {
                 <button key={e.value} onClick={() => onChange(e.value)}
                   style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', padding: '10px 18px', borderRadius: 'var(--radius)', border: `2px solid ${value === e.value ? 'var(--accent)' : 'var(--border)'}`, background: value === e.value ? 'var(--accent-soft)' : 'transparent', cursor: 'pointer' }}>
                   <span style={{ fontSize: '18px' }}>{e.label}</span>
-                  <span style={{ fontSize: '10px', color: value === e.value ? 'var(--accent)' : 'var(--text-muted)', fontWeight: value === e.value ? 600 : 400 }}>{e.desc}</span>
+                  <span style={{ fontSize: '10px', color: value === e.value ? 'var(--accent-text)' : 'var(--text-muted)', fontWeight: value === e.value ? 600 : 400 }}>{e.desc}</span>
                 </button>
               ))}
             </div>
@@ -277,7 +277,7 @@ export default function Journal() {
                 const t = TEMPLATES.find(t => t.id === id)
                 return (
                   <button key={id} onClick={() => setFilterTemplate(id)}
-                    style={{ padding: '3px 10px', borderRadius: '20px', border: `1px solid ${filterTemplate === id ? 'var(--accent)' : 'var(--border)'}`, background: filterTemplate === id ? 'var(--accent-soft)' : 'transparent', color: filterTemplate === id ? 'var(--accent)' : 'var(--text-secondary)', fontSize: '11px', cursor: 'pointer', fontWeight: filterTemplate === id ? 600 : 400 }}>
+                    style={{ padding: '3px 10px', borderRadius: 'var(--radius)', border: `1px solid ${filterTemplate === id ? 'var(--accent)' : 'var(--border)'}`, background: filterTemplate === id ? 'var(--accent-soft)' : 'transparent', color: filterTemplate === id ? 'var(--accent-text)' : 'var(--text-secondary)', fontSize: '11px', cursor: 'pointer', fontWeight: filterTemplate === id ? 600 : 400 }}>
                     {id === 'all' ? 'All' : `${t?.emoji} ${t?.label}`}
                   </button>
                 )
@@ -300,7 +300,7 @@ export default function Journal() {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '3px' }}>
                       <p style={{ fontSize: '13px', fontWeight: 600 }}>{fmtDate(entry.date)}</p>
-                      <span style={{ fontSize: '11px', color: 'var(--text-muted)', padding: '1px 7px', borderRadius: 10, background: 'var(--bg-badge)' }}>{t?.label}</span>
+                      <span style={{ fontSize: '11px', color: 'var(--text-muted)', padding: '1px 7px', borderRadius: 'var(--radius)', background: 'var(--bg-badge)' }}>{t?.label}</span>
                     </div>
                     {preview && <p style={{ fontSize: '12px', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{preview.slice(0, 120)}</p>}
                   </div>
@@ -363,7 +363,7 @@ export default function Journal() {
           <div style={{ display: 'flex', gap: '8px' }}>
             <Btn variant="ghost" size="sm" onClick={() => { setScreen('list'); setCurrent(null) }}><ChevronLeft size={13}/> Back</Btn>
             <Btn variant="ghost" size="sm" onClick={() => setScreen('write')}>✏️ Edit</Btn>
-            <Btn variant="ghost" size="sm" onClick={() => deleteEntry(current.id)} style={{ color: 'var(--danger)' }}><Trash2 size={13}/></Btn>
+            <Btn variant="ghost" size="sm" onClick={() => deleteEntry(current.id)} style={{ color: 'var(--danger-text)' }}><Trash2 size={13}/></Btn>
           </div>
         }
       />

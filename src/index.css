@@ -1,123 +1,59 @@
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* DanOS styles, on top of bennett-tech-css (see main.jsx). Colours, fonts and shape all come from the library:
+   the names below just point at its --bt- tokens, so change the token, not these. */
 
 :root {
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-body: 'Inter', sans-serif;
+  --font-display: var(--bt-font-display);
+  --font-body: var(--bt-font-body);
 
-  --bg-app: #f0f2f5;
-  --bg-sidebar: #ffffff;
-  --bg-card: #ffffff;
-  --bg-card-hover: #f8f9fb;
-  --bg-input: #f0f2f5;
-  --bg-badge: #e8eaf0;
+  --bg-app: var(--bt-surface);
+  --bg-sidebar: var(--bt-surface);
+  --bg-card: var(--bt-surface-alt);
+  --bg-input: var(--bt-surface);
+  --bg-badge: var(--bt-divider);
 
-  --text-primary: #0d0f12;
-  --text-secondary: #5a6070;
-  --text-muted: #9aa0b0;
-  --text-on-accent: #ffffff;
+  --text-primary: var(--bt-ink);
+  --text-secondary: var(--bt-ink-muted);
+  --text-muted: var(--bt-ink-muted);
+  --text-on-accent: var(--bt-on-accent);
 
-  --accent: #4f6ef7;
-  --accent-hover: #3a57e8;
-  --accent-soft: #eef1fe;
-  --accent-border: #c5cffb;
+  /* Use the plain name for fills and icons, and the -text one for words: the brand green and orange are too light to
+     read as small text on white. */
+  --accent: var(--bt-green);
+  --accent-text: var(--bt-green-text);
+  --accent-soft: var(--bt-green-soft);
+  --accent-border: var(--bt-green-line);
 
-  --success: #22c55e;
-  --success-soft: #e8faf0;
-  --warning: #f59e0b;
-  --warning-soft: #fef6e4;
-  --danger: #ef4444;
-  --danger-soft: #fef2f2;
+  --success: var(--bt-green);
+  --success-text: var(--bt-green-text);
+  --success-soft: var(--bt-green-soft);
+  --warning: var(--bt-gold);
+  --warning-soft: var(--bt-gold-soft);
+  --danger: var(--bt-orange);
+  --danger-text: var(--bt-orange-text);
+  --danger-soft: var(--bt-orange-soft);
 
-  --border: #e4e7ed;
-  --border-strong: #cdd0d8;
-  --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 16px;
+  --border: var(--bt-divider);
+  --border-strong: var(--bt-ink-muted);
+  --radius-sm: var(--bt-radius);
+  --radius: var(--bt-radius);
+  --radius-lg: var(--bt-radius);
   --sidebar-width: 240px;
   --header-height: 56px;
-
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
-  --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
 
   --content-max: 1600px;
 }
 
-[data-theme="dark"] {
-  --bg-app: #0d0f14;
-  --bg-sidebar: #13161e;
-  --bg-card: #1a1d27;
-  --bg-card-hover: #1f2330;
-  --bg-input: #13161e;
-  --bg-badge: #1f2330;
+/* In the library's base layer, so its components can still set their own spacing */
+@layer bt.base {
+  body {
+    font-size: var(--bt-text-sm);
+  }
 
-  --text-primary: #eef0f5;
-  --text-secondary: #8892a4;
-  --text-muted: #555e70;
-  --text-on-accent: #ffffff;
-
-  --accent: #6b84f8;
-  --accent-hover: #7f96fa;
-  --accent-soft: #1a2040;
-  --accent-border: #2d3a70;
-
-  --success: #34d974;
-  --success-soft: #0d2a1a;
-  --warning: #fbbf24;
-  --warning-soft: #2a1e08;
-  --danger: #f87171;
-  --danger-soft: #2a0f0f;
-
-  --border: #242838;
-  --border-strong: #303548;
-
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
-  --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+  /* Pages space their own text */
+  h1, h2, h3, h4, h5, h6, p, ul, ol, pre, table {
+    margin: 0;
+  }
 }
-
-html, body, #root {
-  height: 100%;
-  font-family: var(--font-body);
-  background: var(--bg-app);
-  color: var(--text-primary);
-  font-size: 14px;
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-}
-
-button {
-  font-family: var(--font-body);
-  cursor: pointer;
-  border: none;
-  background: none;
-  color: inherit;
-}
-
-input, textarea, select {
-  font-family: var(--font-body);
-  font-size: 14px;
-  color: var(--text-primary);
-  background: var(--bg-input);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 8px 12px;
-  outline: none;
-  width: 100%;
-  transition: border-color 0.15s;
-}
-
-input:focus, textarea:focus, select:focus {
-  border-color: var(--accent);
-}
-
-input::placeholder, textarea::placeholder {
-  color: var(--text-muted);
-}
-
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
-
-* { transition: background-color 0.2s, border-color 0.2s, color 0.15s; }
 
 /* Responsive layout */
 .main-content {
@@ -178,7 +114,7 @@ input::placeholder, textarea::placeholder {
 }
 .react-resizable-handle-se::after {
   content: '⤡';
-  color: #fff;
+  color: var(--text-on-accent);
   font-size: 11px;
   position: absolute;
   right: 3px;

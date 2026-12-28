@@ -1,28 +1,29 @@
 import React, { useState, useMemo } from 'react'
 import { Sun, Moon, Settings, X, Camera, LayoutDashboard, CalendarDays, Lightbulb, ShoppingCart, Heart, Shuffle, Trophy, GraduationCap, FolderOpen, Hammer, Flag, Activity, Wallet, Gamepad2, Dumbbell, Brain, Car, Timer, NotebookPen, Sprout } from 'lucide-react'
 import Btn from '../components/Btn'
+import { tint } from 'bennett-tech-css/tint.js'
 
 const ALL_MODULES = [
-  { id: 'dashboard', label: 'Dashboard',         icon: LayoutDashboard, color: '#4f6ef7', emoji: '🖥️',  desc: 'Overview of everything',           phase: 1 },
-  { id: 'calendar',  label: 'Calendar',           icon: CalendarDays,    color: '#22c55e', emoji: '📅',  desc: 'Events & birthdays',               phase: 1 },
-  { id: 'ideas',     label: 'Ideas Wall',         icon: Lightbulb,       color: '#f59e0b', emoji: '💡',  desc: 'Your sticky thoughts',             phase: 1 },
-  { id: 'shopping',  label: 'Shopping',           icon: ShoppingCart,    color: '#34d974', emoji: '🛒',  desc: 'Lists & stock',                    phase: 1 },
-  { id: 'pickmeup',  label: 'Pick-me-up',         icon: Heart,           color: '#ff6b9d', emoji: '❤️',  desc: 'Verses & encouragement',           phase: 1 },
-  { id: 'wheel',     label: 'Wheel of Decide',    icon: Shuffle,         color: '#a78bfa', emoji: '🎡',  desc: 'Spin to pick what to do',          phase: 2 },
-  { id: '92club',    label: '92 Club',            icon: Trophy,          color: '#f59e0b', emoji: '⚽',  desc: 'Ground tracker & fixtures',        phase: 2 },
-  { id: 'coaching',  label: 'Coaching & Quals',   icon: GraduationCap,   color: '#6b84f8', emoji: '🎓',  desc: 'Qualifications tracker',           phase: 2 },
-  { id: 'projects',  label: 'My Projects',        icon: FolderOpen,      color: '#f97316', emoji: '🚀',  desc: 'Apps & project links',             phase: 2 },
-  { id: 'reno',      label: 'House Reno',         icon: Hammer,          color: '#84cc16', emoji: '🏠',  desc: 'Projects & to-do lists',           phase: 2 },
-  { id: 'f1sim',     label: 'BBFF F1 Tracker',         icon: Flag,            color: '#ef4444', emoji: '🏎️',  desc: 'Opens the BBFF F1 Tracker app',         phase: 3 },
-  { id: 'fitness',   label: 'Fitness',             icon: Activity,        color: '#f97316', emoji: '💪',  desc: 'Activity log & Strava/Apple',      phase: 3 },
-  { id: 'workout',   label: 'Workout Guide',       icon: Dumbbell,        color: '#a78bfa', emoji: '🏋️',  desc: 'Exercises & AI workout plans',     phase: 3 },
-  { id: 'focus',     label: 'Focus Timer',         icon: Timer,           color: '#0ea5e9', emoji: '⏱️',  desc: 'Pomodoro & deep work timer',       phase: 3 },
-  { id: 'journal',   label: 'Journal',             icon: NotebookPen,     color: '#8b5cf6', emoji: '📓',  desc: 'Daily check-ins & reflections',    phase: 3 },
-  { id: 'habits',    label: 'Momentum',            icon: Sprout,          color: '#22c55e', emoji: '🔥',  desc: 'Habit & goal tracker  -  build streaks, stay consistent', phase: 3 },
-  { id: 'quiz',      label: 'Knowledge Quiz',      icon: Brain,           color: '#6b84f8', emoji: '🧠',  desc: 'F1 & football quiz',               phase: 3 },
-  { id: 'models',    label: 'F1 Models',           icon: Car,             color: '#ef4444', emoji: '🏎️',  desc: 'Diecast & Lego collection',        phase: 4 },
-  { id: 'finance',     label: 'Finance',           icon: Wallet,          color: '#22c55e', emoji: '💷',  desc: 'Open Banking dashboard',           phase: 4 },
-  { id: 'playstation', label: 'PlayStation',       icon: Gamepad2,        color: '#003087', emoji: '🎮',  desc: 'Trophy tracker',                   phase: 4 },
+  { id: 'dashboard', label: 'Dashboard',         icon: LayoutDashboard, color: 'var(--bt-series-5)', emoji: '🖥️',  desc: 'Overview of everything',           phase: 1 },
+  { id: 'calendar',  label: 'Calendar',           icon: CalendarDays,    color: 'var(--bt-green-text)', emoji: '📅',  desc: 'Events & birthdays',               phase: 1 },
+  { id: 'ideas',     label: 'Ideas Wall',         icon: Lightbulb,       color: 'var(--bt-gold)', emoji: '💡',  desc: 'Your sticky thoughts',             phase: 1 },
+  { id: 'shopping',  label: 'Shopping',           icon: ShoppingCart,    color: 'var(--bt-green-text)', emoji: '🛒',  desc: 'Lists & stock',                    phase: 1 },
+  { id: 'pickmeup',  label: 'Pick-me-up',         icon: Heart,           color: 'var(--bt-series-10)', emoji: '❤️',  desc: 'Verses & encouragement',           phase: 1 },
+  { id: 'wheel',     label: 'Wheel of Decide',    icon: Shuffle,         color: 'var(--bt-series-7)', emoji: '🎡',  desc: 'Spin to pick what to do',          phase: 2 },
+  { id: '92club',    label: '92 Club',            icon: Trophy,          color: 'var(--bt-gold)', emoji: '⚽',  desc: 'Ground tracker & fixtures',        phase: 2 },
+  { id: 'coaching',  label: 'Coaching & Quals',   icon: GraduationCap,   color: 'var(--bt-series-5)', emoji: '🎓',  desc: 'Qualifications tracker',           phase: 2 },
+  { id: 'projects',  label: 'My Projects',        icon: FolderOpen,      color: 'var(--bt-series-9)', emoji: '🚀',  desc: 'Apps & project links',             phase: 2 },
+  { id: 'reno',      label: 'House Reno',         icon: Hammer,          color: 'var(--bt-series-11)', emoji: '🏠',  desc: 'Projects & to-do lists',           phase: 2 },
+  { id: 'f1sim',     label: 'BBFF F1 Tracker',         icon: Flag,            color: 'var(--bt-orange-text)', emoji: '🏎️',  desc: 'Opens the BBFF F1 Tracker app',         phase: 3 },
+  { id: 'fitness',   label: 'Fitness',             icon: Activity,        color: 'var(--bt-series-9)', emoji: '💪',  desc: 'Activity log & Strava/Apple',      phase: 3 },
+  { id: 'workout',   label: 'Workout Guide',       icon: Dumbbell,        color: 'var(--bt-series-7)', emoji: '🏋️',  desc: 'Exercises & AI workout plans',     phase: 3 },
+  { id: 'focus',     label: 'Focus Timer',         icon: Timer,           color: 'var(--bt-series-8)', emoji: '⏱️',  desc: 'Pomodoro & deep work timer',       phase: 3 },
+  { id: 'journal',   label: 'Journal',             icon: NotebookPen,     color: 'var(--bt-series-7)', emoji: '📓',  desc: 'Daily check-ins & reflections',    phase: 3 },
+  { id: 'habits',    label: 'Momentum',            icon: Sprout,          color: 'var(--bt-green-text)', emoji: '🔥',  desc: 'Habit & goal tracker  -  build streaks, stay consistent', phase: 3 },
+  { id: 'quiz',      label: 'Knowledge Quiz',      icon: Brain,           color: 'var(--bt-series-5)', emoji: '🧠',  desc: 'F1 & football quiz',               phase: 3 },
+  { id: 'models',    label: 'F1 Models',           icon: Car,             color: 'var(--bt-orange-text)', emoji: '🏎️',  desc: 'Diecast & Lego collection',        phase: 4 },
+  { id: 'finance',     label: 'Finance',           icon: Wallet,          color: 'var(--bt-green-text)', emoji: '💷',  desc: 'Open Banking dashboard',           phase: 4 },
+  { id: 'playstation', label: 'PlayStation',       icon: Gamepad2,        color: 'var(--bt-series-12)', emoji: '🎮',  desc: 'Trophy tracker',                   phase: 4 },
 ]
 
 
@@ -49,7 +50,7 @@ function ProfilePic({ config, setConfig }) {
       <img
         src={src}
         alt="Dan"
-        style={{ width: 88, height: 88, borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', border: '3px solid var(--accent)', boxShadow: '0 8px 24px rgba(79,110,247,0.35)', display: 'block' }}
+        style={{ width: 88, height: 88, borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', border: '3px solid var(--accent)', display: 'block' }}
         onError={e => { e.target.src = '/dan.jpeg' }}
       />
       <button
@@ -57,7 +58,7 @@ function ProfilePic({ config, setConfig }) {
         title="Change photo"
         style={{ position: 'absolute', bottom: 2, right: 2, width: 26, height: 26, borderRadius: '50%', background: 'var(--accent)', border: '2px solid var(--bg-app)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,0,0,0.3)' }}
       >
-        <Camera size={12} color="#fff" />
+        <Camera size={12} color="var(--text-on-accent)" />
       </button>
       <input ref={fileRef} type="file" accept="image/*" onChange={handleFile} style={{ display: 'none' }} />
     </div>
@@ -119,8 +120,8 @@ export default function Landing({ config, setConfig, onNavigate, theme, onToggle
 
       {/* Settings modal */}
       {showSettings && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 200 }}>
-          <div style={{ background: 'var(--bg-card)', borderRadius: 'var(--radius-lg)', padding: '28px', width: '500px', maxWidth: '90vw', maxHeight: '85vh', overflowY: 'auto' }}>
+        <div className="bt-modal">
+          <div className="bt-modal__panel" style={{ '--bt-modal-width': '500px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
               <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '18px', fontWeight: 600 }}>Customise landing page</h2>
               <button onClick={() => setShowSettings(false)} style={{ color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer' }}><X size={18} /></button>
@@ -169,11 +170,10 @@ function ModuleSection({ label, modules, onNavigate }) {
           <button
             key={mod.id}
             onClick={() => onNavigate(mod.id)}
-            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: '20px 16px', cursor: 'pointer', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', transition: 'transform 0.15s, box-shadow 0.15s, border-color 0.15s' }}
-            onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = 'var(--shadow-md)'; e.currentTarget.style.borderColor = mod.color }}
-            onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; e.currentTarget.style.borderColor = 'var(--border)' }}
+            className="bt-card bt-card--interactive"
+            style={{ border: '1px solid var(--border)', padding: '20px 16px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}
           >
-            <div style={{ width: 46, height: 46, borderRadius: '12px', background: mod.color + '22', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px' }}>{mod.emoji}</div>
+            <div style={{ width: 46, height: 46, borderRadius: 'var(--radius)', background: tint(mod.color, 13), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px' }}>{mod.emoji}</div>
             <div>
               <p style={{ fontFamily: 'var(--font-display)', fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>{mod.label}</p>
               <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>{mod.desc}</p>

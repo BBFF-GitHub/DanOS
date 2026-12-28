@@ -3,15 +3,16 @@ import Card from '../components/Card'
 import PageHeader from '../components/PageHeader'
 import Btn from '../components/Btn'
 import { Plus, Trash2, Pencil, X, RefreshCw, Wifi, WifiOff, ExternalLink, AlertCircle } from 'lucide-react'
+import { tint } from 'bennett-tech-css/tint.js'
 
 const PSN_API = 'http://localhost:5757'
 
 // ─── Trophy config ────────────────────────────────────────────────
 const TROPHY_TYPES = [
-  { value:'platinum', label:'Platinum', icon:'🏆', pts:300, style:{ bg:'linear-gradient(135deg,#c8a8e0,#e8d8f8)', color:'#6b21a8', border:'#a78bfa' } },
-  { value:'gold',     label:'Gold',     icon:'🥇', pts:90,  style:{ bg:'linear-gradient(135deg,#f59e0b,#fde68a)', color:'#92400e', border:'#fbbf24' } },
-  { value:'silver',   label:'Silver',   icon:'🥈', pts:30,  style:{ bg:'linear-gradient(135deg,#9ca3af,#e5e7eb)', color:'#374151', border:'#d1d5db' } },
-  { value:'bronze',   label:'Bronze',   icon:'🥉', pts:15,  style:{ bg:'linear-gradient(135deg,#cd7f32,#e8c080)', color:'#7c2d12', border:'#d97706' } },
+  { value:'platinum', label:'Platinum', icon:'🏆', pts:300, style:{ bg:tint('var(--bt-series-7)', 14), color:'var(--bt-series-7)', border:'var(--bt-series-7)' } },
+  { value:'gold',     label:'Gold',     icon:'🥇', pts:90,  style:{ bg:tint('var(--bt-gold)', 14), color:'var(--bt-gold)', border:'var(--bt-gold)' } },
+  { value:'silver',   label:'Silver',   icon:'🥈', pts:30,  style:{ bg:tint('var(--bt-silver)', 14), color:'var(--bt-silver)', border:'var(--bt-silver)' } },
+  { value:'bronze',   label:'Bronze',   icon:'🥉', pts:15,  style:{ bg:tint('var(--bt-bronze)', 14), color:'var(--bt-bronze)', border:'var(--bt-bronze)' } },
 ]
 function trophyInfo(type) { return TROPHY_TYPES.find(t=>t.value===type)||TROPHY_TYPES[3] }
 
@@ -55,8 +56,8 @@ function ConnectModal({ onClose, onConnected }) {
   }
 
   return (
-    <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.65)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:300}}>
-      <div style={{background:'var(--bg-card)',borderRadius:'var(--radius-lg)',padding:'28px',width:600,maxWidth:'92vw',maxHeight:'88vh',overflowY:'auto'}}>
+    <div className="bt-modal">
+      <div className="bt-modal__panel" style={{ '--bt-modal-width': '600px' }}>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'20px'}}>
           <h2 style={{fontFamily:'var(--font-display)',fontSize:'18px',fontWeight:600}}>Connect PlayStation Network</h2>
           <button onClick={onClose} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)'}}><X size={18}/></button>
@@ -78,11 +79,11 @@ function ConnectModal({ onClose, onConnected }) {
                 { n:5, text:'Paste the token into DanOS on the next screen', sub:'Then click Connect' },
               ].map(s=>(
                 <div key={s.n} style={{display:'flex',gap:'14px',alignItems:'flex-start'}}>
-                  <div style={{width:28,height:28,borderRadius:'50%',background:'var(--accent)',color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'13px',fontWeight:700,flexShrink:0}}>{s.n}</div>
+                  <div style={{width:28,height:28,borderRadius:'50%',background:'var(--accent)',color:'var(--text-on-accent)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'13px',fontWeight:700,flexShrink:0}}>{s.n}</div>
                   <div>
                     <p style={{fontSize:'13px',fontWeight:500,color:'var(--text-primary)'}}>{s.text}</p>
                     {s.link
-                      ? <a href={s.link} target="_blank" rel="noreferrer" style={{fontSize:'12px',color:'var(--accent)',fontFamily:'monospace',display:'flex',alignItems:'center',gap:'4px',marginTop:'3px'}}>{s.link}<ExternalLink size={11}/></a>
+                      ? <a href={s.link} target="_blank" rel="noreferrer" style={{fontSize:'12px',color:'var(--accent-text)',fontFamily:'var(--bt-font-mono)',display:'flex',alignItems:'center',gap:'4px',marginTop:'3px'}}>{s.link}<ExternalLink size={11}/></a>
                       : <p style={{fontSize:'12px',color:'var(--text-muted)',marginTop:'2px'}}>{s.sub}</p>
                     }
                     {s.sub && s.link && <p style={{fontSize:'12px',color:'var(--text-muted)',marginTop:'2px'}}>{s.sub}</p>}
@@ -92,7 +93,7 @@ function ConnectModal({ onClose, onConnected }) {
             </div>
             <div style={{padding:'12px 14px',background:'var(--warning-soft)',borderRadius:'var(--radius-sm)',fontSize:'12px',color:'var(--text-secondary)',marginBottom:'20px',display:'flex',gap:'8px',alignItems:'flex-start'}}>
               <AlertCircle size={14} color="var(--warning)" style={{flexShrink:0,marginTop:1}}/>
-              <span>Also make sure the PSN server is running: open a terminal, go to the <code style={{background:'var(--bg-badge)',padding:'1px 4px',borderRadius:3}}>danos</code> folder, and run <code style={{background:'var(--bg-badge)',padding:'1px 4px',borderRadius:3}}>python psn_server.py</code></span>
+              <span>Also make sure the PSN server is running: open a terminal, go to the <code style={{background:'var(--bg-badge)',padding:'1px 4px',borderRadius:'var(--radius)'}}>danos</code> folder, and run <code style={{background:'var(--bg-badge)',padding:'1px 4px',borderRadius:'var(--radius)'}}>python psn_server.py</code></span>
             </div>
             <Btn onClick={()=>setStep('token')}>I'm ready  -  enter my token →</Btn>
           </div>
@@ -107,17 +108,17 @@ function ConnectModal({ onClose, onConnected }) {
                 value={npsso}
                 onChange={e=>setNpsso(e.target.value)}
                 placeholder="Paste your 64-character NPSSO token here"
-                style={{fontFamily:'monospace',fontSize:'13px'}}
+                style={{fontFamily:'var(--bt-font-mono)',fontSize:'13px'}}
                 autoFocus
               />
               {npsso.length > 0 && (
-                <p style={{fontSize:'11px',color:npsso.trim().length===64?'var(--success)':'var(--warning)',marginTop:'4px'}}>
+                <p style={{fontSize:'11px',color:npsso.trim().length===64?'var(--success-text)':'var(--warning)',marginTop:'4px'}}>
                   {npsso.trim().length} characters {npsso.trim().length===64?'✓  -  looks right!':'(should be 64)'}
                 </p>
               )}
             </div>
             {error&&(
-              <div style={{padding:'10px 12px',background:'var(--danger-soft)',borderRadius:'var(--radius-sm)',color:'var(--danger)',fontSize:'13px',marginBottom:'12px',display:'flex',gap:'8px',alignItems:'flex-start'}}>
+              <div style={{padding:'10px 12px',background:'var(--danger-soft)',borderRadius:'var(--radius-sm)',color:'var(--danger-text)',fontSize:'13px',marginBottom:'12px',display:'flex',gap:'8px',alignItems:'flex-start'}}>
                 <AlertCircle size={14} style={{flexShrink:0,marginTop:1}}/>
                 <div>
                   <strong>Connection failed:</strong> {error}
@@ -330,7 +331,7 @@ export default function PlayStationPage({ psData, setPsData }) {
         action={
           <div style={{display:'flex',gap:'8px',alignItems:'center'}}>
             {/* PSN connection status */}
-            <div style={{display:'flex',alignItems:'center',gap:'6px',padding:'6px 12px',borderRadius:'20px',border:'1px solid var(--border)',background:'var(--bg-card)',fontSize:'12px',color:psnStatus==='connected'?'var(--success)':'var(--text-muted)'}}>
+            <div style={{display:'flex',alignItems:'center',gap:'6px',padding:'6px 12px',borderRadius:'var(--radius)',border:'1px solid var(--border)',background:'var(--bg-card)',fontSize:'12px',color:psnStatus==='connected'?'var(--success-text)':'var(--text-muted)'}}>
               {psnStatus==='connected'
                 ? <><Wifi size={13}/> {psnProfile?.onlineId || 'PSN connected'}</>
                 : <><WifiOff size={13}/> Not connected</>
@@ -350,7 +351,7 @@ export default function PlayStationPage({ psData, setPsData }) {
 
       {/* Sync status bar */}
       {syncStatus&&(
-        <div style={{padding:'10px 14px',borderRadius:'var(--radius)',background:syncStatus.startsWith('✅')?'var(--success-soft)':syncStatus.startsWith('❌')?'var(--danger-soft)':'var(--accent-soft)',color:syncStatus.startsWith('✅')?'var(--success)':syncStatus.startsWith('❌')?'var(--danger)':'var(--accent)',fontSize:'13px',marginBottom:'16px',display:'flex',alignItems:'center',gap:'8px'}}>
+        <div style={{padding:'10px 14px',borderRadius:'var(--radius)',background:syncStatus.startsWith('✅')?'var(--success-soft)':syncStatus.startsWith('❌')?'var(--danger-soft)':'var(--accent-soft)',color:syncStatus.startsWith('✅')?'var(--success-text)':syncStatus.startsWith('❌')?'var(--danger-text)':'var(--accent-text)',fontSize:'13px',marginBottom:'16px',display:'flex',alignItems:'center',gap:'8px'}}>
           {syncing&&<RefreshCw size={13} style={{animation:'spin 1s linear infinite',flexShrink:0}}/>}
           {syncStatus}
         </div>
@@ -360,8 +361,8 @@ export default function PlayStationPage({ psData, setPsData }) {
       {psnStatus==='disconnected'&&(
         <div style={{padding:'12px 14px',borderRadius:'var(--radius)',background:'var(--bg-card)',border:'1px solid var(--border)',fontSize:'13px',color:'var(--text-secondary)',marginBottom:'16px',display:'flex',alignItems:'center',gap:'10px'}}>
           <WifiOff size={15} color="var(--text-muted)"/>
-          <span>PSN server not running  -  manual trophy entry still works fine. To enable PSN sync: open a terminal in the <code style={{background:'var(--bg-badge)',padding:'1px 5px',borderRadius:3}}>danos</code> folder and run <code style={{background:'var(--bg-badge)',padding:'1px 5px',borderRadius:3}}>python psn_server.py</code></span>
-          <button onClick={checkStatus} style={{background:'none',border:'none',cursor:'pointer',color:'var(--accent)',fontSize:'12px',marginLeft:'auto',whiteSpace:'nowrap'}}>Retry ↻</button>
+          <span>PSN server not running  -  manual trophy entry still works fine. To enable PSN sync: open a terminal in the <code style={{background:'var(--bg-badge)',padding:'1px 5px',borderRadius:'var(--radius)'}}>danos</code> folder and run <code style={{background:'var(--bg-badge)',padding:'1px 5px',borderRadius:'var(--radius)'}}>python psn_server.py</code></span>
+          <button onClick={checkStatus} style={{background:'none',border:'none',cursor:'pointer',color:'var(--accent-text)',fontSize:'12px',marginLeft:'auto',whiteSpace:'nowrap'}}>Retry ↻</button>
         </div>
       )}
 
@@ -413,12 +414,12 @@ export default function PlayStationPage({ psData, setPsData }) {
             <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search games…" style={{width:200}}/>
             <div style={{display:'flex',gap:'4px'}}>
               {['All',...PLATFORMS].map(p=>(
-                <button key={p} onClick={()=>setFilterPlat(p)} style={{padding:'4px 10px',borderRadius:'20px',border:filterPlat===p?'1px solid var(--accent)':'1px solid var(--border)',background:filterPlat===p?'var(--accent-soft)':'transparent',color:filterPlat===p?'var(--accent)':'var(--text-secondary)',fontSize:'12px',cursor:'pointer'}}>{p}</button>
+                <button key={p} onClick={()=>setFilterPlat(p)} style={{padding:'4px 10px',borderRadius:'var(--radius)',border:filterPlat===p?'1px solid var(--accent)':'1px solid var(--border)',background:filterPlat===p?'var(--accent-soft)':'transparent',color:filterPlat===p?'var(--accent-text)':'var(--text-secondary)',fontSize:'12px',cursor:'pointer'}}>{p}</button>
               ))}
             </div>
             <div style={{display:'flex',gap:'4px',marginLeft:'auto'}}>
               {[['all','All'],['platinum','🏆 Platinum'],['incomplete','Incomplete']].map(([v,l])=>(
-                <button key={v} onClick={()=>setFilterEarned(v)} style={{padding:'4px 10px',borderRadius:'20px',border:filterEarned===v?'1px solid var(--accent)':'1px solid var(--border)',background:filterEarned===v?'var(--accent-soft)':'transparent',color:filterEarned===v?'var(--accent)':'var(--text-secondary)',fontSize:'12px',cursor:'pointer'}}>{l}</button>
+                <button key={v} onClick={()=>setFilterEarned(v)} style={{padding:'4px 10px',borderRadius:'var(--radius)',border:filterEarned===v?'1px solid var(--accent)':'1px solid var(--border)',background:filterEarned===v?'var(--accent-soft)':'transparent',color:filterEarned===v?'var(--accent-text)':'var(--text-secondary)',fontSize:'12px',cursor:'pointer'}}>{l}</button>
               ))}
             </div>
           </div>
@@ -441,29 +442,27 @@ export default function PlayStationPage({ psData, setPsData }) {
                 const total=g.trophies?.length||0
                 const byType=TROPHY_TYPES.reduce((acc,tt)=>({...acc,[tt.value]:g.trophies?.filter(t=>t.type===tt.value&&t.earned).length||0}),{})
                 return (
-                  <div key={g.id} style={{background:'var(--bg-card)',border:`1px solid ${g.platinum?'#a78bfa':'var(--border)'}`,borderRadius:'var(--radius-lg)',overflow:'hidden',cursor:'pointer',transition:'transform 0.15s,box-shadow 0.15s'}}
-                    onClick={()=>{setSelGameId(g.id);setTab('trophies')}}
-                    onMouseEnter={e=>{e.currentTarget.style.transform='translateY(-2px)';e.currentTarget.style.boxShadow='var(--shadow-md)'}}
-                    onMouseLeave={e=>{e.currentTarget.style.transform='';e.currentTarget.style.boxShadow=''}}>
-                    <div style={{height:100,background:g.platinum?'linear-gradient(135deg,#6d28d9,#a78bfa)':'linear-gradient(135deg,var(--bg-badge),var(--border))',display:'flex',alignItems:'center',justifyContent:'center',position:'relative',overflow:'hidden'}}>
+                  <div key={g.id} className="bt-card bt-card--interactive" style={{padding:0,border:`1px solid ${g.platinum?'var(--bt-series-7)':'var(--border)'}`,overflow:'hidden'}}
+                    onClick={()=>{setSelGameId(g.id);setTab('trophies')}}>
+                    <div style={{height:100,background:g.platinum?tint('var(--bt-series-7)', 40):'var(--bg-badge)',display:'flex',alignItems:'center',justifyContent:'center',position:'relative',overflow:'hidden'}}>
                       {g.coverUrl?<img src={g.coverUrl} alt={g.title} style={{width:'100%',height:'100%',objectFit:'cover'}} onError={e=>e.target.style.display='none'}/>:<span style={{fontSize:'40px'}}>🎮</span>}
                       {g.platinum&&<span style={{position:'absolute',top:6,right:6,fontSize:'18px'}}>🏆</span>}
-                      <span style={{position:'absolute',bottom:6,left:8,fontSize:'10px',fontWeight:700,background:'rgba(0,0,0,0.6)',color:'#fff',padding:'2px 6px',borderRadius:4}}>{g.platform}</span>
-                      {g.psnSynced&&<span style={{position:'absolute',bottom:6,right:8,fontSize:'9px',background:'rgba(79,110,247,0.85)',color:'#fff',padding:'1px 5px',borderRadius:3,fontWeight:600}}>PSN</span>}
+                      <span style={{position:'absolute',bottom:6,left:8,fontSize:'10px',fontWeight:700,background:'rgba(0,0,0,0.6)',color:'#fff',padding:'2px 6px',borderRadius:'var(--radius)'}}>{g.platform}</span>
+                      {g.psnSynced&&<span style={{position:'absolute',bottom:6,right:8,fontSize:'9px',background:'var(--bt-blue)',color:'var(--text-on-accent)',padding:'1px 5px',borderRadius:'var(--radius)',fontWeight:600}}>PSN</span>}
                     </div>
                     <div style={{padding:'12px'}}>
                       <p style={{fontSize:'13px',fontWeight:600,marginBottom:'4px',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={g.title}>{g.title}</p>
                       <div style={{display:'flex',gap:'5px',marginBottom:'8px',flexWrap:'wrap'}}>
                         {TROPHY_TYPES.filter(tt=>byType[tt.value]>0).map(tt=>(
-                          <span key={tt.value} style={{fontSize:'10px',padding:'1px 5px',borderRadius:'4px',background:tt.style.bg,color:tt.style.color,fontWeight:600}}>{tt.icon}{byType[tt.value]}</span>
+                          <span key={tt.value} style={{fontSize:'10px',padding:'1px 5px',borderRadius:'var(--radius)',background:tt.style.bg,color:tt.style.color,fontWeight:600}}>{tt.icon}{byType[tt.value]}</span>
                         ))}
                       </div>
                       <div style={{display:'flex',justifyContent:'space-between',marginBottom:'4px'}}>
                         <span style={{fontSize:'11px',color:'var(--text-muted)'}}>{g.psnSynced?`${earned}/${total}`:(`${earned}/${total}`)} trophies</span>
-                        <span style={{fontSize:'11px',fontWeight:700,color:pct===100?'var(--success)':pct>=50?'var(--accent)':'var(--text-secondary)'}}>{pct}%</span>
+                        <span style={{fontSize:'11px',fontWeight:700,color:pct===100?'var(--success-text)':pct>=50?'var(--accent-text)':'var(--text-secondary)'}}>{pct}%</span>
                       </div>
-                      <div style={{height:4,background:'var(--bg-badge)',borderRadius:2,overflow:'hidden'}}>
-                        <div style={{height:'100%',width:`${pct}%`,background:pct===100?'var(--success)':'var(--accent)',borderRadius:2}}/>
+                      <div style={{height:4,background:'var(--bg-badge)',borderRadius:'var(--radius)',overflow:'hidden'}}>
+                        <div style={{height:'100%',width:`${pct}%`,background:pct===100?'var(--success)':'var(--accent)',borderRadius:'var(--radius)'}}/>
                       </div>
                       <div style={{display:'flex',gap:'6px',marginTop:'10px'}} onClick={e=>e.stopPropagation()}>
                         <button onClick={()=>openEditGame(g)} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)',padding:'2px'}}><Pencil size={13}/></button>
@@ -490,8 +489,8 @@ export default function PlayStationPage({ psData, setPsData }) {
                 return (
                   <button key={g.id} onClick={()=>setSelGameId(g.id)} style={{display:'flex',alignItems:'center',gap:'8px',padding:'7px 10px',borderRadius:'var(--radius-sm)',border:isActive?'1px solid var(--accent)':'1px solid transparent',background:isActive?'var(--accent-soft)':'transparent',cursor:'pointer',textAlign:'left',width:'100%'}}>
                     <div style={{flex:1,minWidth:0}}>
-                      <p style={{fontSize:'12px',fontWeight:isActive?600:400,color:isActive?'var(--accent)':'var(--text-primary)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{g.title}</p>
-                      <p style={{fontSize:'11px',color:pct===100?'var(--success)':'var(--text-muted)'}}>{g.platform} · {pct}%{g.platinum?' 🏆':''}</p>
+                      <p style={{fontSize:'12px',fontWeight:isActive?600:400,color:isActive?'var(--accent-text)':'var(--text-primary)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{g.title}</p>
+                      <p style={{fontSize:'11px',color:pct===100?'var(--success-text)':'var(--text-muted)'}}>{g.platform} · {pct}%{g.platinum?' 🏆':''}</p>
                     </div>
                   </button>
                 )
@@ -510,25 +509,25 @@ export default function PlayStationPage({ psData, setPsData }) {
                       <div style={{display:'flex',alignItems:'center',gap:'8px',marginBottom:'4px',flexWrap:'wrap'}}>
                         <h2 style={{fontFamily:'var(--font-display)',fontSize:'18px',fontWeight:700}}>{selGame.title}</h2>
                         {selGame.platinum&&<span style={{fontSize:'18px'}}>🏆</span>}
-                        <span style={{fontSize:'11px',background:'var(--bg-badge)',padding:'2px 7px',borderRadius:'4px',color:'var(--text-muted)'}}>{selGame.platform}</span>
-                        {selGame.psnSynced&&<span style={{fontSize:'11px',background:'var(--accent-soft)',color:'var(--accent)',padding:'2px 7px',borderRadius:'4px',fontWeight:600}}>PSN synced</span>}
+                        <span style={{fontSize:'11px',background:'var(--bg-badge)',padding:'2px 7px',borderRadius:'var(--radius)',color:'var(--text-muted)'}}>{selGame.platform}</span>
+                        {selGame.psnSynced&&<span style={{fontSize:'11px',background:'var(--accent-soft)',color:'var(--accent-text)',padding:'2px 7px',borderRadius:'var(--radius)',fontWeight:600}}>PSN synced</span>}
                       </div>
                       <div style={{display:'flex',gap:'8px',alignItems:'center',flexWrap:'wrap'}}>
                         {TROPHY_TYPES.map(tt=>{
                           const e=selGame.trophies?.filter(t=>t.type===tt.value&&t.earned).length||0
                           const tot=selGame.trophies?.filter(t=>t.type===tt.value).length||0
                           if (tot===0) return null
-                          return <span key={tt.value} style={{fontSize:'12px',padding:'2px 8px',borderRadius:'4px',background:tt.style.bg,color:tt.style.color,fontWeight:600}}>{tt.icon} {e}/{tot}</span>
+                          return <span key={tt.value} style={{fontSize:'12px',padding:'2px 8px',borderRadius:'var(--radius)',background:tt.style.bg,color:tt.style.color,fontWeight:600}}>{tt.icon} {e}/{tot}</span>
                         })}
                       </div>
                     </div>
                     <div style={{textAlign:'right'}}>
-                      <p style={{fontFamily:'var(--font-display)',fontSize:'24px',fontWeight:700,color:'var(--accent)'}}>{gameCompletion(selGame)}%</p>
+                      <p style={{fontFamily:'var(--font-display)',fontSize:'24px',fontWeight:700,color:'var(--accent-text)'}}>{gameCompletion(selGame)}%</p>
                       <p style={{fontSize:'12px',color:'var(--text-muted)'}}>{selGame.trophies?.filter(t=>t.earned).length||0} / {selGame.trophies?.length||0}</p>
                     </div>
                   </div>
-                  <div style={{height:8,background:'var(--bg-badge)',borderRadius:4,overflow:'hidden'}}>
-                    <div style={{height:'100%',width:`${gameCompletion(selGame)}%`,background:gameCompletion(selGame)===100?'linear-gradient(90deg,#a78bfa,#6d28d9)':'linear-gradient(90deg,var(--accent),#34d974)',borderRadius:4}}/>
+                  <div style={{height:8,background:'var(--bg-badge)',borderRadius:'var(--radius)',overflow:'hidden'}}>
+                    <div style={{height:'100%',width:`${gameCompletion(selGame)}%`,background:gameCompletion(selGame)===100?'var(--bt-series-7)':'var(--accent)',borderRadius:'var(--radius)'}}/>
                   </div>
                 </Card>
 
@@ -585,8 +584,8 @@ export default function PlayStationPage({ psData, setPsData }) {
                       </div>
                       <div style={{display:'flex',flexDirection:'column',gap:'6px'}}>
                         {typeTrophies.map(t=>(
-                          <div key={t.id} style={{display:'flex',alignItems:'center',gap:'12px',padding:'10px 14px',borderRadius:'var(--radius)',background:t.earned?tt.style.bg+'44':'var(--bg-input)',border:`1px solid ${t.earned?tt.style.border:'var(--border)'}`,opacity:t.hidden&&!t.earned?0.6:1}}>
-                            {t.iconUrl&&t.earned?<img src={t.iconUrl} alt="" style={{width:28,height:28,borderRadius:4,flexShrink:0}}/>:
+                          <div key={t.id} style={{display:'flex',alignItems:'center',gap:'12px',padding:'10px 14px',borderRadius:'var(--radius)',background:t.earned?tt.style.bg:'var(--bg-input)',border:`1px solid ${t.earned?tt.style.border:'var(--border)'}`,opacity:t.hidden&&!t.earned?0.6:1}}>
+                            {t.iconUrl&&t.earned?<img src={t.iconUrl} alt="" style={{width:28,height:28,borderRadius:'var(--radius)',flexShrink:0}}/>:
                               <button onClick={()=>toggleTrophy(selGame.id,t.id)} style={{background:'none',border:'none',cursor:'pointer',fontSize:'20px',flexShrink:0,lineHeight:1}}>
                                 {t.earned?tt.icon:'⬜'}
                               </button>
@@ -618,14 +617,14 @@ export default function PlayStationPage({ psData, setPsData }) {
         <div>
           <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:'12px',marginBottom:'20px'}}>
             {[
-              ['🎮','Games tracked', stats.gameCount,        'var(--accent)'],
-              ['🏆','Platinums',     stats.platCount,        '#a78bfa'],
-              ['🥇','Gold',          stats.byType.gold,      '#fbbf24'],
-              ['🥈','Silver',        stats.byType.silver,    '#9ca3af'],
-              ['🥉','Bronze',        stats.byType.bronze,    '#cd7f32'],
-              ['⭐','Trophy score',  stats.totalPts.toLocaleString(),'var(--success)'],
+              ['🎮','Games tracked', stats.gameCount,        'var(--accent-text)'],
+              ['🏆','Platinums',     stats.platCount,        'var(--bt-series-7)'],
+              ['🥇','Gold',          stats.byType.gold,      'var(--bt-gold)'],
+              ['🥈','Silver',        stats.byType.silver,    'var(--bt-silver)'],
+              ['🥉','Bronze',        stats.byType.bronze,    'var(--bt-bronze)'],
+              ['⭐','Trophy score',  stats.totalPts.toLocaleString(),'var(--success-text)'],
               ['📊','Avg completion',`${stats.avgCompletion}%`,'var(--text-secondary)'],
-              ['✅','Earned total',  stats.earned,           'var(--success)'],
+              ['✅','Earned total',  stats.earned,           'var(--success-text)'],
             ].map(([em,label,val,color])=>(
               <Card key={label} style={{padding:'16px',textAlign:'center'}}>
                 <p style={{fontSize:'22px',marginBottom:'4px'}}>{em}</p>
@@ -642,10 +641,10 @@ export default function PlayStationPage({ psData, setPsData }) {
                 return (
                   <div key={g.id} style={{display:'flex',alignItems:'center',gap:'12px'}}>
                     <p style={{fontSize:'13px',fontWeight:500,minWidth:200,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}} title={g.title}>{g.title}{g.platinum?' 🏆':''}</p>
-                    <div style={{flex:1,height:8,background:'var(--bg-badge)',borderRadius:4,overflow:'hidden'}}>
-                      <div style={{height:'100%',width:`${pct}%`,background:pct===100?'#a78bfa':'var(--accent)',borderRadius:4}}/>
+                    <div style={{flex:1,height:8,background:'var(--bg-badge)',borderRadius:'var(--radius)',overflow:'hidden'}}>
+                      <div style={{height:'100%',width:`${pct}%`,background:pct===100?'var(--bt-series-7)':'var(--accent)',borderRadius:'var(--radius)'}}/>
                     </div>
-                    <span style={{fontSize:'12px',fontWeight:700,color:pct===100?'#a78bfa':'var(--text-secondary)',minWidth:36,textAlign:'right'}}>{pct}%</span>
+                    <span style={{fontSize:'12px',fontWeight:700,color:pct===100?'var(--bt-series-7)':'var(--text-secondary)',minWidth:36,textAlign:'right'}}>{pct}%</span>
                   </div>
                 )
               })}

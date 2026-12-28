@@ -5,10 +5,10 @@ import Btn from '../components/Btn'
 import { Plus, Trash2, Pencil, X, CheckCircle2, Circle, ChevronDown, ChevronRight } from 'lucide-react'
 
 const PRIORITIES = [
-  { value: 'urgent', label: '🔴 Urgent', color: 'var(--danger)' },
-  { value: 'high', label: '🟠 High', color: '#f97316' },
+  { value: 'urgent', label: '🔴 Urgent', color: 'var(--danger-text)' },
+  { value: 'high', label: '🟠 High', color: 'var(--bt-series-9)' },
   { value: 'medium', label: '🟡 Medium', color: 'var(--warning)' },
-  { value: 'low', label: '🟢 Low', color: 'var(--success)' },
+  { value: 'low', label: '🟢 Low', color: 'var(--success-text)' },
 ]
 
 const ROOMS = ['General', 'Living Room', 'Kitchen', 'Bathroom', 'Bedroom', 'Garden', 'Garage', 'Hallway', 'Exterior', 'Other']
@@ -92,7 +92,7 @@ export default function HouseRenoPage({ renoData, setRenoData }) {
       />
 
       <div style={{ display: 'flex', gap: '12px', marginBottom: '20px', flexWrap: 'wrap' }}>
-        {[['Total tasks', totalTasks, 'var(--accent)'], ['Done', doneTasks, 'var(--success)'], ['Remaining', totalTasks - doneTasks, 'var(--warning)'], ['Projects', projects.length, 'var(--text-secondary)']].map(([label, val, color]) => (
+        {[['Total tasks', totalTasks, 'var(--accent-text)'], ['Done', doneTasks, 'var(--success-text)'], ['Remaining', totalTasks - doneTasks, 'var(--warning)'], ['Projects', projects.length, 'var(--text-secondary)']].map(([label, val, color]) => (
           <div key={label} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '12px 18px', minWidth: 100 }}>
             <p style={{ fontSize: '22px', fontWeight: 700, fontFamily: 'var(--font-display)', color, lineHeight: 1 }}>{val}</p>
             <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '3px' }}>{label}</p>
@@ -134,11 +134,11 @@ export default function HouseRenoPage({ renoData, setRenoData }) {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <p style={{ fontSize: '14px', fontWeight: 600 }}>{project.name}</p>
-                    <span style={{ fontSize: '11px', color: 'var(--text-muted)', background: 'var(--bg-badge)', padding: '1px 6px', borderRadius: '4px' }}>{project.room}</span>
+                    <span style={{ fontSize: '11px', color: 'var(--text-muted)', background: 'var(--bg-badge)', padding: '1px 6px', borderRadius: 'var(--radius)' }}>{project.room}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-                    <div style={{ flex: 1, maxWidth: 200, height: 4, background: 'var(--bg-badge)', borderRadius: '2px', overflow: 'hidden' }}>
-                      <div style={{ height: '100%', width: `${pct}%`, background: pct === 100 ? 'var(--success)' : 'var(--accent)', borderRadius: '2px' }} />
+                    <div style={{ flex: 1, maxWidth: 200, height: 4, background: 'var(--bg-badge)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
+                      <div style={{ height: '100%', width: `${pct}%`, background: pct === 100 ? 'var(--success)' : 'var(--accent)', borderRadius: 'var(--radius)' }} />
                     </div>
                     <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{done}/{total} done</span>
                   </div>
@@ -165,7 +165,7 @@ export default function HouseRenoPage({ renoData, setRenoData }) {
                           </div>
                         ) : (
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 8px', borderRadius: 'var(--radius-sm)', background: task.done ? 'transparent' : 'var(--bg-input)', opacity: task.done ? 0.55 : 1 }}>
-                            <button onClick={() => toggleTask(project.id, task.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: task.done ? 'var(--success)' : 'var(--text-muted)', flexShrink: 0 }}>
+                            <button onClick={() => toggleTask(project.id, task.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: task.done ? 'var(--success-text)' : 'var(--text-muted)', flexShrink: 0 }}>
                               {task.done ? <CheckCircle2 size={16} /> : <Circle size={16} />}
                             </button>
                             <span style={{ width: 8, height: 8, borderRadius: '50%', background: priorityColor(task.priority), flexShrink: 0 }} />
@@ -189,7 +189,7 @@ export default function HouseRenoPage({ renoData, setRenoData }) {
                       <Btn size="sm" variant="ghost" onClick={() => setAddingTaskTo(null)}>Cancel</Btn>
                     </div>
                   ) : (
-                    <button onClick={() => { setAddingTaskTo(project.id); setTaskForm(EMPTY_TASK) }} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--accent)', background: 'none', border: 'none', cursor: 'pointer', padding: '4px 0' }}>
+                    <button onClick={() => { setAddingTaskTo(project.id); setTaskForm(EMPTY_TASK) }} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--accent-text)', background: 'none', border: 'none', cursor: 'pointer', padding: '4px 0' }}>
                       <Plus size={13} /> Add task
                     </button>
                   )}

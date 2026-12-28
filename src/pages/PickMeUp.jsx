@@ -5,9 +5,9 @@ import Btn from '../components/Btn'
 import { Plus, Trash2, RefreshCw, X, Heart, Search, Loader } from 'lucide-react'
 
 const TYPES = [
-  { value: 'bible', label: '📖 Bible verse', color: '#6b84f8' },
-  { value: 'quote', label: '💬 Quote', color: '#f59e0b' },
-  { value: 'message', label: '💌 Message', color: '#ff6b9d' },
+  { value: 'bible', label: '📖 Bible verse', color: 'var(--bt-series-5)' },
+  { value: 'quote', label: '💬 Quote', color: 'var(--bt-gold)' },
+  { value: 'message', label: '💌 Message', color: 'var(--bt-series-10)' },
 ]
 
 const POPULAR_VERSES = [
@@ -72,13 +72,13 @@ function BibleSearch({ onSelect }) {
             <button
               key={v}
               onClick={() => { setQuery(v); lookup(v) }}
-              style={{ padding: '3px 10px', borderRadius: '20px', border: '1px solid var(--border)', background: 'var(--bg-input)', fontSize: '12px', color: 'var(--text-secondary)', cursor: 'pointer' }}
+              style={{ padding: '3px 10px', borderRadius: 'var(--radius)', border: '1px solid var(--border)', background: 'var(--bg-input)', fontSize: '12px', color: 'var(--text-secondary)', cursor: 'pointer' }}
             >{v}</button>
           ))}
         </div>
       </div>
 
-      {error && <p style={{ fontSize: '13px', color: 'var(--danger)', marginBottom: '10px' }}>{error}</p>}
+      {error && <p style={{ fontSize: '13px', color: 'var(--danger-text)', marginBottom: '10px' }}>{error}</p>}
 
       {result && (
         <div style={{ background: 'var(--accent-soft)', border: '1px solid var(--accent-border)', borderRadius: 'var(--radius)', padding: '14px 16px', marginBottom: '10px' }}>
@@ -170,7 +170,7 @@ export default function PickMeUp({ pickmeups, setPickmeups }) {
           {featured.source && <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginTop: '16px' }}> -  {featured.source}</p>}
           <button
             onClick={randomise}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginTop: '20px', padding: '8px 16px', borderRadius: '20px', background: 'var(--bg-badge)', border: '1px solid var(--border)', cursor: 'pointer', color: 'var(--text-secondary)', fontSize: '13px' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginTop: '20px', padding: '8px 16px', borderRadius: 'var(--radius)', background: 'var(--bg-badge)', border: '1px solid var(--border)', cursor: 'pointer', color: 'var(--text-secondary)', fontSize: '13px' }}
           ><RefreshCw size={13} /> Another one</button>
         </Card>
       )}
@@ -192,7 +192,7 @@ export default function PickMeUp({ pickmeups, setPickmeups }) {
                 <button
                   key={t.value}
                   onClick={() => setFormType(t.value)}
-                  style={{ padding: '5px 12px', borderRadius: '20px', border: formType === t.value ? '1px solid var(--accent)' : '1px solid var(--border)', background: formType === t.value ? 'var(--accent-soft)' : 'var(--bg-input)', color: formType === t.value ? 'var(--accent)' : 'var(--text-secondary)', fontSize: '12px', cursor: 'pointer', fontFamily: 'var(--font-body)' }}
+                  style={{ padding: '5px 12px', borderRadius: 'var(--radius)', border: formType === t.value ? '1px solid var(--accent)' : '1px solid var(--border)', background: formType === t.value ? 'var(--accent-soft)' : 'var(--bg-input)', color: formType === t.value ? 'var(--accent-text)' : 'var(--text-secondary)', fontSize: '12px', cursor: 'pointer', fontFamily: 'var(--font-body)' }}
                 >{t.label}</button>
               ))}
             </div>
@@ -227,7 +227,7 @@ export default function PickMeUp({ pickmeups, setPickmeups }) {
         <>
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '16px' }}>
             {[['all','All'], ['bible','📖 Bible'], ['quote','💬 Quotes'], ['message','💌 Messages'], ['favourites','⭐ Favourites']].map(([val, label]) => (
-              <button key={val} onClick={() => setFilter(val)} style={{ padding: '4px 12px', borderRadius: '20px', border: filter === val ? '1px solid var(--accent)' : '1px solid var(--border)', background: filter === val ? 'var(--accent-soft)' : 'var(--bg-card)', color: filter === val ? 'var(--accent)' : 'var(--text-secondary)', fontSize: '12px', cursor: 'pointer' }}>{label}</button>
+              <button key={val} onClick={() => setFilter(val)} style={{ padding: '4px 12px', borderRadius: 'var(--radius)', border: filter === val ? '1px solid var(--accent)' : '1px solid var(--border)', background: filter === val ? 'var(--accent-soft)' : 'var(--bg-card)', color: filter === val ? 'var(--accent-text)' : 'var(--text-secondary)', fontSize: '12px', cursor: 'pointer' }}>{label}</button>
             ))}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -240,8 +240,8 @@ export default function PickMeUp({ pickmeups, setPickmeups }) {
                   </div>
                   <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
                     <button onClick={() => { setFeatured(entry); window.scrollTo({ top: 0, behavior: 'smooth' }) }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '14px' }} title="Feature this">✨</button>
-                    <button onClick={() => toggleFavourite(entry.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: entry.favourite ? '#ff6b9d' : 'var(--text-muted)' }}>
-                      <Heart size={15} fill={entry.favourite ? '#ff6b9d' : 'none'} />
+                    <button onClick={() => toggleFavourite(entry.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: entry.favourite ? 'var(--bt-series-10)' : 'var(--text-muted)' }}>
+                      <Heart size={15} fill={entry.favourite ? 'var(--bt-series-10)' : 'none'} />
                     </button>
                     <button onClick={() => deleteEntry(entry.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}><Trash2 size={14} /></button>
                   </div>

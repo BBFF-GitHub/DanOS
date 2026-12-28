@@ -3,17 +3,18 @@ import Card from '../components/Card'
 import PageHeader from '../components/PageHeader'
 import Btn from '../components/Btn'
 import { Plus, Trash2, Pencil, ExternalLink, X, Activity, Flame, Clock, TrendingUp } from 'lucide-react'
+import { tint } from 'bennett-tech-css/tint.js'
 
 const ACTIVITY_TYPES = [
-  { value: 'run', label: 'Run', emoji: '🏃', color: '#f97316' },
-  { value: 'cycle', label: 'Cycle', emoji: '🚴', color: '#0ea5e9' },
-  { value: 'walk', label: 'Walk', emoji: '🚶', color: '#22c55e' },
-  { value: 'gym', label: 'Gym', emoji: '🏋️', color: '#a78bfa' },
-  { value: 'swim', label: 'Swim', emoji: '🏊', color: '#06b6d4' },
-  { value: 'hike', label: 'Hike', emoji: '🥾', color: '#84cc16' },
-  { value: 'yoga', label: 'Yoga', emoji: '🧘', color: '#ec4899' },
-  { value: 'hiit', label: 'HIIT', emoji: '⚡', color: '#ef4444' },
-  { value: 'other', label: 'Other', emoji: '💪', color: '#6b7280' },
+  { value: 'run', label: 'Run', emoji: '🏃', color: 'var(--bt-series-9)' },
+  { value: 'cycle', label: 'Cycle', emoji: '🚴', color: 'var(--bt-series-8)' },
+  { value: 'walk', label: 'Walk', emoji: '🚶', color: 'var(--bt-green-text)' },
+  { value: 'gym', label: 'Gym', emoji: '🏋️', color: 'var(--bt-series-7)' },
+  { value: 'swim', label: 'Swim', emoji: '🏊', color: 'var(--bt-series-14)' },
+  { value: 'hike', label: 'Hike', emoji: '🥾', color: 'var(--bt-series-11)' },
+  { value: 'yoga', label: 'Yoga', emoji: '🧘', color: 'var(--bt-series-10)' },
+  { value: 'hiit', label: 'HIIT', emoji: '⚡', color: 'var(--bt-orange-text)' },
+  { value: 'other', label: 'Other', emoji: '💪', color: 'var(--bt-ink-muted)' },
 ]
 
 const EMPTY_FORM = { type: 'run', date: new Date().toISOString().slice(0, 10), duration: '', distance: '', distanceUnit: 'km', calories: '', notes: '', effort: 3 }
@@ -154,7 +155,7 @@ function StravaSync({ activities, setActivities }) {
     <Card style={{ marginBottom: '20px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{ width: 36, height: 36, borderRadius: '8px', background: '#fc4c02', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', flexShrink: 0 }}>🚴</div>
+          <div style={{ width: 36, height: 36, borderRadius: 'var(--radius)', background: '#fc4c02', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', flexShrink: 0 }}>🚴</div>
           <div>
             <p style={{ fontSize: '14px', fontWeight: 600 }}>Strava Sync</p>
             <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
@@ -199,8 +200,8 @@ function StravaSync({ activities, setActivities }) {
         <div style={{ marginTop: '14px', padding: '14px', background: 'var(--bg-input)', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }}>
           <p style={{ fontSize: '13px', fontWeight: 600, marginBottom: '10px' }}>Connect your Strava account</p>
           <ol style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.8, marginBottom: '12px', paddingLeft: '16px' }}>
-            <li>Go to <a href="https://www.strava.com/settings/api" target="_blank" rel="noreferrer" style={{ color: 'var(--accent)' }}>strava.com/settings/api</a> and create an app</li>
-            <li>Set <strong>Authorization Callback Domain</strong> to: <code style={{ background: 'var(--bg-badge)', padding: '1px 5px', borderRadius: 3 }}>localhost</code></li>
+            <li>Go to <a href="https://www.strava.com/settings/api" target="_blank" rel="noreferrer" style={{ color: 'var(--accent-text)' }}>strava.com/settings/api</a> and create an app</li>
+            <li>Set <strong>Authorization Callback Domain</strong> to: <code style={{ background: 'var(--bg-badge)', padding: '1px 5px', borderRadius: 'var(--radius)' }}>localhost</code></li>
             <li>Copy your Client ID and Client Secret below</li>
             <li>Click Save, then Connect Strava</li>
           </ol>
@@ -221,7 +222,7 @@ function StravaSync({ activities, setActivities }) {
       )}
 
       {syncMsg && (
-        <p style={{ fontSize: '12px', color: syncMsg.startsWith('✅') ? 'var(--success)' : syncMsg.startsWith('⚠️') || syncMsg.includes('failed') || syncMsg.includes('Error') ? 'var(--danger)' : 'var(--text-secondary)', marginTop: '10px' }}>
+        <p style={{ fontSize: '12px', color: syncMsg.startsWith('✅') ? 'var(--success-text)' : syncMsg.startsWith('⚠️') || syncMsg.includes('failed') || syncMsg.includes('Error') ? 'var(--danger-text)' : 'var(--text-secondary)', marginTop: '10px' }}>
           {syncMsg}
         </p>
       )}
@@ -308,7 +309,7 @@ export default function FitnessPage({ fitnessData, setFitnessData }) {
   }
 
   const effortLabels = ['','Easy','Light','Moderate','Hard','Max']
-  const effortColors = ['','var(--success)','#84cc16','var(--warning)','#f97316','var(--danger)']
+  const effortColors = ['','var(--success-text)','var(--bt-series-11)','var(--warning)','var(--bt-series-9)','var(--danger-text)']
 
   return (
     <div>
@@ -336,7 +337,7 @@ export default function FitnessPage({ fitnessData, setFitnessData }) {
           </div>
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
             {ACTIVITY_TYPES.map(t => (
-              <button key={t.value} onClick={() => setForm(f => ({...f, type: t.value}))} style={{ padding: '5px 12px', borderRadius: '20px', border: form.type === t.value ? `1px solid ${t.color}` : '1px solid var(--border)', background: form.type === t.value ? t.color + '22' : 'var(--bg-input)', color: form.type === t.value ? t.color : 'var(--text-secondary)', fontSize: '12px', cursor: 'pointer' }}>
+              <button key={t.value} onClick={() => setForm(f => ({...f, type: t.value}))} style={{ padding: '5px 12px', borderRadius: 'var(--radius)', border: form.type === t.value ? `1px solid ${t.color}` : '1px solid var(--border)', background: form.type === t.value ? tint(t.color, 13) : 'var(--bg-input)', color: form.type === t.value ? t.color : 'var(--text-secondary)', fontSize: '12px', cursor: 'pointer' }}>
                 {t.emoji} {t.label}
               </button>
             ))}
@@ -371,13 +372,13 @@ export default function FitnessPage({ fitnessData, setFitnessData }) {
       <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '16px', alignItems: 'center' }}>
         <div style={{ display: 'flex', gap: '4px' }}>
           {[['all','All time'],['week','This week'],['month','This month'],['year','This year']].map(([val,lb]) => (
-            <button key={val} onClick={() => setFilterRange(val)} style={{ padding: '4px 10px', borderRadius: '20px', border: filterRange === val ? '1px solid var(--accent)' : '1px solid var(--border)', background: filterRange === val ? 'var(--accent-soft)' : 'var(--bg-card)', color: filterRange === val ? 'var(--accent)' : 'var(--text-secondary)', fontSize: '12px', cursor: 'pointer' }}>{lb}</button>
+            <button key={val} onClick={() => setFilterRange(val)} style={{ padding: '4px 10px', borderRadius: 'var(--radius)', border: filterRange === val ? '1px solid var(--accent)' : '1px solid var(--border)', background: filterRange === val ? 'var(--accent-soft)' : 'var(--bg-card)', color: filterRange === val ? 'var(--accent-text)' : 'var(--text-secondary)', fontSize: '12px', cursor: 'pointer' }}>{lb}</button>
           ))}
         </div>
         <div style={{ display: 'flex', gap: '4px', marginLeft: '4px' }}>
-          <button onClick={() => setFilterType('all')} style={{ padding: '4px 10px', borderRadius: '20px', border: filterType === 'all' ? '1px solid var(--accent)' : '1px solid var(--border)', background: filterType === 'all' ? 'var(--accent-soft)' : 'var(--bg-card)', color: filterType === 'all' ? 'var(--accent)' : 'var(--text-secondary)', fontSize: '12px', cursor: 'pointer' }}>All types</button>
+          <button onClick={() => setFilterType('all')} style={{ padding: '4px 10px', borderRadius: 'var(--radius)', border: filterType === 'all' ? '1px solid var(--accent)' : '1px solid var(--border)', background: filterType === 'all' ? 'var(--accent-soft)' : 'var(--bg-card)', color: filterType === 'all' ? 'var(--accent-text)' : 'var(--text-secondary)', fontSize: '12px', cursor: 'pointer' }}>All types</button>
           {ACTIVITY_TYPES.filter(t => activities.some(a => a.type === t.value)).map(t => (
-            <button key={t.value} onClick={() => setFilterType(t.value)} style={{ padding: '4px 10px', borderRadius: '20px', border: filterType === t.value ? `1px solid ${t.color}` : '1px solid var(--border)', background: filterType === t.value ? t.color + '22' : 'var(--bg-card)', color: filterType === t.value ? t.color : 'var(--text-secondary)', fontSize: '12px', cursor: 'pointer' }}>{t.emoji} {t.label}</button>
+            <button key={t.value} onClick={() => setFilterType(t.value)} style={{ padding: '4px 10px', borderRadius: 'var(--radius)', border: filterType === t.value ? `1px solid ${t.color}` : '1px solid var(--border)', background: filterType === t.value ? tint(t.color, 13) : 'var(--bg-card)', color: filterType === t.value ? t.color : 'var(--text-secondary)', fontSize: '12px', cursor: 'pointer' }}>{t.emoji} {t.label}</button>
           ))}
         </div>
       </div>
@@ -399,11 +400,11 @@ export default function FitnessPage({ fitnessData, setFitnessData }) {
                   return (
                     <Card key={a.id} style={{ padding: '12px 14px', borderLeft: `3px solid ${ti.color}` }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <div style={{ width: 36, height: 36, borderRadius: '8px', background: ti.color + '22', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', flexShrink: 0 }}>{ti.emoji}</div>
+                        <div style={{ width: 36, height: 36, borderRadius: 'var(--radius)', background: tint(ti.color, 13), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', flexShrink: 0 }}>{ti.emoji}</div>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '2px' }}>
                             <span style={{ fontSize: '13px', fontWeight: 600 }}>{ti.label}</span>
-                            {a.effort && <span style={{ fontSize: '10px', padding: '1px 5px', borderRadius: '4px', background: effortColors[a.effort] + '22', color: effortColors[a.effort], fontWeight: 600 }}>{effortLabels[a.effort]}</span>}
+                            {a.effort && <span style={{ fontSize: '10px', padding: '1px 5px', borderRadius: 'var(--radius)', background: tint(effortColors[a.effort], 13), color: effortColors[a.effort], fontWeight: 600 }}>{effortLabels[a.effort]}</span>}
                           </div>
                           <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '3px' }}>{d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</p>
                           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -446,12 +447,12 @@ export default function FitnessPage({ fitnessData, setFitnessData }) {
             <>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', marginBottom: '20px' }}>
                 {[
-                  ['🏃', 'Activities', stats.count, 'var(--accent)'],
+                  ['🏃', 'Activities', stats.count, 'var(--accent-text)'],
                   ['⏱', 'Total time', formatDuration(stats.totalDuration) || ' - ', 'var(--text-primary)'],
-                  [stats.totalDistance > 0 ? '📍' : null, 'Distance', stats.totalDistance > 0 ? `${stats.totalDistance}km` : null, 'var(--success)'],
+                  [stats.totalDistance > 0 ? '📍' : null, 'Distance', stats.totalDistance > 0 ? `${stats.totalDistance}km` : null, 'var(--success-text)'],
                   [stats.totalCals > 0 ? '🔥' : null, 'Calories', stats.totalCals > 0 ? `${stats.totalCals.toLocaleString()}` : null, 'var(--warning)'],
-                  ['🔥', 'Streak', `${stats.streak} day${stats.streak !== 1 ? 's' : ''}`, 'var(--danger)'],
-                  [stats.longestRun ? '📍' : null, 'Longest run', stats.longestRun ? `${stats.longestRun}km` : null, '#f97316'],
+                  ['🔥', 'Streak', `${stats.streak} day${stats.streak !== 1 ? 's' : ''}`, 'var(--danger-text)'],
+                  [stats.longestRun ? '📍' : null, 'Longest run', stats.longestRun ? `${stats.longestRun}km` : null, 'var(--bt-series-9)'],
                 ].filter(([em]) => em).map(([em, label, val, color]) => (
                   <Card key={label} style={{ padding: '16px', textAlign: 'center' }}>
                     <p style={{ fontSize: '22px', marginBottom: '4px' }}>{em}</p>
@@ -468,8 +469,8 @@ export default function FitnessPage({ fitnessData, setFitnessData }) {
                     <div key={t.value} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                       <span style={{ fontSize: '16px', minWidth: 24 }}>{t.emoji}</span>
                       <span style={{ fontSize: '13px', flex: 1 }}>{t.label}</span>
-                      <div style={{ width: 120, height: 8, background: 'var(--bg-badge)', borderRadius: '4px', overflow: 'hidden' }}>
-                        <div style={{ height: '100%', width: `${(t.count / stats.count) * 100}%`, background: t.color, borderRadius: '4px' }} />
+                      <div style={{ width: 120, height: 8, background: 'var(--bg-badge)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
+                        <div style={{ height: '100%', width: `${(t.count / stats.count) * 100}%`, background: t.color, borderRadius: 'var(--radius)' }} />
                       </div>
                       <span style={{ fontSize: '12px', color: 'var(--text-secondary)', minWidth: 20, textAlign: 'right' }}>{t.count}</span>
                     </div>

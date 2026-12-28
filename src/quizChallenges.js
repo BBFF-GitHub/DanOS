@@ -2238,14 +2238,14 @@ guess_team: [
 
 export function getChallengeTopics() {
   return [
-    { id:'f1_podiums',    label:'F1 Podiums',           emoji:'🥇', color:'#ef4444', description:'Guess the 1st, 2nd and 3rd in order' },
-    { id:'f1_points',     label:'F1 Points Scorers',    emoji:'📊', color:'#f97316', description:'Who finished where in famous races?' },
-    { id:'pl_seasons',    label:'Premier League',       emoji:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', color:'#4f6ef7', description:'PL winners, top scorers, cup winners' },
-    { id:'fa_cup',        label:'FA Cup',               emoji:'🏆', color:'#7c3aed', description:'Famous FA Cup moments and winners' },
-    { id:'wc_podiums',    label:'World Cup Podiums',    emoji:'🌍', color:'#22c55e', description:'Top 3 finishers at each World Cup' },
-    { id:'wc_questions',  label:'World Cup Trivia',     emoji:'⚽', color:'#0ea5e9', description:'Goals, records, golden boots' },
-    { id:'guess_player',  label:'Guess the Player',     emoji:'🕵️', color:'#a78bfa', description:'Nationality + career clues — who am I?' },
-    { id:'guess_team',    label:'Guess the Team',       emoji:'🎽', color:'#f472b6', description:'Squad nationalities and trivia' },
+    { id:'f1_podiums',    label:'F1 Podiums',           emoji:'🥇', color:'var(--bt-orange-text)', description:'Guess the 1st, 2nd and 3rd in order' },
+    { id:'f1_points',     label:'F1 Points Scorers',    emoji:'📊', color:'var(--bt-series-9)', description:'Who finished where in famous races?' },
+    { id:'pl_seasons',    label:'Premier League',       emoji:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', color:'var(--bt-series-5)', description:'PL winners, top scorers, cup winners' },
+    { id:'fa_cup',        label:'FA Cup',               emoji:'🏆', color:'var(--bt-series-12)', description:'Famous FA Cup moments and winners' },
+    { id:'wc_podiums',    label:'World Cup Podiums',    emoji:'🌍', color:'var(--bt-green-text)', description:'Top 3 finishers at each World Cup' },
+    { id:'wc_questions',  label:'World Cup Trivia',     emoji:'⚽', color:'var(--bt-series-8)', description:'Goals, records, golden boots' },
+    { id:'guess_player',  label:'Guess the Player',     emoji:'🕵️', color:'var(--bt-series-7)', description:'Nationality + career clues — who am I?' },
+    { id:'guess_team',    label:'Guess the Team',       emoji:'🎽', color:'var(--bt-series-10)', description:'Squad nationalities and trivia' },
   ]
 }
 

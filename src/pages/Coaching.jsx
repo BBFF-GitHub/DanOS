@@ -5,11 +5,11 @@ import Btn from '../components/Btn'
 import { Plus, Trash2, Pencil, X, ExternalLink, BookOpen, Award, Target, Clock } from 'lucide-react'
 
 const STATUSES = [
-  { value: 'interested',   label: 'Interested',   color: '#9aa0b0', bg: 'var(--bg-badge)' },
-  { value: 'planning',     label: 'Planning',     color: '#f59e0b', bg: 'var(--warning-soft)' },
-  { value: 'in-progress',  label: 'In progress',  color: '#4f6ef7', bg: 'var(--accent-soft)' },
-  { value: 'on-hold',      label: 'On hold',      color: '#f97316', bg: '#fff3e8' },
-  { value: 'completed',    label: 'Completed ✓',  color: '#22c55e', bg: 'var(--success-soft)' },
+  { value: 'interested',   label: 'Interested',   color: 'var(--bt-ink-muted)', bg: 'var(--bg-badge)' },
+  { value: 'planning',     label: 'Planning',     color: 'var(--bt-gold)', bg: 'var(--warning-soft)' },
+  { value: 'in-progress',  label: 'In progress',  color: 'var(--bt-series-5)', bg: 'var(--accent-soft)' },
+  { value: 'on-hold',      label: 'On hold',      color: 'var(--bt-series-9)', bg: 'var(--danger-soft)' },
+  { value: 'completed',    label: 'Completed ✓',  color: 'var(--bt-green-text)', bg: 'var(--success-soft)' },
 ]
 
 const CATEGORIES = ['Dating & Relationships', 'Personal Development', 'Mindset', 'Business & Entrepreneurship', 'Fitness Coaching', 'Spiritual', 'Qualification', 'Course', 'Other']
@@ -121,9 +121,9 @@ export default function CoachingPage({ coachingData, setCoachingData }) {
 
       {/* Filters */}
       <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '16px', alignItems: 'center' }}>
-        <button onClick={() => setFilterStatus('all')} style={{ padding: '4px 12px', borderRadius: '20px', border: filterStatus === 'all' ? '1px solid var(--accent)' : '1px solid var(--border)', background: filterStatus === 'all' ? 'var(--accent-soft)' : 'var(--bg-card)', color: filterStatus === 'all' ? 'var(--accent)' : 'var(--text-secondary)', fontSize: '12px', cursor: 'pointer' }}>All statuses</button>
+        <button onClick={() => setFilterStatus('all')} style={{ padding: '4px 12px', borderRadius: 'var(--radius)', border: filterStatus === 'all' ? '1px solid var(--accent)' : '1px solid var(--border)', background: filterStatus === 'all' ? 'var(--accent-soft)' : 'var(--bg-card)', color: filterStatus === 'all' ? 'var(--accent-text)' : 'var(--text-secondary)', fontSize: '12px', cursor: 'pointer' }}>All statuses</button>
         {STATUSES.map(s => (
-          <button key={s.value} onClick={() => setFilterStatus(s.value)} style={{ padding: '4px 12px', borderRadius: '20px', border: filterStatus === s.value ? `1px solid ${s.color}` : '1px solid var(--border)', background: filterStatus === s.value ? s.bg : 'var(--bg-card)', color: filterStatus === s.value ? s.color : 'var(--text-secondary)', fontSize: '12px', cursor: 'pointer' }}>{s.label} ({stats[s.value] || 0})</button>
+          <button key={s.value} onClick={() => setFilterStatus(s.value)} style={{ padding: '4px 12px', borderRadius: 'var(--radius)', border: filterStatus === s.value ? `1px solid ${s.color}` : '1px solid var(--border)', background: filterStatus === s.value ? s.bg : 'var(--bg-card)', color: filterStatus === s.value ? s.color : 'var(--text-secondary)', fontSize: '12px', cursor: 'pointer' }}>{s.label} ({stats[s.value] || 0})</button>
         ))}
       </div>
 
@@ -144,8 +144,8 @@ export default function CoachingPage({ coachingData, setCoachingData }) {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px' }}>{q.title}</p>
                     <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                      <button onClick={() => cycleStatus(q.id)} style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '20px', background: si.bg, color: si.color, border: `1px solid ${si.color}`, cursor: 'pointer', fontWeight: 600 }}>{si.label}</button>
-                      <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '20px', background: 'var(--bg-badge)', color: 'var(--text-secondary)' }}>{q.category}</span>
+                      <button onClick={() => cycleStatus(q.id)} style={{ fontSize: '11px', padding: '2px 8px', borderRadius: 'var(--radius)', background: si.bg, color: si.color, border: `1px solid ${si.color}`, cursor: 'pointer', fontWeight: 600 }}>{si.label}</button>
+                      <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: 'var(--radius)', background: 'var(--bg-badge)', color: 'var(--text-secondary)' }}>{q.category}</span>
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: '4px' }}>
@@ -161,10 +161,10 @@ export default function CoachingPage({ coachingData, setCoachingData }) {
                   <div style={{ marginBottom: '8px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '3px' }}>
                       <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Progress</span>
-                      <span style={{ fontSize: '11px', fontWeight: 600, color: q.progress === 100 ? 'var(--success)' : 'var(--text-secondary)' }}>{q.progress}%</span>
+                      <span style={{ fontSize: '11px', fontWeight: 600, color: q.progress === 100 ? 'var(--success-text)' : 'var(--text-secondary)' }}>{q.progress}%</span>
                     </div>
-                    <div style={{ height: 6, background: 'var(--bg-badge)', borderRadius: '3px', overflow: 'hidden' }}>
-                      <div style={{ height: '100%', width: `${q.progress}%`, background: q.progress === 100 ? 'var(--success)' : si.color, borderRadius: '3px', transition: 'width 0.3s' }} />
+                    <div style={{ height: 6, background: 'var(--bg-badge)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
+                      <div style={{ height: '100%', width: `${q.progress}%`, background: q.progress === 100 ? 'var(--success)' : si.color, borderRadius: 'var(--radius)', transition: 'width 0.3s' }} />
                     </div>
                   </div>
                 )}

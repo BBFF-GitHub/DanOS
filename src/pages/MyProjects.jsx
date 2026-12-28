@@ -3,6 +3,7 @@ import Card from '../components/Card'
 import PageHeader from '../components/PageHeader'
 import Btn from '../components/Btn'
 import { Plus, Trash2, Pencil, ExternalLink, X, Globe } from 'lucide-react'
+import { tint } from 'bennett-tech-css/tint.js'
 
 const DEFAULT_PROJECTS = [
   {
@@ -116,7 +117,7 @@ export default function MyProjectsPage({ projects, setProjects }) {
           <Card key={project.id} style={{ padding: '20px', borderTop: `3px solid ${project.color}`, display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div style={{ width: 48, height: 48, borderRadius: '12px', background: project.color + '22', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', flexShrink: 0 }}>
+                <div style={{ width: 48, height: 48, borderRadius: 'var(--radius)', background: tint(project.color, 13), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', flexShrink: 0 }}>
                   {project.emoji}
                 </div>
                 <div>
@@ -134,7 +135,7 @@ export default function MyProjectsPage({ projects, setProjects }) {
 
             {(project.tags || []).length > 0 && (
               <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
-                {project.tags.map(tag => <span key={tag} style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '20px', background: 'var(--bg-badge)', color: 'var(--text-secondary)' }}>{tag}</span>)}
+                {project.tags.map(tag => <span key={tag} style={{ fontSize: '11px', padding: '2px 8px', borderRadius: 'var(--radius)', background: 'var(--bg-badge)', color: 'var(--text-secondary)' }}>{tag}</span>)}
               </div>
             )}
 

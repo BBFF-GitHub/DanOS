@@ -35,10 +35,10 @@ const GROUND_COORDS = {
 }
 
 const LEAGUE_COLORS = {
-  'Premier League': '#4f6ef7',
-  'Championship':   '#f59e0b',
-  'League One':     '#22c55e',
-  'League Two':     '#ef4444',
+  'Premier League': 'var(--bt-series-5)',
+  'Championship':   'var(--bt-gold)',
+  'League One':     'var(--bt-green-text)',
+  'League Two':     'var(--bt-orange-text)',
 }
 
 function project(lat, lng) {
@@ -86,7 +86,7 @@ export default function UKGroundsMap({ clubs92, visited }) {
           const coords = GROUND_COORDS[club.id]
           if (!coords) return null
           const [x, y] = project(coords[0], coords[1])
-          const color = LEAGUE_COLORS[club.league] || '#4f6ef7'
+          const color = LEAGUE_COLORS[club.league] || 'var(--bt-series-5)'
           return (
             <g key={club.id}>
               <circle cx={x} cy={y} r={5} fill={color} opacity={0.2} />

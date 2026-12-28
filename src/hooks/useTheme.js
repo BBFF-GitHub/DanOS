@@ -1,10 +1,11 @@
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { useLocalStorage } from './useLocalStorage'
 
 export function useTheme() {
   const [theme, setTheme] = useLocalStorage('danos-theme', 'dark')
 
-  useEffect(() => {
+  // Before the first paint, so a saved light theme doesn't flash dark
+  useLayoutEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
   }, [theme])
 

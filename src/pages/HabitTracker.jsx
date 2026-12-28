@@ -4,6 +4,7 @@ import PageHeader from '../components/PageHeader'
 import Btn from '../components/Btn'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { Plus, Trash2, Pencil, X, Check, Flame, Trophy, TrendingUp } from 'lucide-react'
+import { tint } from 'bennett-tech-css/tint.js'
 
 // ── Helpers ────────────────────────────────────────────────────────
 function todayStr() { return new Date().toISOString().slice(0,10) }
@@ -127,7 +128,7 @@ function HabitForm({ initial, onSave, onCancel }) {
             <div style={{display:'flex',flexWrap:'wrap',gap:'4px'}}>
               {EMOJI_OPTIONS.map(e=>(
                 <button key={e} onClick={()=>setEmoji(e)}
-                  style={{width:32,height:32,fontSize:'16px',border:`2px solid ${emoji===e?'var(--accent)':'transparent'}`,borderRadius:6,background:emoji===e?'var(--accent-soft)':'var(--bg-input)',cursor:'pointer'}}>
+                  style={{width:32,height:32,fontSize:'16px',border:`2px solid ${emoji===e?'var(--accent)':'transparent'}`,borderRadius:'var(--radius)',background:emoji===e?'var(--accent-soft)':'var(--bg-input)',cursor:'pointer'}}>
                   {e}
                 </button>
               ))}
@@ -150,7 +151,7 @@ function HabitForm({ initial, onSave, onCancel }) {
           <div style={{display:'flex',gap:'6px',flexWrap:'wrap'}}>
             {Object.entries(FREQ_LABELS).map(([val,lbl])=>(
               <button key={val} onClick={()=>setFreq(val)}
-                style={{padding:'5px 12px',borderRadius:'20px',border:`1px solid ${freq===val?'var(--accent)':'var(--border)'}`,background:freq===val?'var(--accent-soft)':'transparent',color:freq===val?'var(--accent)':'var(--text-secondary)',fontSize:'12px',cursor:'pointer',fontWeight:freq===val?600:400}}>
+                style={{padding:'5px 12px',borderRadius:'var(--radius)',border:`1px solid ${freq===val?'var(--accent)':'var(--border)'}`,background:freq===val?'var(--accent-soft)':'transparent',color:freq===val?'var(--accent-text)':'var(--text-secondary)',fontSize:'12px',cursor:'pointer',fontWeight:freq===val?600:400}}>
                 {lbl}
               </button>
             ))}
@@ -159,7 +160,7 @@ function HabitForm({ initial, onSave, onCancel }) {
             <div style={{display:'flex',gap:'6px',marginTop:'8px'}}>
               {DAYS.map((d,i)=>(
                 <button key={i} onClick={()=>setDays(ds=>ds.includes(i)?ds.filter(x=>x!==i):[...ds,i].sort())}
-                  style={{width:36,height:36,borderRadius:'50%',border:`1px solid ${days.includes(i)?color:'var(--border)'}`,background:days.includes(i)?color+'22':'transparent',color:days.includes(i)?color:'var(--text-muted)',fontSize:'11px',fontWeight:600,cursor:'pointer'}}>
+                  style={{width:36,height:36,borderRadius:'50%',border:`1px solid ${days.includes(i)?color:'var(--border)'}`,background:days.includes(i)?tint(color, 13):'transparent',color:days.includes(i)?color:'var(--text-muted)',fontSize:'11px',fontWeight:600,cursor:'pointer'}}>
                   {d.slice(0,1)}
                 </button>
               ))}
@@ -232,7 +233,7 @@ function Heatmap({ habit }) {
               const future = date > today
               return (
                 <div key={date} title={date} style={{
-                  width:12, height:12, borderRadius:2,
+                  width:12, height:12, borderRadius:'var(--radius)',
                   background: future ? 'transparent' : !scheduled ? 'var(--bg-card)' : completed ? habit.color : 'var(--bg-badge)',
                   border: future ? '1px solid var(--border)' : 'none',
                   opacity: future ? 0.3 : 1,
@@ -245,8 +246,8 @@ function Heatmap({ habit }) {
       </div>
       <div style={{display:'flex',gap:4,alignItems:'center',marginTop:6}}>
         <span style={{fontSize:'9px',color:'var(--text-muted)'}}>Less</span>
-        {['var(--bg-badge)',habit.color+'66',habit.color+'aa',habit.color].map((c,i)=>(
-          <div key={i} style={{width:12,height:12,borderRadius:2,background:c}}/>
+        {['var(--bg-badge)',tint(habit.color, 40),tint(habit.color, 67),habit.color].map((c,i)=>(
+          <div key={i} style={{width:12,height:12,borderRadius:'var(--radius)',background:c}}/>
         ))}
         <span style={{fontSize:'9px',color:'var(--text-muted)'}}>More</span>
       </div>
@@ -307,7 +308,7 @@ export default function HabitTracker() {
 
       {/* Page intro  -  always shown */}
       <div style={{padding:'12px 16px',background:'var(--accent-soft)',borderRadius:'var(--radius)',border:'1px solid var(--accent-border)',marginBottom:'16px',fontSize:'13px',color:'var(--text-secondary)',lineHeight:1.7}}>
-        <strong style={{color:'var(--accent)'}}>Momentum</strong> is your personal habit and goal tracker.
+        <strong style={{color:'var(--accent-text)'}}>Momentum</strong> is your personal habit and goal tracker.
         Add anything you want to build consistency around  -  daily exercise, reading, hydration, a new skill, a goal you're working towards.
         Check in each day, watch your streaks grow, and see your progress over time.
       </div>
@@ -332,7 +333,7 @@ export default function HabitTracker() {
           <div style={{display:'flex',gap:'6px',marginBottom:'16px'}}>
             {[['today','📅 Today'],['all','📋 All habits'],['stats','📊 Stats']].map(([id,lbl])=>(
               <button key={id} onClick={()=>setTab(id)}
-                style={{padding:'6px 14px',borderRadius:'20px',border:`1px solid ${tab===id?'var(--accent)':'var(--border)'}`,background:tab===id?'var(--accent-soft)':'transparent',color:tab===id?'var(--accent)':'var(--text-secondary)',fontSize:'13px',cursor:'pointer',fontWeight:tab===id?600:400}}>
+                style={{padding:'6px 14px',borderRadius:'var(--radius)',border:`1px solid ${tab===id?'var(--accent)':'var(--border)'}`,background:tab===id?'var(--accent-soft)':'transparent',color:tab===id?'var(--accent-text)':'var(--text-secondary)',fontSize:'13px',cursor:'pointer',fontWeight:tab===id?600:400}}>
                 {lbl}
               </button>
             ))}
@@ -351,7 +352,7 @@ export default function HabitTracker() {
                 const streak = calcStreak(h)
                 return (
                   <button key={h.id} onClick={()=>toggleToday(h.id)}
-                    style={{display:'flex',alignItems:'center',gap:'14px',padding:'14px 16px',borderRadius:'var(--radius)',border:`2px solid ${done?h.color:'var(--border)'}`,background:done?h.color+'12':'var(--bg-card)',cursor:'pointer',textAlign:'left',transition:'all 0.15s',width:'100%'}}>
+                    style={{display:'flex',alignItems:'center',gap:'14px',padding:'14px 16px',borderRadius:'var(--radius)',border:`2px solid ${done?h.color:'var(--border)'}`,background:done?tint(h.color, 7):'var(--bg-card)',cursor:'pointer',textAlign:'left',transition:'all 0.15s',width:'100%'}}>
                     {/* Check circle */}
                     <div style={{width:40,height:40,borderRadius:'50%',border:`2px solid ${done?h.color:'var(--border)'}`,background:done?h.color:'transparent',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,transition:'all 0.15s'}}>
                       {done ? <Check size={20} color="#fff" strokeWidth={3}/> : <span style={{fontSize:'20px'}}>{h.emoji}</span>}
@@ -362,8 +363,8 @@ export default function HabitTracker() {
                     </div>
                     {streak>0&&(
                       <div style={{display:'flex',alignItems:'center',gap:'3px',flexShrink:0}}>
-                        <Flame size={14} color="#f97316"/>
-                        <span style={{fontSize:'13px',fontWeight:700,color:'#f97316'}}>{streak}</span>
+                        <Flame size={14} color="var(--warning)"/>
+                        <span style={{fontSize:'13px',fontWeight:700,color:'var(--warning)'}}>{streak}</span>
                       </div>
                     )}
                   </button>
@@ -387,7 +388,7 @@ export default function HabitTracker() {
                             const comp  = done.has(d)
                             const isTod = d===today
                             return (
-                              <div key={d} title={d} style={{width:18,height:18,borderRadius:3,background:!sched?'transparent':comp?h.color:'var(--bg-badge)',border:isTod?`1px solid ${h.color}`:'1px solid transparent',opacity:!sched?0.15:1}}/>
+                              <div key={d} title={d} style={{width:18,height:18,borderRadius:'var(--radius)',background:!sched?'transparent':comp?h.color:'var(--bg-badge)',border:isTod?`1px solid ${h.color}`:'1px solid transparent',opacity:!sched?0.15:1}}/>
                             )
                           })}
                         </div>
@@ -411,7 +412,7 @@ export default function HabitTracker() {
                 return (
                   <Card key={h.id} style={{borderLeft:`3px solid ${h.color}`}}>
                     <div style={{display:'flex',alignItems:'center',gap:'12px'}}>
-                      <div style={{width:40,height:40,borderRadius:'50%',background:h.color+'22',border:`2px solid ${h.color}`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:'20px',flexShrink:0}}>
+                      <div style={{width:40,height:40,borderRadius:'50%',background:tint(h.color, 13),border:`2px solid ${h.color}`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:'20px',flexShrink:0}}>
                         {h.emoji}
                       </div>
                       <div style={{flex:1,minWidth:0}}>
@@ -420,7 +421,7 @@ export default function HabitTracker() {
                       </div>
                       <div style={{display:'flex',gap:'12px',alignItems:'center',flexShrink:0}}>
                         {streak>0&&<div style={{textAlign:'center'}}>
-                          <p style={{fontSize:'14px',fontWeight:700,color:'#f97316',lineHeight:1}}>🔥{streak}</p>
+                          <p style={{fontSize:'14px',fontWeight:700,color:'var(--warning)',lineHeight:1}}>🔥{streak}</p>
                           <p style={{fontSize:'9px',color:'var(--text-muted)'}}>streak</p>
                         </div>}
                         <div style={{textAlign:'center'}}>
@@ -437,7 +438,7 @@ export default function HabitTracker() {
                           {isExp?'▲':'▼'}
                         </button>
                         <button onClick={()=>{setEditing(h.id);setShowForm(false)}} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)'}}><Pencil size={13}/></button>
-                        <button onClick={()=>deleteHabit(h.id)} style={{background:'none',border:'none',cursor:'pointer',color:'var(--danger)'}}><Trash2 size={13}/></button>
+                        <button onClick={()=>deleteHabit(h.id)} style={{background:'none',border:'none',cursor:'pointer',color:'var(--danger-text)'}}><Trash2 size={13}/></button>
                       </div>
                     </div>
                     {isExp&&(
@@ -465,9 +466,9 @@ export default function HabitTracker() {
               {/* Headline */}
               <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(130px,1fr))',gap:'10px'}}>
                 {[
-                  ['🌱','Total habits',habits.length,'var(--accent)'],
-                  ['✅','Today done',`${overallStats.todayDone}/${overallStats.todayTotal}`,'var(--success)'],
-                  ['🔥','Best streak today',overallStats.topStreak,'#f97316'],
+                  ['🌱','Total habits',habits.length,'var(--accent-text)'],
+                  ['✅','Today done',`${overallStats.todayDone}/${overallStats.todayTotal}`,'var(--success-text)'],
+                  ['🔥','Best streak today',overallStats.topStreak,'var(--warning)'],
                   ['📊','Avg 30-day rate',`${overallStats.avgRate}%`,'var(--warning)'],
                 ].map(([em,lbl,val,color])=>(
                   <Card key={lbl} style={{textAlign:'center',padding:'16px'}}>
@@ -495,12 +496,12 @@ export default function HabitTracker() {
                       <div style={{display:'flex',justifyContent:'space-between',fontSize:'11px',color:'var(--text-muted)',marginBottom:'4px'}}>
                         <span>30-day completion</span><span style={{fontWeight:600,color:h.color}}>{rate}%</span>
                       </div>
-                      <div style={{height:6,background:'var(--bg-badge)',borderRadius:3,overflow:'hidden'}}>
-                        <div style={{height:'100%',width:`${rate}%`,background:h.color,borderRadius:3,transition:'width 0.4s'}}/>
+                      <div style={{height:6,background:'var(--bg-badge)',borderRadius:'var(--radius)',overflow:'hidden'}}>
+                        <div style={{height:'100%',width:`${rate}%`,background:h.color,borderRadius:'var(--radius)',transition:'width 0.4s'}}/>
                       </div>
                     </div>
                     <div style={{display:'flex',gap:'16px'}}>
-                      <div><p style={{fontSize:'10px',color:'var(--text-muted)'}}>Current streak</p><p style={{fontWeight:700,color:'#f97316'}}>🔥 {streak} days</p></div>
+                      <div><p style={{fontSize:'10px',color:'var(--text-muted)'}}>Current streak</p><p style={{fontWeight:700,color:'var(--warning)'}}>🔥 {streak} days</p></div>
                       <div><p style={{fontSize:'10px',color:'var(--text-muted)'}}>Best streak</p><p style={{fontWeight:700,color:h.color}}>🏆 {best} days</p></div>
                       <div><p style={{fontSize:'10px',color:'var(--text-muted)'}}>Total check-ins</p><p style={{fontWeight:700,color:'var(--text-secondary)'}}>{(h.completions||[]).length}</p></div>
                     </div>

@@ -3,6 +3,7 @@ import Card from '../components/Card'
 import PageHeader from '../components/PageHeader'
 import Btn from '../components/Btn'
 import { ExternalLink, Dumbbell, ChevronDown, ChevronRight } from 'lucide-react'
+import { tint } from 'bennett-tech-css/tint.js'
 
 // ─── Exercise database ────────────────────────────────────────────
 // Each exercise: name, muscles (primary + secondary), type (gym/home/both),
@@ -114,7 +115,7 @@ const EXERCISES = [
 const GROUPS = ['All','Chest','Back','Shoulders','Biceps','Triceps','Legs','Glutes','Core','Cardio','Neck','Chin']
 const TYPE_FILTER = ['All','gym','home','both']
 const DIFF_LABELS = ['','Beginner','Intermediate','Advanced']
-const DIFF_COLORS = ['','var(--success)','var(--warning)','var(--danger)']
+const DIFF_COLORS = ['','var(--success-text)','var(--warning)','var(--danger-text)']
 
 function ytUrl(query) {
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`
@@ -122,7 +123,7 @@ function ytUrl(query) {
 
 function ExerciseCard({ ex }) {
   const [open, setOpen] = useState(false)
-  const typeColor = ex.type==='gym'?'#4f6ef7':ex.type==='home'?'#22c55e':'#f59e0b'
+  const typeColor = ex.type==='gym'?'var(--bt-series-5)':ex.type==='home'?'var(--bt-green-text)':'var(--bt-gold)'
   const typeLabel = ex.type==='gym'?'🏋️ Gym':ex.type==='home'?'🏠 Home':'🔀 Both'
   return (
     <Card style={{ padding:0, overflow:'hidden' }}>
@@ -132,8 +133,8 @@ function ExerciseCard({ ex }) {
           <p style={{ fontSize:'13px',fontWeight:600 }}>{ex.name}</p>
           <p style={{ fontSize:'11px',color:'var(--text-muted)',marginTop:'2px' }}>{ex.muscles.join(' · ')}</p>
         </div>
-        <span style={{ fontSize:'11px',padding:'2px 8px',borderRadius:'20px',background:typeColor+'22',color:typeColor,fontWeight:600,flexShrink:0,whiteSpace:'nowrap' }}>{typeLabel}</span>
-        <span style={{ fontSize:'11px',padding:'2px 8px',borderRadius:'20px',background:DIFF_COLORS[ex.difficulty]+'22',color:DIFF_COLORS[ex.difficulty],fontWeight:600,flexShrink:0 }}>{DIFF_LABELS[ex.difficulty]}</span>
+        <span style={{ fontSize:'11px',padding:'2px 8px',borderRadius:'var(--radius)',background:tint(typeColor, 13),color:typeColor,fontWeight:600,flexShrink:0,whiteSpace:'nowrap' }}>{typeLabel}</span>
+        <span style={{ fontSize:'11px',padding:'2px 8px',borderRadius:'var(--radius)',background:tint(DIFF_COLORS[ex.difficulty], 13),color:DIFF_COLORS[ex.difficulty],fontWeight:600,flexShrink:0 }}>{DIFF_LABELS[ex.difficulty]}</span>
       </div>
       {open&&(
         <div style={{ borderTop:'1px solid var(--border)',padding:'14px 16px',display:'flex',gap:'16px',alignItems:'flex-start',background:'var(--bg-input)' }}>
@@ -143,7 +144,7 @@ function ExerciseCard({ ex }) {
             </p>
             <div style={{ display:'flex',flexWrap:'wrap',gap:'5px',marginBottom:'10px' }}>
               {ex.muscles.map(m=>(
-                <span key={m} style={{ fontSize:'11px',padding:'2px 8px',borderRadius:'20px',background:'var(--bg-badge)',color:'var(--text-secondary)' }}>{m}</span>
+                <span key={m} style={{ fontSize:'11px',padding:'2px 8px',borderRadius:'var(--radius)',background:'var(--bg-badge)',color:'var(--text-secondary)' }}>{m}</span>
               ))}
             </div>
           </div>
@@ -207,7 +208,7 @@ export default function WorkoutGuidePage() {
           const active=activeGroup===g
           const emoji = { All:'💪',Chest:'🫁',Back:'🔙',Shoulders:'🔝',Biceps:'💪',Triceps:'✋',Legs:'🦵',Glutes:'🍑',Core:'⚡',Cardio:'❤️',Neck:'🧣',Chin:'🦷' }[g]||'💪'
           return (
-            <button key={g} onClick={()=>setActiveGroup(g)} style={{ padding:'6px 14px',borderRadius:'20px',border:active?'1px solid var(--accent)':'1px solid var(--border)',background:active?'var(--accent)':'var(--bg-card)',color:active?'#fff':'var(--text-secondary)',fontSize:'13px',fontWeight:active?600:400,cursor:'pointer',display:'flex',alignItems:'center',gap:'6px',transition:'all 0.15s' }}>
+            <button key={g} onClick={()=>setActiveGroup(g)} style={{ padding:'6px 14px',borderRadius:'var(--radius)',border:active?'1px solid var(--accent)':'1px solid var(--border)',background:active?'var(--accent)':'var(--bg-card)',color:active?'var(--text-on-accent)':'var(--text-secondary)',fontSize:'13px',fontWeight:active?600:400,cursor:'pointer',display:'flex',alignItems:'center',gap:'6px',transition:'all 0.15s' }}>
               {emoji} {g} <span style={{ fontSize:'11px',opacity:0.7 }}>({groupCounts[g]})</span>
             </button>
           )
@@ -219,12 +220,12 @@ export default function WorkoutGuidePage() {
         <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search exercises or muscles…" style={{ width:220 }}/>
         <div style={{ display:'flex',gap:'4px' }}>
           {[['All','All'],['gym','🏋️ Gym'],['home','🏠 Home'],['both','🔀 Both']].map(([v,l])=>(
-            <button key={v} onClick={()=>setTypeFilter(v)} style={{ padding:'5px 11px',borderRadius:'20px',border:typeFilter===v?'1px solid var(--accent)':'1px solid var(--border)',background:typeFilter===v?'var(--accent-soft)':'transparent',color:typeFilter===v?'var(--accent)':'var(--text-secondary)',fontSize:'12px',cursor:'pointer' }}>{l}</button>
+            <button key={v} onClick={()=>setTypeFilter(v)} style={{ padding:'5px 11px',borderRadius:'var(--radius)',border:typeFilter===v?'1px solid var(--accent)':'1px solid var(--border)',background:typeFilter===v?'var(--accent-soft)':'transparent',color:typeFilter===v?'var(--accent-text)':'var(--text-secondary)',fontSize:'12px',cursor:'pointer' }}>{l}</button>
           ))}
         </div>
         <div style={{ display:'flex',gap:'4px' }}>
           {[[0,'All levels'],[1,'Beginner'],[2,'Intermediate'],[3,'Advanced']].map(([v,l])=>(
-            <button key={v} onClick={()=>setDiffFilter(v)} style={{ padding:'5px 11px',borderRadius:'20px',border:diffFilter===v?`1px solid ${DIFF_COLORS[v]||'var(--accent)'}`:'1px solid var(--border)',background:diffFilter===v?(DIFF_COLORS[v]||'var(--accent)')+'22':'transparent',color:diffFilter===v?(DIFF_COLORS[v]||'var(--accent)'):'var(--text-secondary)',fontSize:'12px',cursor:'pointer' }}>{l}</button>
+            <button key={v} onClick={()=>setDiffFilter(v)} style={{ padding:'5px 11px',borderRadius:'var(--radius)',border:diffFilter===v?`1px solid ${DIFF_COLORS[v]||'var(--accent)'}`:'1px solid var(--border)',background:diffFilter===v?tint(DIFF_COLORS[v]||'var(--accent)', 13):'transparent',color:diffFilter===v?(DIFF_COLORS[v]||'var(--accent-text)'):'var(--text-secondary)',fontSize:'12px',cursor:'pointer' }}>{l}</button>
           ))}
         </div>
         <span style={{ fontSize:'12px',color:'var(--text-muted)',marginLeft:'auto' }}>{filtered.length} exercises</span>

@@ -4,6 +4,7 @@ import PageHeader from '../components/PageHeader'
 import Btn from '../components/Btn'
 import { Plus, Trash2, Pencil, X, Package, Search } from 'lucide-react'
 import IMPORT from '../f1ModelsData.json'
+import { tint } from 'bennett-tech-css/tint.js'
 
 const CAR_MAKES    = ['Burago','Greenlight','Hot Wheels','Lego','Minichamps','Panini','Quartzo','Revell','Solido','Spark','Other']
 const CAR_SIZES    = ['1:12','1:18','1:24','1:43','Other']
@@ -15,9 +16,9 @@ const EMPTY_HELMET = { year:'', driver:'', team:'', raceName:'', make:'', size:'
 
 // Stats colour by make
 const MAKE_COLORS = {
-  'Minichamps':'#4f6ef7','Panini':'#f59e0b','Hot Wheels':'#ef4444',
-  'Spark':'#22c55e','Lego':'#a78bfa','Burago':'#f97316','Greenlight':'#0ea5e9',
-  'Revell':'#ec4899','Solido':'#34d974','Quartzo':'#6b7280','Other':'#9ca3af',
+  'Minichamps':'var(--bt-series-5)','Panini':'var(--bt-gold)','Hot Wheels':'var(--bt-orange-text)',
+  'Spark':'var(--bt-green-text)','Lego':'var(--bt-series-7)','Burago':'var(--bt-series-9)','Greenlight':'var(--bt-series-8)',
+  'Revell':'var(--bt-series-10)','Solido':'var(--bt-green-text)','Quartzo':'var(--bt-ink-muted)','Other':'var(--bt-ink-muted)',
 }
 
 export default function F1ModelsPage({ modelsData, setModelsData }) {
@@ -209,7 +210,7 @@ export default function F1ModelsPage({ modelsData, setModelsData }) {
           )}
           <div style={{display:'flex',gap:'4px'}}>
             {[['all','All'],['unpacked','🏠 Displayed'],['packed','📦 Packed']].map(([v,l])=>(
-              <button key={v} onClick={()=>setFilterPacked(v)} style={{padding:'4px 10px',borderRadius:'20px',border:filterPacked===v?'1px solid var(--accent)':'1px solid var(--border)',background:filterPacked===v?'var(--accent-soft)':'transparent',color:filterPacked===v?'var(--accent)':'var(--text-secondary)',fontSize:'12px',cursor:'pointer'}}>{l}</button>
+              <button key={v} onClick={()=>setFilterPacked(v)} style={{padding:'4px 10px',borderRadius:'var(--radius)',border:filterPacked===v?'1px solid var(--accent)':'1px solid var(--border)',background:filterPacked===v?'var(--accent-soft)':'transparent',color:filterPacked===v?'var(--accent-text)':'var(--text-secondary)',fontSize:'12px',cursor:'pointer'}}>{l}</button>
             ))}
           </div>
           <span style={{fontSize:'12px',color:'var(--text-muted)',marginLeft:'auto'}}>
@@ -222,28 +223,28 @@ export default function F1ModelsPage({ modelsData, setModelsData }) {
       {tab==='cars' && (
         <Card style={{padding:0,overflow:'hidden'}}>
           <div style={{overflowX:'auto',maxHeight:'65vh',overflowY:'auto'}}>
-            <table style={{borderCollapse:'collapse',width:'100%',fontSize:'12px'}}>
+            <table className="bt-table bt-table--compact bt-table--striped bt-table--hover">
               <thead style={{position:'sticky',top:0,zIndex:2}}>
-                <tr style={{background:'var(--bg-card)',borderBottom:'2px solid var(--border)'}}>
+                <tr>
                   {['Year','#','Driver','Team','Car','Make','Scale','Status',''].map(h=>(
-                    <th key={h} style={{padding:'8px 10px',textAlign:'left',color:'var(--text-muted)',fontWeight:600,whiteSpace:'nowrap'}}>{h}</th>
+                    <th key={h}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {filteredCars.map((c,i)=>(
-                  <tr key={c.id} style={{borderBottom:'1px solid var(--border)',background:i%2===0?'var(--bg-card)':'var(--bg-input)'}}>
-                    <td style={{padding:'7px 10px',color:'var(--text-muted)',fontWeight:600,fontFamily:'var(--font-display)'}}>{c.year}</td>
-                    <td style={{padding:'7px 10px',color:'var(--text-secondary)'}}>{c.carNum}</td>
-                    <td style={{padding:'7px 10px',fontWeight:500,whiteSpace:'nowrap'}}>{c.driver}</td>
-                    <td style={{padding:'7px 10px',color:'var(--text-secondary)',whiteSpace:'nowrap'}}>{c.team}</td>
-                    <td style={{padding:'7px 10px',color:'var(--text-secondary)',whiteSpace:'nowrap'}}>{c.carName}</td>
-                    <td style={{padding:'7px 10px'}}><span style={{fontSize:'11px',padding:'2px 7px',borderRadius:'4px',background:(MAKE_COLORS[c.make]||'#9ca3af')+'22',color:MAKE_COLORS[c.make]||'#9ca3af',fontWeight:600}}>{c.make}</span></td>
-                    <td style={{padding:'7px 10px',color:'var(--text-muted)'}}>{c.size}</td>
-                    <td style={{padding:'7px 10px'}}>
+                  <tr key={c.id}>
+                    <td style={{color:'var(--text-muted)',fontWeight:600,fontFamily:'var(--font-display)'}}>{c.year}</td>
+                    <td style={{color:'var(--text-secondary)'}}>{c.carNum}</td>
+                    <td style={{fontWeight:500,whiteSpace:'nowrap'}}>{c.driver}</td>
+                    <td style={{color:'var(--text-secondary)',whiteSpace:'nowrap'}}>{c.team}</td>
+                    <td style={{color:'var(--text-secondary)',whiteSpace:'nowrap'}}>{c.carName}</td>
+                    <td><span style={{fontSize:'11px',padding:'2px 7px',borderRadius:'var(--radius)',background:tint(MAKE_COLORS[c.make]||'var(--bt-ink-muted)', 13),color:MAKE_COLORS[c.make]||'var(--bt-ink-muted)',fontWeight:600}}>{c.make}</span></td>
+                    <td style={{color:'var(--text-muted)'}}>{c.size}</td>
+                    <td>
                       {c.packed
                         ? <span style={{fontSize:'11px',color:'var(--text-muted)'}}>📦 Packed</span>
-                        : <span style={{fontSize:'11px',color:'var(--success)'}}>🏠 Displayed</span>}
+                        : <span style={{fontSize:'11px',color:'var(--success-text)'}}>🏠 Displayed</span>}
                     </td>
                     <td style={{padding:'7px 8px',whiteSpace:'nowrap'}}>
                       <button onClick={()=>editCar(c)} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)',padding:'2px'}}><Pencil size={12}/></button>
@@ -261,27 +262,27 @@ export default function F1ModelsPage({ modelsData, setModelsData }) {
       {tab==='helmets' && (
         <Card style={{padding:0,overflow:'hidden'}}>
           <div style={{overflowX:'auto',maxHeight:'65vh',overflowY:'auto'}}>
-            <table style={{borderCollapse:'collapse',width:'100%',fontSize:'12px'}}>
+            <table className="bt-table bt-table--compact bt-table--striped bt-table--hover">
               <thead style={{position:'sticky',top:0,zIndex:2}}>
-                <tr style={{background:'var(--bg-card)',borderBottom:'2px solid var(--border)'}}>
+                <tr>
                   {['Year','Driver','Team','Race / Description','Make','Scale','Status',''].map(h=>(
-                    <th key={h} style={{padding:'8px 10px',textAlign:'left',color:'var(--text-muted)',fontWeight:600,whiteSpace:'nowrap'}}>{h}</th>
+                    <th key={h}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {filteredHelmets.map((h,i)=>(
-                  <tr key={h.id} style={{borderBottom:'1px solid var(--border)',background:i%2===0?'var(--bg-card)':'var(--bg-input)'}}>
-                    <td style={{padding:'7px 10px',color:'var(--text-muted)',fontWeight:600,fontFamily:'var(--font-display)'}}>{h.year}</td>
-                    <td style={{padding:'7px 10px',fontWeight:500,whiteSpace:'nowrap'}}>{h.driver}</td>
-                    <td style={{padding:'7px 10px',color:'var(--text-secondary)',whiteSpace:'nowrap'}}>{h.team}</td>
-                    <td style={{padding:'7px 10px',color:'var(--text-secondary)'}}>{h.raceName}</td>
-                    <td style={{padding:'7px 10px'}}><span style={{fontSize:'11px',padding:'2px 7px',borderRadius:'4px',background:(MAKE_COLORS[h.make]||'#9ca3af')+'22',color:MAKE_COLORS[h.make]||'#9ca3af',fontWeight:600}}>{h.make}</span></td>
-                    <td style={{padding:'7px 10px',color:'var(--text-muted)'}}>{h.size}</td>
-                    <td style={{padding:'7px 10px'}}>
+                  <tr key={h.id}>
+                    <td style={{color:'var(--text-muted)',fontWeight:600,fontFamily:'var(--font-display)'}}>{h.year}</td>
+                    <td style={{fontWeight:500,whiteSpace:'nowrap'}}>{h.driver}</td>
+                    <td style={{color:'var(--text-secondary)',whiteSpace:'nowrap'}}>{h.team}</td>
+                    <td style={{color:'var(--text-secondary)'}}>{h.raceName}</td>
+                    <td><span style={{fontSize:'11px',padding:'2px 7px',borderRadius:'var(--radius)',background:tint(MAKE_COLORS[h.make]||'var(--bt-ink-muted)', 13),color:MAKE_COLORS[h.make]||'var(--bt-ink-muted)',fontWeight:600}}>{h.make}</span></td>
+                    <td style={{color:'var(--text-muted)'}}>{h.size}</td>
+                    <td>
                       {h.packed
                         ? <span style={{fontSize:'11px',color:'var(--text-muted)'}}>📦 Packed</span>
-                        : <span style={{fontSize:'11px',color:'var(--success)'}}>🏠 Displayed</span>}
+                        : <span style={{fontSize:'11px',color:'var(--success-text)'}}>🏠 Displayed</span>}
                     </td>
                     <td style={{padding:'7px 8px',whiteSpace:'nowrap'}}>
                       <button onClick={()=>editHelmet(h)} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-muted)',padding:'2px'}}><Pencil size={12}/></button>
@@ -301,9 +302,9 @@ export default function F1ModelsPage({ modelsData, setModelsData }) {
           {/* Headline stats */}
           <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(140px,1fr))',gap:'12px',marginBottom:'20px'}}>
             {[
-              ['🏎️','Total cars',       stats.totalCars,    'var(--accent)'],
+              ['🏎️','Total cars',       stats.totalCars,    'var(--accent-text)'],
               ['⛑️','Helmets & others', stats.totalHelmets, 'var(--warning)'],
-              ['🏠','Displayed',        stats.unpacked,     'var(--success)'],
+              ['🏠','Displayed',        stats.unpacked,     'var(--success-text)'],
               ['📦','Packed away',      stats.packed,       'var(--text-secondary)'],
             ].map(([em,label,val,color])=>(
               <Card key={label} style={{padding:'16px',textAlign:'center'}}>
@@ -322,8 +323,8 @@ export default function F1ModelsPage({ modelsData, setModelsData }) {
                 {stats.byMake.map(([make,count])=>(
                   <div key={make} style={{display:'flex',alignItems:'center',gap:'10px'}}>
                     <span style={{fontSize:'12px',minWidth:90,color:'var(--text-secondary)'}}>{make}</span>
-                    <div style={{flex:1,height:6,background:'var(--bg-badge)',borderRadius:3,overflow:'hidden'}}>
-                      <div style={{height:'100%',width:`${(count/stats.totalCars)*100}%`,background:MAKE_COLORS[make]||'#9ca3af',borderRadius:3}}/>
+                    <div style={{flex:1,height:6,background:'var(--bg-badge)',borderRadius:'var(--radius)',overflow:'hidden'}}>
+                      <div style={{height:'100%',width:`${(count/stats.totalCars)*100}%`,background:MAKE_COLORS[make]||'var(--bt-ink-muted)',borderRadius:'var(--radius)'}}/>
                     </div>
                     <span style={{fontSize:'12px',fontWeight:700,color:'var(--text-secondary)',minWidth:28,textAlign:'right'}}>{count}</span>
                   </div>
@@ -338,8 +339,8 @@ export default function F1ModelsPage({ modelsData, setModelsData }) {
                 {stats.byTeam.map(([team,count])=>(
                   <div key={team} style={{display:'flex',alignItems:'center',gap:'10px'}}>
                     <span style={{fontSize:'12px',minWidth:100,color:'var(--text-secondary)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{team}</span>
-                    <div style={{flex:1,height:6,background:'var(--bg-badge)',borderRadius:3,overflow:'hidden'}}>
-                      <div style={{height:'100%',width:`${(count/stats.byTeam[0][1])*100}%`,background:'var(--accent)',borderRadius:3}}/>
+                    <div style={{flex:1,height:6,background:'var(--bg-badge)',borderRadius:'var(--radius)',overflow:'hidden'}}>
+                      <div style={{height:'100%',width:`${(count/stats.byTeam[0][1])*100}%`,background:'var(--accent)',borderRadius:'var(--radius)'}}/>
                     </div>
                     <span style={{fontSize:'12px',fontWeight:700,color:'var(--text-secondary)',minWidth:28,textAlign:'right'}}>{count}</span>
                   </div>
@@ -354,8 +355,8 @@ export default function F1ModelsPage({ modelsData, setModelsData }) {
                 {stats.byDecade.map(([dec,count])=>(
                   <div key={dec} style={{display:'flex',alignItems:'center',gap:'10px'}}>
                     <span style={{fontSize:'12px',minWidth:50,color:'var(--text-secondary)',fontFamily:'var(--font-display)'}}>{dec}s</span>
-                    <div style={{flex:1,height:6,background:'var(--bg-badge)',borderRadius:3,overflow:'hidden'}}>
-                      <div style={{height:'100%',width:`${(count/stats.totalCars)*100}%`,background:'var(--success)',borderRadius:3}}/>
+                    <div style={{flex:1,height:6,background:'var(--bg-badge)',borderRadius:'var(--radius)',overflow:'hidden'}}>
+                      <div style={{height:'100%',width:`${(count/stats.totalCars)*100}%`,background:'var(--success)',borderRadius:'var(--radius)'}}/>
                     </div>
                     <span style={{fontSize:'12px',fontWeight:700,color:'var(--text-secondary)',minWidth:28,textAlign:'right'}}>{count}</span>
                   </div>
@@ -370,8 +371,8 @@ export default function F1ModelsPage({ modelsData, setModelsData }) {
                 {stats.bySize.map(([size,count])=>(
                   <div key={size} style={{display:'flex',alignItems:'center',gap:'10px'}}>
                     <span style={{fontSize:'12px',minWidth:60,color:'var(--text-secondary)',fontFamily:'var(--font-display)'}}>{size}</span>
-                    <div style={{flex:1,height:6,background:'var(--bg-badge)',borderRadius:3,overflow:'hidden'}}>
-                      <div style={{height:'100%',width:`${(count/stats.totalCars)*100}%`,background:'var(--warning)',borderRadius:3}}/>
+                    <div style={{flex:1,height:6,background:'var(--bg-badge)',borderRadius:'var(--radius)',overflow:'hidden'}}>
+                      <div style={{height:'100%',width:`${(count/stats.totalCars)*100}%`,background:'var(--warning)',borderRadius:'var(--radius)'}}/>
                     </div>
                     <span style={{fontSize:'12px',fontWeight:700,color:'var(--text-secondary)',minWidth:28,textAlign:'right'}}>{count}</span>
                   </div>
