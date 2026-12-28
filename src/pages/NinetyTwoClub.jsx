@@ -164,7 +164,7 @@ function MyGroundsImport({ clubs92, visited, games, setVis, setGm }) {
       setPreview(d.games)
       setMsg({type:'info', text:`Parsed ${d.games.length} entries. Review below then confirm.`})
     } catch(e) {
-      setMsg({type:'error', text:'Could not reach mygrounds_server.py  -  is it running? (python mygrounds_server.py)'})
+      setMsg({type:'error', text:'Could not reach the My Grounds server. Start DanOS with run.cmd'})
     }
     setImporting(false)
   }
@@ -216,9 +216,9 @@ function MyGroundsImport({ clubs92, visited, games, setVis, setGm }) {
       {/* Server status */}
       <div style={{display:'flex',alignItems:'center',gap:'8px',padding:'8px 12px',background:'var(--bg-input)',borderRadius:'var(--radius-sm)',fontSize:'12px'}}>
         <span style={{color:serverOk?'var(--success-text)':serverOk===false?'var(--danger-text)':'var(--text-muted)'}}>
-          {serverOk===null?'⟳ Checking server...':serverOk?'✅ mygrounds_server.py running':'⚠️ mygrounds_server.py not running'}
+          {serverOk===null?'⟳ Checking server...':serverOk?'✅ My Grounds server running':'⚠️ My Grounds server not running'}
         </span>
-        {serverOk===false && <span style={{color:'var(--text-muted)'}}> -  run: <code style={{background:'var(--bg-badge)',padding:'1px 4px',borderRadius:'var(--radius)'}}>python mygrounds_server.py</code></span>}
+        {serverOk===false && <span style={{color:'var(--text-muted)'}}>Start DanOS with <code>run.cmd</code></span>}
         <button onClick={()=>{setServerOk(null);fetch(`${MG_BASE}/health`).then(r=>r.ok?setServerOk(true):setServerOk(false)).catch(()=>setServerOk(false))}}
           style={{marginLeft:'auto',background:'none',border:'1px solid var(--border)',borderRadius:'var(--radius-sm)',cursor:'pointer',color:'var(--text-secondary)',padding:'2px 8px',fontSize:'11px'}}>
           Retry

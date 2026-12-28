@@ -1,5 +1,5 @@
 import React from 'react'
-import { LayoutDashboard, CalendarDays, Lightbulb, ShoppingCart, Heart, Sun, Moon, Shuffle, Trophy, GraduationCap, FolderOpen, Hammer, Flag, Activity, Wallet, Gamepad2, Dumbbell, Brain, Car, Timer, NotebookPen, Sprout } from 'lucide-react'
+import { LayoutDashboard, CalendarDays, Lightbulb, ShoppingCart, Heart, Sun, Moon, Shuffle, Trophy, GraduationCap, FolderOpen, Hammer, Activity, Wallet, Gamepad2, Dumbbell, Brain, Car, Timer, NotebookPen, Sprout } from 'lucide-react'
 
 const PHASE1 = [
   { id: 'dashboard', label: 'Dashboard',    icon: LayoutDashboard },
@@ -16,7 +16,6 @@ const PHASE2 = [
   { id: 'reno',      label: 'House Reno',        icon: Hammer },
 ]
 const PHASE3 = [
-  { id: 'f1sim',     label: 'BBFF F1 Tracker ↗',      icon: Flag },
   { id: 'fitness',   label: 'Fitness',           icon: Activity },
   { id: 'workout',   label: 'Workout Guide',     icon: Dumbbell },
   { id: 'focus',     label: 'Focus Timer',       icon: Timer },

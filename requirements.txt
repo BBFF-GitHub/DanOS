@@ -1,0 +1,2 @@
+# For psn_server.py. The Strava and My Grounds servers need nothing extra.
+psnawp==3.0.3

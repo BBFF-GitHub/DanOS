@@ -4,9 +4,9 @@ import 'react-grid-layout/css/styles.css'
 import 'react-resizable/css/styles.css'
 import Card from '../components/Card'
 import { Settings, X, Plus } from 'lucide-react'
-import UKGroundsMap from '../components/UKGroundsMap'
+import UKGroundsMap, { LEAGUE_COLOURS } from '../components/UKGroundsMap'
 import Btn from '../components/Btn'
-import { exportOldF1Data, fetchF1Summary, hasOldF1Data, openF1Tracker } from '../utils/f1Tracker'
+import Connections from '../components/Connections'
 
 function useContainerWidth() {
   const ref = useRef(null)
@@ -74,7 +74,6 @@ const TILE_CATALOGUE=[
   {id:'ideas',     label:'💡 Ideas'},
   {id:'shopping',  label:'🛒 Shopping'},
   {id:'92club',    label:'⚽ 92 Club'},
-  {id:'f1',        label:'🏎️ BBFF F1 Tracker'},
   {id:'fitness',   label:'💪 Fitness'},
   {id:'finance',   label:'💷 Finance'},
 ]
@@ -88,8 +87,18 @@ const DEFAULT_LAYOUT_ITEMS = [
   {i:'ideas',     x:3,y:2,w:1,h:2},
   {i:'finance',   x:2,y:4,w:1,h:3},
   {i:'shopping',  x:3,y:4,w:1,h:2},
-  {i:'92club',    x:3,y:6,w:1,h:2},
+  {i:'92club',    x:3,y:6,w:1,h:4},
 ]
+
+// Any shorter and the map is too small to make out
+const MIN_CLUB_TILE_HEIGHT = 4
+
+// Drops saved tiles that no longer exist, and makes room for the map in layouts saved before it needed it
+function tidyLayout(items) {
+  return items
+    .filter(t => TILE_CATALOGUE.some(c => c.id === t.i))
+    .map(t => t.i === '92club' ? { ...t, h: Math.max(t.h, MIN_CLUB_TILE_HEIGHT), minH: MIN_CLUB_TILE_HEIGHT } : t)
+}
 
 // Per-tile extra config (content options)
 const DEFAULT_TILE_CONFIGS={
@@ -98,7 +107,6 @@ const DEFAULT_TILE_CONFIGS={
   ideas:    {maxItems:5},
   shopping: {showAllLists:false,maxItems:8},
   stats:    {show:['events','ideas','shopping','pickmeups']},
-  f1:       {showWins:true,showPodiums:true,showLastRace:true},
   fitness:  {period:'week'},
   finance:  {showSpend:true,showIncome:true,showNet:true},
   '92club': {showRecent:true},
@@ -218,85 +226,39 @@ function ClubTile({clubData,cfg,fontSize,onNavigate}){
   const pct=total>0?Math.round((visited/total)*100):0
 
   return (
-    <div style={{display:'flex',flexDirection:'column',gap:'8px',height:'100%'}}>
-      {/* Stats row */}
-      <div style={{display:'flex',alignItems:'center',gap:'12px'}}>
+    <div className="club-tile"><div className="club-tile__layout">
+      {clubs92.length > 0 && <UKGroundsMap className="club-tile__map" clubs92={clubs92} visited={visitedObj} />}
+
+      <div className="club-tile__summary">
         <div>
           <p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'var(--accent-text)',lineHeight:1}}>
             {visited}<span style={{fontSize:'12px',color:'var(--text-muted)',fontFamily:'var(--font-body)'}}>/92</span>
           </p>
-          <p style={{fontSize:'11px',color:'var(--text-muted)'}}>grounds visited</p>
+          <p style={{fontSize:'11px',color:'var(--text-muted)'}}>visited ({pct}%)</p>
         </div>
-        <div style={{flex:1}}>
-          <div style={{height:6,background:'var(--bg-badge)',borderRadius:'var(--radius)',overflow:'hidden'}}>
-            <div style={{height:'100%',width:`${pct}%`,background:'var(--success)',borderRadius:'var(--radius)'}}/>
-          </div>
-          <p style={{fontSize:'11px',color:'var(--text-muted)',marginTop:'2px'}}>{pct}% complete</p>
+
+        <div className="bt-meter">
+          <div className="bt-meter__fill" style={{width:`${pct}%`}}/>
         </div>
+
       </div>
 
-      {/* Legend */}
-      <div style={{display:'flex',gap:'10px',flexWrap:'wrap'}}>
-        {[['Premier League','var(--bt-series-5)'],['Championship','var(--bt-gold)'],['League One','var(--bt-green-text)'],['League Two','var(--bt-orange-text)']].map(([l,c])=>(
-          <div key={l} style={{display:'flex',alignItems:'center',gap:'4px'}}>
-            <div style={{width:8,height:8,borderRadius:'50%',background:c,flexShrink:0}}/>
-            <span style={{fontSize:'10px',color:'var(--text-muted)'}}>{l.replace('League ','L').replace('Premier ','PL').replace('Championship','Champ')}</span>
-          </div>
-        ))}
+      <div className="club-tile__legend">
+        {/* Legend, with how many are done in each league */}
+        {Object.entries(LEAGUE_COLOURS).map(([league, colour]) => {
+          const leagueClubs = clubs92.filter(c => c.league === league)
+          const leagueVisited = leagueClubs.filter(c => visitedObj[c.id]).length
+
+          return (
+            <div key={league} style={{display:'flex',alignItems:'center',gap:'5px',fontSize:'10px',lineHeight:1.2,color:'var(--text-muted)'}}>
+              <span style={{width:8,height:8,borderRadius:'50%',background:colour,flexShrink:0}}/>
+              {league.replace('Premier League','PL').replace('Championship','Champ').replace('League One','L1').replace('League Two','L2')}
+              {leagueClubs.length > 0 && <span>{leagueVisited}/{leagueClubs.length}</span>}
+            </div>
+          )
+        })}
       </div>
-
-      {/* Map */}
-      <div style={{flex:1,display:'flex',alignItems:'center',justifyContent:'center',minHeight:0}}>
-        {clubs92.length > 0 ? (
-          <UKGroundsMap clubs92={clubs92} visited={visitedObj} compact />
-        ) : (
-          <div style={{textAlign:'center',padding:'20px'}}>
-            <p style={{fontSize:'32px',marginBottom:'8px'}}>🗺️</p>
-            <p style={{fontSize:'12px',color:'var(--text-muted)'}}>No clubs data yet</p>
-          </div>
-        )}
-      </div>
-    </div>
-  )
-}
-// F1 Sim moved to the separate BBFF F1 Tracker app: this tile reads its summary from the BBFF F1 Tracker API
-function F1Tile({cfg,fontSize}){
-  const [summary,setSummary]=useState(undefined)
-  const [offline,setOffline]=useState(false)
-  const linkStyle={fontSize:'12px',color:'var(--accent-text)',background:'none',border:'none',cursor:'pointer',padding:'0'}
-
-  useEffect(()=>{
-    const controller=new AbortController()
-
-    fetchF1Summary(controller.signal).then(setSummary).catch(err=>{ if(err.name!=='AbortError') setOffline(true) })
-
-    return ()=>controller.abort()
-  },[])
-
-  if(offline) return (
-    <div>
-      <p style={{color:'var(--text-muted)',fontSize,marginBottom:'6px'}}>BBFF F1 Tracker isn't running.</p>
-      <button onClick={()=>openF1Tracker()} style={linkStyle}>Open BBFF F1 Tracker →</button>
-    </div>
-  )
-  if(summary===undefined) return <p style={{color:'var(--text-muted)',fontSize}}>Loading…</p>
-  if(summary===null) return (
-    <div>
-      <p style={{color:'var(--text-muted)',fontSize,marginBottom:'6px'}}>No F1 data yet. Use Export F1 Sim data at the top of the dashboard, then import the file in BBFF F1 Tracker.</p>
-      <button onClick={()=>openF1Tracker()} style={linkStyle}>Open BBFF F1 Tracker →</button>
-    </div>
-  )
-  return (
-    <div>
-      <p style={{fontSize:'11px',color:'var(--text-muted)',fontWeight:600,textTransform:'uppercase',marginBottom:'8px'}}>{summary.year}</p>
-      <div style={{display:'flex',gap:'14px',marginBottom:'10px'}}>
-        {cfg.showWins&&<div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'var(--bt-gold)',lineHeight:1}}>{summary.wins}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Wins</p></div>}
-        {cfg.showPodiums&&<div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'var(--accent-text)',lineHeight:1}}>{summary.podiums}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Pods</p></div>}
-        <div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,lineHeight:1}}>{summary.racesDone}{summary.racesTotal>0?`/${summary.racesTotal}`:''}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Races</p></div>
-      </div>
-      {cfg.showLastRace&&summary.lastCircuit&&<p style={{fontSize,color:'var(--text-secondary)',marginBottom:'6px'}}>Last: {summary.lastCircuit} P{summary.lastPosition}</p>}
-      <button onClick={()=>openF1Tracker(summary.year)} style={linkStyle}>View →</button>
-    </div>
+    </div></div>
   )
 }
 function FitnessTile({fitnessData,cfg,fontSize,onNavigate}){
@@ -386,7 +348,6 @@ function TileConfigPanel({tileId,cfg,fontKey,onChangeCfg,onChangeFont}){
       {tileId==='ideas'&&<label style={{display:'flex',alignItems:'center',gap:'8px'}}>Max items: <input type="number" min="1" max="15" value={cfg.maxItems||5} onChange={e=>onChangeCfg({...cfg,maxItems:+e.target.value||5})} style={{width:50,fontSize:'12px',padding:'2px 5px'}}/></label>}
       {tileId==='shopping'&&<><label style={{display:'flex',alignItems:'center',gap:'8px'}}>Max items: <input type="number" min="1" max="20" value={cfg.maxItems||8} onChange={e=>onChangeCfg({...cfg,maxItems:+e.target.value||8})} style={{width:50,fontSize:'12px',padding:'2px 5px'}}/></label><label style={{display:'flex',alignItems:'center',gap:'6px',cursor:'pointer'}}><input type="checkbox" checked={!!cfg.showAllLists} onChange={e=>onChangeCfg({...cfg,showAllLists:e.target.checked})} style={{width:'auto'}}/>All lists</label></>}
       {tileId==='stats'&&<div style={{display:'flex',flexWrap:'wrap',gap:'8px'}}>{['events','ideas','shopping','pickmeups'].map(k=><label key={k} style={{display:'flex',alignItems:'center',gap:'4px',cursor:'pointer'}}><input type="checkbox" checked={(cfg.show||[]).includes(k)} onChange={e=>{const s=cfg.show||[];onChangeCfg({...cfg,show:e.target.checked?[...s,k]:s.filter(x=>x!==k)})}} style={{width:'auto'}}/>{k.charAt(0).toUpperCase()+k.slice(1)}</label>)}</div>}
-      {tileId==='f1'&&<div style={{display:'flex',flexWrap:'wrap',gap:'8px'}}>{[['showWins','Wins'],['showPodiums','Pods'],['showLastRace','Last race']].map(([k,l])=><label key={k} style={{display:'flex',alignItems:'center',gap:'4px',cursor:'pointer'}}><input type="checkbox" checked={!!cfg[k]} onChange={e=>onChangeCfg({...cfg,[k]:e.target.checked})} style={{width:'auto'}}/>{l}</label>)}</div>}
       {tileId==='fitness'&&<label style={{display:'flex',alignItems:'center',gap:'8px'}}>Period: <select value={cfg.period||'week'} onChange={e=>onChangeCfg({...cfg,period:e.target.value})} style={{fontSize:'12px',padding:'2px 6px'}}><option value="week">This week</option><option value="month">This month</option></select></label>}
       {tileId==='finance'&&<div style={{display:'flex',gap:'10px'}}>{[['showIncome','In'],['showSpend','Out'],['showNet','Net']].map(([k,l])=><label key={k} style={{display:'flex',alignItems:'center',gap:'4px',cursor:'pointer'}}><input type="checkbox" checked={!!cfg[k]} onChange={e=>onChangeCfg({...cfg,[k]:e.target.checked})} style={{width:'auto'}}/>{l}</label>)}</div>}
       {tileId==='pickmeup'&&<label style={{display:'flex',alignItems:'center',gap:'6px',cursor:'pointer'}}><input type="checkbox" checked={!!cfg.showSource} onChange={e=>onChangeCfg({...cfg,showSource:e.target.checked})} style={{width:'auto'}}/>Show source</label>}
@@ -398,8 +359,9 @@ function TileConfigPanel({tileId,cfg,fontKey,onChangeCfg,onChangeFont}){
 const ROW_HEIGHT = 80
 const COLS = 4
 
-export default function Dashboard({events,ideas,shoppingLists,pickmeups,clubData,fitnessData,financeData,dashConfig,setDashConfig,onNavigate}){
-  const layoutItems  = dashConfig?.layoutItems  || DEFAULT_LAYOUT_ITEMS
+export default function Dashboard({events,ideas,shoppingLists,pickmeups,clubData,fitnessData,financeData,accounts,dashConfig,setDashConfig,onNavigate}){
+  const savedLayout  = dashConfig?.layoutItems  || DEFAULT_LAYOUT_ITEMS
+  const layoutItems  = useMemo(()=>tidyLayout(savedLayout),[savedLayout])
   const tileConfigs  = dashConfig?.tileConfigs  || DEFAULT_TILE_CONFIGS
   const fontKeys     = dashConfig?.fontKeys     || DEFAULT_FONT_KEYS
   const [editing,    setEditing]    = useState(false)
@@ -447,7 +409,6 @@ export default function Dashboard({events,ideas,shoppingLists,pickmeups,clubData
       case 'ideas':     return <IdeasTile ideas={ideas} {...p}/>
       case 'shopping':  return <ShoppingTile shoppingLists={shoppingLists} {...p}/>
       case '92club':    return <ClubTile clubData={clubData} {...p}/>
-      case 'f1':        return <F1Tile {...p}/>
       case 'fitness':   return <FitnessTile fitnessData={fitnessData} {...p}/>
       case 'finance':   return <FinanceTile financeData={financeData||{}} {...p}/>
       default:          return null
@@ -463,13 +424,14 @@ export default function Dashboard({events,ideas,shoppingLists,pickmeups,clubData
           <p className="bt-page-header__subtitle">{now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p>
         </div>
         <div style={{display:'flex',gap:'8px'}}>
-          {hasOldF1Data()&&<Btn variant="secondary" size="sm" onClick={exportOldF1Data}>⬇ Export F1 Sim data</Btn>}
           {editing&&availableToAdd.length>0&&<Btn variant="secondary" size="sm" onClick={()=>setShowAdd(s=>!s)}><Plus size={13}/> Add tile</Btn>}
           <Btn variant={editing?'primary':'secondary'} size="sm" onClick={()=>{setEditing(e=>!e);setExpandedCfg(null);setShowAdd(false)}}>
             <Settings size={13}/> {editing?'Done':'Customise'}
           </Btn>
         </div>
       </div>
+
+      <Connections accounts={accounts} onNavigate={onNavigate}/>
 
       {/* Add tile panel */}
       {editing&&showAdd&&availableToAdd.length>0&&(
@@ -518,7 +480,7 @@ export default function Dashboard({events,ideas,shoppingLists,pickmeups,clubData
                 <div className="tile-drag-handle" style={{display:'flex',alignItems:'center',gap:'6px',padding:'9px 12px',borderBottom:'1px solid var(--border)',background:editing?'var(--bg-input)':'transparent',flexShrink:0,cursor:editing?'grab':'default',userSelect:'none'}}>
                   {editing&&<span style={{fontSize:'14px',color:'var(--text-muted)',flexShrink:0}}>⠿</span>}
                   <button
-                    onClick={e=>{e.stopPropagation();onNavigate(({pickmeup:'pickmeup',stats:'dashboard',upcoming:'calendar',birthdays:'calendar',ideas:'ideas',shopping:'shopping','92club':'92club',f1:'f1sim',fitness:'fitness',finance:'finance'})[tileId]||tileId)}}
+                    onClick={e=>{e.stopPropagation();onNavigate(({pickmeup:'pickmeup',stats:'dashboard',upcoming:'calendar',birthdays:'calendar',ideas:'ideas',shopping:'shopping','92club':'92club',fitness:'fitness',finance:'finance'})[tileId]||tileId)}}
                     style={{fontSize:'13px',fontWeight:600,flex:1,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',background:'none',border:'none',cursor:'pointer',color:'var(--text-primary)',textAlign:'left',padding:0,fontFamily:'var(--font-body)'}}
                     title={`Go to ${cat?.label||tileId}`}
                   >{cat?.label||tileId}</button>

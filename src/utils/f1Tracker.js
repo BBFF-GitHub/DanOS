@@ -1,10 +1,10 @@
 // Links to the separate BBFF F1 Tracker app, which replaced the F1 Sim page.
-// Override the addresses in .env.local with VITE_F1_APP_URL and VITE_F1_API_URL if they change.
+// Override the address in .env.local with VITE_F1_APP_URL if it changes.
 export const F1_APP_URL = import.meta.env.VITE_F1_APP_URL || 'http://localhost:4200'
-export const F1_API_URL = import.meta.env.VITE_F1_API_URL || 'http://localhost:5080'
 
 // The browser storage key the old F1 Sim page saved to
 const OLD_F1_STORAGE_KEY = 'danos-f1sim'
+const F1_PROJECT_ADDED_KEY = 'danos-f1-project-added'
 
 // How long to keep the download link alive before freeing it
 const DOWNLOAD_CLEANUP_MS = 1000
@@ -16,14 +16,39 @@ export function openF1Tracker(year) {
   window.open(url, '_blank', 'noopener')
 }
 
-// Gets the latest season's headline numbers for the dashboard tile. Throws if the API is not running.
-export async function fetchF1Summary(signal) {
-  const res = await fetch(`${F1_API_URL}/api/summary`, { signal })
-  if (res.status === 404) return null
+export const F1_TRACKER_PROJECT = {
+  id: 2,
+  name: 'BBFF F1 Tracker',
+  emoji: '🏎️',
+  description: 'Your F1 career through every season, with race results and standings. Start it with its own run.cmd first.',
+  url: F1_APP_URL,
+  color: '#ef4444',
+  tags: ['Gaming', 'F1'],
+  status: 'active',
+}
 
-  if (!res.ok) throw new Error(`BBFF F1 Tracker API returned ${res.status}`)
+// Adds the tracker to a saved My Projects list, once, so deleting it later sticks. It takes over the old "F1 Career Mode
+// Tracker" placeholder if that never got a link.
+export function addF1TrackerProject() {
+  if (localStorage.getItem(F1_PROJECT_ADDED_KEY)) return
 
-  return res.json()
+  try {
+    const projects = JSON.parse(localStorage.getItem('danos-projects') || '[]')
+    const placeholder = projects.find(p => p.name === 'F1 Career Mode Tracker' && !p.url)
+
+    if (placeholder) {
+      Object.assign(placeholder, F1_TRACKER_PROJECT, { id: placeholder.id })
+    } else if (projects.length > 0) {
+      projects.push({ ...F1_TRACKER_PROJECT, id: Date.now() })
+    }
+
+    // An empty list shows the default projects, which already include it
+    if (projects.length > 0) localStorage.setItem('danos-projects', JSON.stringify(projects))
+
+    localStorage.setItem(F1_PROJECT_ADDED_KEY, 'true')
+  } catch (error) {
+    console.error('Could not add BBFF F1 Tracker to My Projects:', error)
+  }
 }
 
 // True when the old F1 Sim page left seasons in this browser, so there is something to export

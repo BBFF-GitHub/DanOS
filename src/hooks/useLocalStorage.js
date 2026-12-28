@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 
+export const STORAGE_ERROR_EVENT = 'danos-storage-error'
+
 export function useLocalStorage(key, initialValue) {
   const [storedValue, setStoredValue] = useState(() => {
     try {
@@ -15,17 +17,22 @@ export function useLocalStorage(key, initialValue) {
   useEffect(() => { latestRef.current = storedValue }, [storedValue])
 
   const setValue = (value) => {
-    try {
-      // Use React's functional update so we always operate on the latest state
-      setStoredValue(prev => {
-        const valueToStore = value instanceof Function ? value(prev) : value
-        latestRef.current = valueToStore
+    // Use React's functional update so we always operate on the latest state
+    setStoredValue(prev => {
+      const valueToStore = value instanceof Function ? value(prev) : value
+      latestRef.current = valueToStore
+
+      // Caught in here because an error thrown while React updates would blank the whole app
+      try {
         window.localStorage.setItem(key, JSON.stringify(valueToStore))
-        return valueToStore
-      })
-    } catch (error) {
-      console.error('localStorage error:', error)
-    }
+      } catch (error) {
+        console.error('localStorage error:', error)
+        // Once React has finished updating, so the warning can show
+        setTimeout(() => window.dispatchEvent(new Event(STORAGE_ERROR_EVENT)))
+      }
+
+      return valueToStore
+    })
   }
 
   return [storedValue, setValue]

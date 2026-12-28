@@ -2,8 +2,10 @@ import React, { useState, useMemo, useEffect } from 'react'
 import Card from '../components/Card'
 import PageHeader from '../components/PageHeader'
 import Btn from '../components/Btn'
+import SyncProgress from '../components/SyncProgress'
 import { Plus, Trash2, Pencil, ExternalLink, X, Activity, Flame, Clock, TrendingUp } from 'lucide-react'
 import { tint } from 'bennett-tech-css/tint.js'
+import { stravaFetch } from '../utils/strava'
 
 const ACTIVITY_TYPES = [
   { value: 'run', label: 'Run', emoji: '🏃', color: 'var(--bt-series-9)' },
@@ -39,117 +41,50 @@ function getWeekStart(date) {
   return d
 }
 
-const STRAVA_BASE = 'http://localhost:5858'
-
-function StravaSync({ activities, setActivities }) {
-  const [status,      setStatus]      = useState(null)   // null | {connected, athlete}
-  const [checking,    setChecking]    = useState(false)
-  const [syncing,     setSyncing]     = useState(false)
-  const [syncMsg,     setSyncMsg]     = useState('')
+function StravaSync({ strava }) {
+  const { state, name, check: checkStatus, sync: syncActivities, job, dismiss } = strava
+  const [setupMsg,    setSetupMsg]    = useState('')
   const [showSetup,   setShowSetup]   = useState(false)
   const [clientId,    setClientId]    = useState('')
   const [clientSecret,setClientSecret]= useState('')
   const [savingCreds, setSavingCreds] = useState(false)
 
-  async function checkStatus() {
-    setChecking(true)
-    try {
-      const r = await fetch(`${STRAVA_BASE}/status`)
-      const d = await r.json()
-      setStatus(d)
-    } catch {
-      setStatus(null) // server not running
-    }
-    setChecking(false)
-  }
-
-  // Check on mount
-  useEffect(()=>{ checkStatus() },[])
-
   async function saveCredentials() {
     setSavingCreds(true)
     try {
-      await fetch(`${STRAVA_BASE}/credentials`, {
+      await stravaFetch('/credentials', {
         method: 'POST',
         headers: {'Content-Type':'application/json'},
         body: JSON.stringify({ client_id: clientId, client_secret: clientSecret })
       })
-      setSyncMsg('Credentials saved. Now click Connect Strava.')
-    } catch {
-      setSyncMsg('Could not reach strava_server.py  -  is it running?')
+      setSetupMsg('Credentials saved. Now click Connect Strava.')
+    } catch (error) {
+      setSetupMsg(`Strava setup failed: ${error.message}`)
     }
     setSavingCreds(false)
   }
 
   async function connectStrava() {
     try {
-      const r = await fetch(`${STRAVA_BASE}/auth-url?client_id=${encodeURIComponent(clientId)}`)
-      const d = await r.json()
+      const d = await stravaFetch(`/auth-url?client_id=${encodeURIComponent(clientId)}`)
+
       if (d.url) {
         window.open(d.url, '_blank', 'width=600,height=700')
-        setSyncMsg('Complete authorisation in the browser window, then click Check connection.')
+        setSetupMsg('Complete authorisation in the browser window, then come back here.')
       }
-    } catch {
-      setSyncMsg('Could not reach strava_server.py  -  make sure it\'s running: python strava_server.py')
+    } catch (error) {
+      setSetupMsg(`Strava setup failed: ${error.message}`)
     }
-  }
-
-  async function syncActivities() {
-    setSyncing(true)
-    setSyncMsg('Fetching activities from Strava...')
-    try {
-      // Find the most recent Strava activity date to only fetch new ones
-      const stravaActivities = activities.filter(a => a.source === 'strava')
-      let afterTs = ''
-      if (stravaActivities.length > 0) {
-        const latest = stravaActivities.reduce((a,b) => a.date > b.date ? a : b)
-        afterTs = Math.floor(new Date(latest.date).getTime() / 1000)
-      }
-
-      const url = afterTs
-        ? `${STRAVA_BASE}/activities?per_page=200&after=${afterTs}`
-        : `${STRAVA_BASE}/activities?per_page=200`
-
-      let page = 1
-      let allNew = []
-      while (true) {
-        const r = await fetch(`${url}&page=${page}`)
-        const d = await r.json()
-        if (d.error) { setSyncMsg(`Error: ${d.error}`); break }
-        if (!d.activities?.length) break
-        allNew = [...allNew, ...d.activities]
-        if (d.activities.length < 200) break
-        page++
-      }
-
-      if (allNew.length === 0) {
-        setSyncMsg('Already up to date  -  no new activities found.')
-        setSyncing(false)
-        return
-      }
-
-      // Merge: add new, skip duplicates (by stravaId)
-      setActivities(prev => {
-        const existing = new Set(prev.filter(a=>a.stravaId).map(a=>a.stravaId))
-        const toAdd = allNew.filter(a => !existing.has(a.stravaId))
-        const merged = [...prev, ...toAdd].sort((a,b) => b.date.localeCompare(a.date))
-        setSyncMsg(`✅ Synced ${toAdd.length} new activities (${allNew.length - toAdd.length} already existed).`)
-        return merged
-      })
-    } catch (e) {
-      setSyncMsg(`Sync failed: ${e.message}`)
-    }
-    setSyncing(false)
   }
 
   async function disconnect() {
-    await fetch(`${STRAVA_BASE}/disconnect`).catch(()=>{})
-    setStatus({ connected: false })
-    setSyncMsg('Disconnected from Strava.')
+    await stravaFetch('/disconnect').catch(() => {})
+    checkStatus()
+    setSetupMsg('Disconnected from Strava.')
   }
 
-  const serverRunning = status !== null
-  const connected     = status?.connected
+  const serverRunning = state !== 'offline'
+  const connected     = state === 'connected'
 
   return (
     <Card style={{ marginBottom: '20px' }}>
@@ -159,9 +94,9 @@ function StravaSync({ activities, setActivities }) {
           <div>
             <p style={{ fontSize: '14px', fontWeight: 600 }}>Strava Sync</p>
             <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-              {!serverRunning ? '⚠️ strava_server.py not running  -  run: python strava_server.py'
-                : connected ? `✅ Connected${status.athlete?.name ? ` as ${status.athlete.name}` : ''}`
-                : '○ Not connected'}
+              {!serverRunning ? '⚠️ Strava server not running. Start DanOS with run.cmd'
+                : connected ? `✅ Connected${name ? ` as ${name}` : ''}`
+                : state === 'checking' ? 'Checking…' : '○ Not connected'}
             </p>
           </div>
         </div>
@@ -178,19 +113,19 @@ function StravaSync({ activities, setActivities }) {
           )}
           {serverRunning && !connected && (
             <Btn variant="ghost" size="sm" onClick={checkStatus}>
-              {checking ? 'Checking...' : 'Check connection'}
+              Check connection
             </Btn>
           )}
           {connected && (
             <>
-              <Btn size="sm" onClick={syncActivities} disabled={syncing} style={{ background: '#fc4c02', borderColor: '#fc4c02' }}>
-                {syncing ? '⟳ Syncing...' : '⟳ Sync now'}
+              <Btn size="sm" onClick={syncActivities} disabled={job.running} style={{ background: '#fc4c02', borderColor: '#fc4c02' }}>
+                {job.running ? '⟳ Syncing...' : '⟳ Sync now'}
               </Btn>
               <Btn variant="ghost" size="sm" onClick={disconnect}>Disconnect</Btn>
             </>
           )}
           {!serverRunning && (
-            <Btn variant="ghost" size="sm" onClick={checkStatus}>{checking ? 'Checking...' : 'Retry'}</Btn>
+            <Btn variant="ghost" size="sm" onClick={checkStatus}>Retry</Btn>
           )}
         </div>
       </div>
@@ -221,16 +156,13 @@ function StravaSync({ activities, setActivities }) {
         </div>
       )}
 
-      {syncMsg && (
-        <p style={{ fontSize: '12px', color: syncMsg.startsWith('✅') ? 'var(--success-text)' : syncMsg.startsWith('⚠️') || syncMsg.includes('failed') || syncMsg.includes('Error') ? 'var(--danger-text)' : 'var(--text-secondary)', marginTop: '10px' }}>
-          {syncMsg}
-        </p>
-      )}
+      {setupMsg && !connected && <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '10px' }}>{setupMsg}</p>}
+      {job.message && <div style={{ marginTop: '10px' }}><SyncProgress job={job} onDismiss={dismiss} /></div>}
     </Card>
   )
 }
 
-export default function FitnessPage({ fitnessData, setFitnessData }) {
+export default function FitnessPage({ fitnessData, setFitnessData, strava }) {
   const activities = fitnessData.activities || []
   function setActivities(fn) { setFitnessData(prev => ({ ...prev, activities: typeof fn === 'function' ? fn(prev.activities || []) : fn })) }
 
@@ -320,7 +252,7 @@ export default function FitnessPage({ fitnessData, setFitnessData }) {
       />
 
       {/* Strava sync card */}
-      <StravaSync activities={activities} setActivities={setActivities} />
+      <StravaSync strava={strava} />
 
       {/* Tabs */}
       <div style={{ display: 'flex', gap: '6px', marginBottom: '16px' }}>

@@ -12,22 +12,23 @@ Your personal command centre. Built with React + Vite.
 ## Getting started
 
 ### Requirements
-- [Node.js](https://nodejs.org/) v18 or higher
+- [Node.js](https://nodejs.org/) v22 or higher
+- [Python](https://www.python.org/downloads/) 3.11 or higher, for the Strava, PSN and My Grounds servers
 
 ### Run locally
 
-```bash
-# 1. Install dependencies
-npm install
+Double-click `run.cmd`, then open http://localhost:5173. The first run also installs everything, so it takes a little longer.
 
-# 2. Start the dev server
-npm run dev
+It starts these together in one window, with each line labelled. Ctrl+C stops them all. If one of the Python servers stops, the rest carry on.
 
-# 3. Open in your browser
-# http://localhost:5173
-```
+| Label | What | Address |
+|---|---|---|
+| `web` | DanOS itself | http://localhost:5173 |
+| `strava` | Strava sync, for the Fitness page | http://localhost:5858 |
+| `psn` | Trophy sync, for the PlayStation page | http://localhost:5757 |
+| `grounds` | My Grounds import, for the 92 Club page | http://localhost:5959 |
 
-That's it! DanOS runs in your browser at localhost:5173.
+To run just one, use `npm run web`, `npm run strava`, `npm run psn` or `npm run grounds`.
 
 All data is saved to your browser's localStorage — it persists between sessions on the same machine.
 

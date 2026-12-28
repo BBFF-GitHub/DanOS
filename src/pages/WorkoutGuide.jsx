@@ -152,7 +152,8 @@ function ExerciseCard({ ex }) {
             href={ytUrl(ex.yt)}
             target="_blank"
             rel="noreferrer"
-            style={{ display:'inline-flex',alignItems:'center',gap:'6px',padding:'8px 14px',borderRadius:'var(--radius-sm)',background:'#ff0000',color:'#fff',fontSize:'12px',fontWeight:600,textDecoration:'none',flexShrink:0 }}
+            className="bt-btn bt-btn--sm bt-btn--youtube"
+            style={{ flexShrink:0 }}
           >
             <ExternalLink size={12}/> Watch on YouTube
           </a>

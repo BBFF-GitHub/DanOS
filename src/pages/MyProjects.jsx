@@ -4,6 +4,7 @@ import PageHeader from '../components/PageHeader'
 import Btn from '../components/Btn'
 import { Plus, Trash2, Pencil, ExternalLink, X, Globe } from 'lucide-react'
 import { tint } from 'bennett-tech-css/tint.js'
+import { exportOldF1Data, F1_TRACKER_PROJECT, hasOldF1Data } from '../utils/f1Tracker'
 
 const DEFAULT_PROJECTS = [
   {
@@ -16,16 +17,7 @@ const DEFAULT_PROJECTS = [
     tags: ['Gaming', 'Football'],
     status: 'active',
   },
-  {
-    id: 2,
-    name: 'F1 Career Mode Tracker',
-    emoji: '🏎️',
-    description: 'Follow your F1 career through every season, race results and standings.',
-    url: '',
-    color: '#ef4444',
-    tags: ['Gaming', 'F1'],
-    status: 'active',
-  },
+  F1_TRACKER_PROJECT,
   {
     id: 3,
     name: 'BBFF Fantasy F1',
@@ -76,7 +68,12 @@ export default function MyProjectsPage({ projects, setProjects }) {
       <PageHeader
         title="My Projects"
         subtitle="Links and quick access to all your apps and projects"
-        action={<Btn onClick={openNew}><Plus size={14} /> Add project</Btn>}
+        action={
+          <div style={{ display: 'flex', gap: '10px' }}>
+            {hasOldF1Data() && <Btn variant="secondary" onClick={exportOldF1Data}>⬇ Export F1 Sim data</Btn>}
+            <Btn onClick={openNew}><Plus size={14} /> Add project</Btn>
+          </div>
+        }
       />
 
       {showForm && (

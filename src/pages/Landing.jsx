@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react'
-import { Sun, Moon, Settings, X, Camera, LayoutDashboard, CalendarDays, Lightbulb, ShoppingCart, Heart, Shuffle, Trophy, GraduationCap, FolderOpen, Hammer, Flag, Activity, Wallet, Gamepad2, Dumbbell, Brain, Car, Timer, NotebookPen, Sprout } from 'lucide-react'
+import { Sun, Moon, Settings, X, Camera, LayoutDashboard, CalendarDays, Lightbulb, ShoppingCart, Heart, Shuffle, Trophy, GraduationCap, FolderOpen, Hammer, Activity, Wallet, Gamepad2, Dumbbell, Brain, Car, Timer, NotebookPen, Sprout } from 'lucide-react'
 import Btn from '../components/Btn'
 import { tint } from 'bennett-tech-css/tint.js'
 
@@ -14,7 +14,6 @@ const ALL_MODULES = [
   { id: 'coaching',  label: 'Coaching & Quals',   icon: GraduationCap,   color: 'var(--bt-series-5)', emoji: '🎓',  desc: 'Qualifications tracker',           phase: 2 },
   { id: 'projects',  label: 'My Projects',        icon: FolderOpen,      color: 'var(--bt-series-9)', emoji: '🚀',  desc: 'Apps & project links',             phase: 2 },
   { id: 'reno',      label: 'House Reno',         icon: Hammer,          color: 'var(--bt-series-11)', emoji: '🏠',  desc: 'Projects & to-do lists',           phase: 2 },
-  { id: 'f1sim',     label: 'BBFF F1 Tracker',         icon: Flag,            color: 'var(--bt-orange-text)', emoji: '🏎️',  desc: 'Opens the BBFF F1 Tracker app',         phase: 3 },
   { id: 'fitness',   label: 'Fitness',             icon: Activity,        color: 'var(--bt-series-9)', emoji: '💪',  desc: 'Activity log & Strava/Apple',      phase: 3 },
   { id: 'workout',   label: 'Workout Guide',       icon: Dumbbell,        color: 'var(--bt-series-7)', emoji: '🏋️',  desc: 'Exercises & AI workout plans',     phase: 3 },
   { id: 'focus',     label: 'Focus Timer',         icon: Timer,           color: 'var(--bt-series-8)', emoji: '⏱️',  desc: 'Pomodoro & deep work timer',       phase: 3 },

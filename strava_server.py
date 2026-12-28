@@ -20,7 +20,7 @@ import os
 import urllib.request
 import urllib.parse
 import traceback
-from http.server import HTTPServer, BaseHTTPRequestHandler
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from datetime import datetime, timezone
 
 PORT = 5858
@@ -306,7 +306,7 @@ if __name__ == '__main__':
     print("  4. Click 'Connect Strava' — authorise in the browser that opens")
     print("  5. Return to DanOS and click 'Sync activities'")
     print()
-    server = HTTPServer(('localhost', PORT), StravaHandler)
+    server = ThreadingHTTPServer(('localhost', PORT), StravaHandler)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -4,12 +4,16 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "concurrently -n web,strava,psn,grounds -c green,yellow,blue,magenta \"npm:web\" \"npm:strava\" \"npm:psn\" \"npm:grounds\"",
+    "web": "vite",
+    "strava": ".venv\\Scripts\\python -u strava_server.py",
+    "psn": ".venv\\Scripts\\python -u psn_server.py",
+    "grounds": ".venv\\Scripts\\python -u mygrounds_server.py",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
-    "bennett-tech-css": "github:BBFF-GitHub/Bennett_Technology_CSS#v1.4.0",
+    "bennett-tech-css": "github:BBFF-GitHub/Bennett_Technology_CSS#v1.4.1",
     "lucide-react": "^0.383.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
@@ -19,6 +23,7 @@
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",
     "@vitejs/plugin-react": "^4.2.1",
+    "concurrently": "^10.1.0",
     "vite": "^5.2.0"
   }
 }

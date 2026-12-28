@@ -18,12 +18,14 @@ REQUIREMENTS:
 
 import json
 import sys
+import threading
 import traceback
-from http.server import HTTPServer, BaseHTTPRequestHandler
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
 try:
     from psnawp_api import PSNAWP
+    from psnawp_api.core.psnawp_exceptions import PSNAWPAuthenticationError, PSNAWPUnauthorizedError
     from psnawp_api.models.trophies.trophy_titles import TrophyTitle
 except ImportError:
     print("ERROR: psnawp not installed.")
@@ -32,6 +34,8 @@ except ImportError:
 
 PORT = 5757
 _psnawp_client = None   # cached after first auth
+_account = {}           # online_id and account_id, saved at sign-in so /status never has to ask PSN
+_psn_lock = threading.Lock()   # one PSN call at a time, while /status can still answer during a sync
 
 
 def cors_headers(handler):
@@ -54,6 +58,17 @@ def error_response(handler, message, status=400):
     json_response(handler, {"error": message}, status)
 
 
+def psn_error_response(handler, error):
+    """Report a failed PSN call. Only a rejected sign-in signs you out, not a timeout or a rate limit."""
+    global _psnawp_client
+    traceback.print_exc()
+    if isinstance(error, (PSNAWPAuthenticationError, PSNAWPUnauthorizedError)):
+        _psnawp_client = None
+        error_response(handler, "Your PSN sign-in has expired. Connect again with a new token.", 401)
+    else:
+        error_response(handler, str(error), 500)
+
+
 class PSNHandler(BaseHTTPRequestHandler):
 
     def log_message(self, fmt, *args):
@@ -72,14 +87,17 @@ class PSNHandler(BaseHTTPRequestHandler):
         if path == "/status":
             self._status()
         elif path == "/profile":
-            self._profile()
+            with _psn_lock:
+                self._profile()
         elif path == "/games":
-            self._games()
+            with _psn_lock:
+                self._games()
         elif path == "/trophies":
             qs = parse_qs(parsed.query)
             comm_id  = qs.get("np_communication_id", [None])[0]
             platform = qs.get("platform", ["PS4"])[0]
-            self._trophies(comm_id, platform)
+            with _psn_lock:
+                self._trophies(comm_id, platform)
         else:
             error_response(self, "Not found", 404)
 
@@ -95,30 +113,21 @@ class PSNHandler(BaseHTTPRequestHandler):
             data = {}
 
         if path == "/auth":
-            self._auth(data.get("npsso", "").strip())
+            with _psn_lock:
+                self._auth(data.get("npsso", "").strip())
         else:
             error_response(self, "Not found", 404)
 
     # ── Endpoints ──────────────────────────────────────────────────
 
     def _status(self):
-        global _psnawp_client
         if _psnawp_client is None:
             json_response(self, {"connected": False})
         else:
-            try:
-                me = _psnawp_client.me()
-                json_response(self, {
-                    "connected":  True,
-                    "online_id":  me.online_id,
-                    "account_id": me.account_id,
-                })
-            except Exception as e:
-                _psnawp_client = None
-                json_response(self, {"connected": False, "error": str(e)})
+            json_response(self, {"connected": True, **_account})
 
     def _auth(self, npsso):
-        global _psnawp_client
+        global _psnawp_client, _account
         if not npsso:
             error_response(self, "NPSSO token is required")
             return
@@ -126,20 +135,16 @@ class PSNHandler(BaseHTTPRequestHandler):
             print(f"[PSN] Authenticating with NPSSO token...")
             client = PSNAWP(npsso)
             me     = client.me()
+            _account = {"online_id": me.online_id, "account_id": me.account_id}
             _psnawp_client = client
             print(f"[PSN] Authenticated as: {me.online_id}")
-            json_response(self, {
-                "success":    True,
-                "online_id":  me.online_id,
-                "account_id": me.account_id,
-            })
+            json_response(self, {"success": True, **_account})
         except Exception as e:
             _psnawp_client = None
             print(f"[PSN] Auth failed: {e}")
             error_response(self, f"Authentication failed: {e}")
 
     def _profile(self):
-        global _psnawp_client
         if _psnawp_client is None:
             error_response(self, "Not authenticated", 401)
             return
@@ -160,11 +165,9 @@ class PSNHandler(BaseHTTPRequestHandler):
                 },
             })
         except Exception as e:
-            traceback.print_exc()
-            error_response(self, str(e), 500)
+            psn_error_response(self, e)
 
     def _games(self):
-        global _psnawp_client
         if _psnawp_client is None:
             error_response(self, "Not authenticated", 401)
             return
@@ -201,11 +204,9 @@ class PSNHandler(BaseHTTPRequestHandler):
             print(f"[PSN] Fetched {len(games)} games")
             json_response(self, {"games": games})
         except Exception as e:
-            traceback.print_exc()
-            error_response(self, str(e), 500)
+            psn_error_response(self, e)
 
     def _trophies(self, np_communication_id, platform_str):
-        global _psnawp_client
         if _psnawp_client is None:
             error_response(self, "Not authenticated", 401)
             return
@@ -255,8 +256,7 @@ class PSNHandler(BaseHTTPRequestHandler):
             print(f"[PSN] Fetched {len(trophies)} trophies for {np_communication_id}")
             json_response(self, {"trophies": trophies})
         except Exception as e:
-            traceback.print_exc()
-            error_response(self, str(e), 500)
+            psn_error_response(self, e)
 
 
 if __name__ == "__main__":
@@ -265,7 +265,7 @@ if __name__ == "__main__":
     print(f"  Running on http://localhost:{PORT}")
     print("  Keep this window open while using DanOS")
     print("=" * 55)
-    server = HTTPServer(("localhost", PORT), PSNHandler)
+    server = ThreadingHTTPServer(("localhost", PORT), PSNHandler)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

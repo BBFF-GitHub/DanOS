@@ -34,7 +34,7 @@ const GROUND_COORDS = {
   91: [50.735,-1.838],  92: [51.588,-2.996],
 }
 
-const LEAGUE_COLORS = {
+export const LEAGUE_COLOURS = {
   'Premier League': 'var(--bt-series-5)',
   'Championship':   'var(--bt-gold)',
   'League One':     'var(--bt-green-text)',
@@ -47,72 +47,47 @@ function project(lat, lng) {
   return [x, y]
 }
 
-export default function UKGroundsMap({ clubs92, visited }) {
+/** The country with a dot per ground. Scales to fit whatever box className gives it. */
+export default function UKGroundsMap({ clubs92, visited, className }) {
   const visitedObj = visited || {}
-  const visitedCount = Object.values(visitedObj).filter(Boolean).length
 
   return (
-    <div style={{ width: '100%' }}>
-      <svg
-        viewBox={`0 0 ${UK_W} ${UK_H}`}
-        style={{ width: '100%', height: 'auto', display: 'block' }}
-      >
-        {/* UK regions */}
-        {UK_MAP_PATHS.map((d, i) => (
-          <path
-            key={i}
-            d={d}
-            fill="var(--bg-badge)"
-            stroke="var(--bg-app)"
-            strokeWidth="0.6"
-            strokeLinejoin="round"
-          />
-        ))}
+    <svg className={className} viewBox={`0 0 ${UK_W} ${UK_H}`} role="img" aria-label="Map of grounds visited">
+      {/* UK regions */}
+      {UK_MAP_PATHS.map((d, i) => (
+        <path
+          key={i}
+          d={d}
+          fill="var(--bt-divider)"
+          stroke="var(--bt-ink-muted)"
+          strokeWidth="0.6"
+          strokeLinejoin="round"
+        />
+      ))}
 
-        {/* Unvisited grounds first (so visited render on top) */}
-        {clubs92.filter(c => !visitedObj[c.id]).map(club => {
-          const coords = GROUND_COORDS[club.id]
-          if (!coords) return null
-          const [x, y] = project(coords[0], coords[1])
-          return (
-            <circle key={club.id} cx={x} cy={y} r={2} fill="var(--border)" opacity={0.5}>
-              <title>{club.name}</title>
-            </circle>
-          )
-        })}
+      {/* Unvisited grounds first (so visited render on top) */}
+      {clubs92.filter(c => !visitedObj[c.id]).map(club => {
+        const coords = GROUND_COORDS[club.id]
+        if (!coords) return null
+        const [x, y] = project(coords[0], coords[1])
+        return (
+          <circle key={club.id} cx={x} cy={y} r={3} fill="var(--bt-ink-muted)" opacity={0.6}>
+            <title>{club.name}</title>
+          </circle>
+        )
+      })}
 
-        {/* Visited grounds on top */}
-        {clubs92.filter(c => !!visitedObj[c.id]).map(club => {
-          const coords = GROUND_COORDS[club.id]
-          if (!coords) return null
-          const [x, y] = project(coords[0], coords[1])
-          const color = LEAGUE_COLORS[club.league] || 'var(--bt-series-5)'
-          return (
-            <g key={club.id}>
-              <circle cx={x} cy={y} r={5} fill={color} opacity={0.2} />
-              <circle cx={x} cy={y} r={3} fill={color}>
-                <title>{club.name} ✓</title>
-              </circle>
-            </g>
-          )
-        })}
-      </svg>
-
-      {/* Legend */}
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center', marginTop: '6px' }}>
-        {Object.entries(LEAGUE_COLORS).map(([league, color]) => {
-          const leagueClubs = clubs92.filter(c => c.league === league)
-          const leagueVisited = leagueClubs.filter(c => visitedObj[c.id]).length
-          return (
-            <div key={league} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <div style={{ width: 8, height: 8, borderRadius: '50%', background: color }} />
-              <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-                {league.replace('Premier League', 'PL').replace('Championship', 'Champ')} {leagueVisited}/{leagueClubs.length}
-              </span>
-            </div>
-          )
-        })}
-      </div>
-    </div>
+      {/* Visited grounds on top */}
+      {clubs92.filter(c => !!visitedObj[c.id]).map(club => {
+        const coords = GROUND_COORDS[club.id]
+        if (!coords) return null
+        const [x, y] = project(coords[0], coords[1])
+        return (
+          <circle key={club.id} cx={x} cy={y} r={7} fill={LEAGUE_COLOURS[club.league] || 'var(--bt-series-5)'}>
+            <title>{club.name} ✓</title>
+          </circle>
+        )
+      })}
+    </svg>
   )
 }

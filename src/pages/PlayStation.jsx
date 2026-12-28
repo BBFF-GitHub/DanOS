@@ -1,11 +1,11 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react'
+import React, { useState, useMemo } from 'react'
 import Card from '../components/Card'
 import PageHeader from '../components/PageHeader'
 import Btn from '../components/Btn'
+import SyncProgress from '../components/SyncProgress'
 import { Plus, Trash2, Pencil, X, RefreshCw, Wifi, WifiOff, ExternalLink, AlertCircle } from 'lucide-react'
 import { tint } from 'bennett-tech-css/tint.js'
-
-const PSN_API = 'http://localhost:5757'
+import { psnFetch } from '../utils/psn'
 
 // ─── Trophy config ────────────────────────────────────────────────
 const TROPHY_TYPES = [
@@ -22,16 +22,6 @@ const GENRES    = ['Action','Adventure','RPG','Sports','Racing','FPS','Puzzle','
 const EMPTY_GAME    = { title:'', platform:'PS5', coverUrl:'', genre:'', notes:'' }
 const EMPTY_TROPHY  = { name:'', description:'', type:'bronze', earned:false, hidden:false }
 
-// ─── PSN API helpers ──────────────────────────────────────────────
-async function psnFetch(path, opts={}) {
-  const r = await fetch(`${PSN_API}${path}`, { ...opts, headers:{ 'Content-Type':'application/json' } })
-  if (!r.ok) {
-    const err = await r.json().catch(()=>({ error:`HTTP ${r.status}` }))
-    throw new Error(err.error || `HTTP ${r.status}`)
-  }
-  return r.json()
-}
-
 // ─── Connect PSN Modal ────────────────────────────────────────────
 function ConnectModal({ onClose, onConnected }) {
   const [step,    setStep]    = useState('instructions') // instructions | token | connecting | done
@@ -43,12 +33,12 @@ function ConnectModal({ onClose, onConnected }) {
     if (!npsso.trim()) { setError('Please paste your NPSSO token'); return }
     setLoading(true); setError('')
     try {
-      const result = await psnFetch('/auth', {
+      await psnFetch('/auth', {
         method: 'POST',
         body: JSON.stringify({ npsso: npsso.trim() }),
       })
       setStep('done')
-      onConnected(result.online_id)
+      onConnected()
     } catch (e) {
       setError(e.message)
     }
@@ -93,7 +83,7 @@ function ConnectModal({ onClose, onConnected }) {
             </div>
             <div style={{padding:'12px 14px',background:'var(--warning-soft)',borderRadius:'var(--radius-sm)',fontSize:'12px',color:'var(--text-secondary)',marginBottom:'20px',display:'flex',gap:'8px',alignItems:'flex-start'}}>
               <AlertCircle size={14} color="var(--warning)" style={{flexShrink:0,marginTop:1}}/>
-              <span>Also make sure the PSN server is running: open a terminal, go to the <code style={{background:'var(--bg-badge)',padding:'1px 4px',borderRadius:'var(--radius)'}}>danos</code> folder, and run <code style={{background:'var(--bg-badge)',padding:'1px 4px',borderRadius:'var(--radius)'}}>python psn_server.py</code></span>
+              <span>The PSN server needs to be running too. <code>run.cmd</code> starts it along with DanOS.</span>
             </div>
             <Btn onClick={()=>setStep('token')}>I'm ready  -  enter my token →</Btn>
           </div>
@@ -122,8 +112,8 @@ function ConnectModal({ onClose, onConnected }) {
                 <AlertCircle size={14} style={{flexShrink:0,marginTop:1}}/>
                 <div>
                   <strong>Connection failed:</strong> {error}
-                  {error.includes('refused')||error.includes('fetch')
-                    ? <><br/><span style={{fontSize:'12px'}}>Make sure <code>python psn_server.py</code> is running in your terminal.</span></>
+                  {error.includes('run.cmd')
+                    ? null
                     : error.includes('npsso')||error.includes('auth')
                     ? <><br/><span style={{fontSize:'12px'}}>Your token may have expired. Go back and get a fresh one from PlayStation.com.</span></>
                     : null
@@ -155,12 +145,10 @@ function ConnectModal({ onClose, onConnected }) {
 }
 
 // ─── Main component ───────────────────────────────────────────────
-export default function PlayStationPage({ psData, setPsData }) {
+export default function PlayStationPage({ psData, setPsData, psn }) {
   const games      = psData.games      || []
-  const psnProfile = psData.psnProfile || null
 
   function setGames(fn)   { setPsData(prev=>({...prev,games:typeof fn==='function'?fn(prev.games||[]):fn})) }
-  function setProfile(p)  { setPsData(prev=>({...prev,psnProfile:p})) }
 
   const [tab,          setTab]         = useState('library')
   const [selGameId,    setSelGameId]   = useState(null)
@@ -174,85 +162,9 @@ export default function PlayStationPage({ psData, setPsData }) {
   const [filterEarned, setFilterEarned]= useState('all')
   const [search,       setSearch]      = useState('')
   const [showConnect,  setShowConnect] = useState(false)
-  const [psnStatus,    setPsnStatus]   = useState('unknown')  // unknown | connected | disconnected
-  const [syncing,      setSyncing]     = useState(false)
-  const [syncStatus,   setSyncStatus]  = useState('')
+  const { state: psnStatus, name: psnName, check: checkStatus, sync: syncFromPSN, job, dismiss } = psn
 
   const selGame = games.find(g=>g.id===selGameId)
-
-  // ── Check PSN server status ──────────────────────────────────
-  const checkStatus = useCallback(async ()=>{
-    try {
-      const r = await psnFetch('/status')
-      setPsnStatus(r.connected?'connected':'disconnected')
-      if (r.connected && r.online_id) setProfile({ onlineId: r.online_id })
-    } catch {
-      setPsnStatus('disconnected')
-    }
-  },[])
-
-  useEffect(()=>{ checkStatus() },[checkStatus])
-
-  // ── Sync from PSN ────────────────────────────────────────────
-  async function syncFromPSN() {
-    setSyncing(true); setSyncStatus('Fetching games list…')
-    try {
-      const { games: psnGames } = await psnFetch('/games')
-      setSyncStatus(`Found ${psnGames.length} games. Fetching trophies…`)
-
-      const updated = []
-      for (let i = 0; i < psnGames.length; i++) {
-        const pg = psnGames[i]
-        setSyncStatus(`Fetching trophies… ${i+1}/${psnGames.length}: ${pg.title}`)
-
-        // Map platform
-        const platform = pg.platform?.includes('PS5')?'PS5':pg.platform?.includes('PS4')?'PS4':pg.platform?.includes('PS3')?'PS3':'PS4'
-
-        let trophies = []
-        try {
-          const tr = await psnFetch(`/trophies?np_communication_id=${pg.np_communication_id}&platform=${platform}`)
-          trophies = (tr.trophies||[]).map(t=>({
-            id:          t.id ?? Date.now(),
-            name:        t.name || 'Unknown trophy',
-            description: t.description || '',
-            type:        t.type || 'bronze',
-            earned:      !!t.earned,
-            hidden:      !!t.hidden,
-            iconUrl:     t.icon_url || null,
-            earnedAt:    t.earned_at || null,
-          }))
-        } catch { /* skip trophy fetch errors for individual games */ }
-
-        const hasPlatinum = trophies.some(t=>t.type==='platinum'&&t.earned)
-
-        updated.push({
-          id:               pg.np_communication_id,
-          npCommunicationId:pg.np_communication_id,
-          title:            pg.title,
-          platform,
-          coverUrl:         pg.icon_url || '',
-          genre:            '',
-          notes:            '',
-          psnSynced:        true,
-          lastSynced:       new Date().toISOString(),
-          // Keep user's custom notes/genre if game already exists
-          ...(games.find(g=>g.npCommunicationId===pg.np_communication_id) || {}),
-          // Always overwrite these from PSN
-          trophies,
-          platinum:  hasPlatinum,
-          progress:  pg.progress || 0,
-        })
-      }
-
-      setGames(updated)
-      setSyncStatus(`✅ Synced ${updated.length} games with trophies!`)
-      setTimeout(()=>setSyncStatus(''),3000)
-    } catch(e) {
-      setSyncStatus(`❌ Sync failed: ${e.message}`)
-      setTimeout(()=>setSyncStatus(''),5000)
-    }
-    setSyncing(false)
-  }
 
   // ── Stats ─────────────────────────────────────────────────────
   const stats = useMemo(()=>{
@@ -333,13 +245,13 @@ export default function PlayStationPage({ psData, setPsData }) {
             {/* PSN connection status */}
             <div style={{display:'flex',alignItems:'center',gap:'6px',padding:'6px 12px',borderRadius:'var(--radius)',border:'1px solid var(--border)',background:'var(--bg-card)',fontSize:'12px',color:psnStatus==='connected'?'var(--success-text)':'var(--text-muted)'}}>
               {psnStatus==='connected'
-                ? <><Wifi size={13}/> {psnProfile?.onlineId || 'PSN connected'}</>
+                ? <><Wifi size={13}/> {psnName || 'PSN connected'}</>
                 : <><WifiOff size={13}/> Not connected</>
               }
             </div>
             {psnStatus==='connected'
-              ? <Btn variant="secondary" onClick={syncFromPSN} disabled={syncing}>
-                  <RefreshCw size={13} style={{animation:syncing?'spin 1s linear infinite':'none'}}/> {syncing?'Syncing…':'Sync PSN'}
+              ? <Btn variant="secondary" onClick={syncFromPSN} disabled={job.running}>
+                  <RefreshCw size={13} style={{animation:job.running?'spin 1s linear infinite':'none'}}/> {job.running?'Syncing…':'Sync PSN'}
                 </Btn>
               : <Btn variant="secondary" onClick={()=>setShowConnect(true)}><Wifi size={13}/> Connect PSN</Btn>
             }
@@ -349,25 +261,19 @@ export default function PlayStationPage({ psData, setPsData }) {
       />
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
 
-      {/* Sync status bar */}
-      {syncStatus&&(
-        <div style={{padding:'10px 14px',borderRadius:'var(--radius)',background:syncStatus.startsWith('✅')?'var(--success-soft)':syncStatus.startsWith('❌')?'var(--danger-soft)':'var(--accent-soft)',color:syncStatus.startsWith('✅')?'var(--success-text)':syncStatus.startsWith('❌')?'var(--danger-text)':'var(--accent-text)',fontSize:'13px',marginBottom:'16px',display:'flex',alignItems:'center',gap:'8px'}}>
-          {syncing&&<RefreshCw size={13} style={{animation:'spin 1s linear infinite',flexShrink:0}}/>}
-          {syncStatus}
-        </div>
-      )}
+      {job.message&&<Card style={{marginBottom:'16px'}}><SyncProgress job={job} onDismiss={dismiss}/></Card>}
 
       {/* PSN not running notice */}
-      {psnStatus==='disconnected'&&(
+      {psnStatus==='offline'&&(
         <div style={{padding:'12px 14px',borderRadius:'var(--radius)',background:'var(--bg-card)',border:'1px solid var(--border)',fontSize:'13px',color:'var(--text-secondary)',marginBottom:'16px',display:'flex',alignItems:'center',gap:'10px'}}>
           <WifiOff size={15} color="var(--text-muted)"/>
-          <span>PSN server not running  -  manual trophy entry still works fine. To enable PSN sync: open a terminal in the <code style={{background:'var(--bg-badge)',padding:'1px 5px',borderRadius:'var(--radius)'}}>danos</code> folder and run <code style={{background:'var(--bg-badge)',padding:'1px 5px',borderRadius:'var(--radius)'}}>python psn_server.py</code></span>
+          <span>PSN server not running, but you can still add trophies by hand. To sync, start DanOS with <code>run.cmd</code>.</span>
           <button onClick={checkStatus} style={{background:'none',border:'none',cursor:'pointer',color:'var(--accent-text)',fontSize:'12px',marginLeft:'auto',whiteSpace:'nowrap'}}>Retry ↻</button>
         </div>
       )}
 
       {/* Connect modal */}
-      {showConnect&&<ConnectModal onClose={()=>{setShowConnect(false);checkStatus()}} onConnected={id=>{setProfile({onlineId:id});setPsnStatus('connected')}}/>}
+      {showConnect&&<ConnectModal onClose={()=>{setShowConnect(false);checkStatus()}} onConnected={checkStatus}/>}
 
       {/* Tabs */}
       <div style={{display:'flex',gap:'6px',marginBottom:'20px'}}>
