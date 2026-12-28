@@ -6,6 +6,7 @@ import Card from '../components/Card'
 import { Settings, X, Plus } from 'lucide-react'
 import UKGroundsMap from '../components/UKGroundsMap'
 import Btn from '../components/Btn'
+import { exportOldF1Data, fetchF1Summary, hasOldF1Data, openF1Tracker } from '../utils/f1Tracker'
 
 function useContainerWidth() {
   const ref = useRef(null)
@@ -73,7 +74,7 @@ const TILE_CATALOGUE=[
   {id:'ideas',     label:'💡 Ideas'},
   {id:'shopping',  label:'🛒 Shopping'},
   {id:'92club',    label:'⚽ 92 Club'},
-  {id:'f1',        label:'🏎️ F1 Sim'},
+  {id:'f1',        label:'🏎️ BBFF F1 Tracker'},
   {id:'fitness',   label:'💪 Fitness'},
   {id:'finance',   label:'💷 Finance'},
 ]
@@ -258,26 +259,43 @@ function ClubTile({clubData,cfg,fontSize,onNavigate}){
     </div>
   )
 }
-function F1Tile({f1Data,cfg,fontSize,onNavigate}){
-  const seasons=f1Data?.seasons||[]
-  const latest=seasons.length?[...seasons].sort((a,b)=>b.year-a.year)[0]:null
-  if(!latest) return <p style={{color:'var(--text-muted)',fontSize}}>No F1 data yet.</p>
-  const results=latest.results||[]
-  const wins=results.filter(r=>r.myPos===1).length
-  const pods=results.filter(r=>r.myPos&&r.myPos<=3).length
-  const doneC=new Set(results.filter(r=>r.myPos!=null).map(r=>r.raceNum)).size
-  const total=(latest.circuits||[]).length
-  const lastR=[...results].filter(r=>r.myPos!=null).sort((a,b)=>b.raceNum-a.raceNum)[0]
+// F1 Sim moved to the separate BBFF F1 Tracker app: this tile reads its summary from the BBFF F1 Tracker API
+function F1Tile({cfg,fontSize}){
+  const [summary,setSummary]=useState(undefined)
+  const [offline,setOffline]=useState(false)
+  const linkStyle={fontSize:'12px',color:'var(--accent)',background:'none',border:'none',cursor:'pointer',padding:'0'}
+
+  useEffect(()=>{
+    const controller=new AbortController()
+
+    fetchF1Summary(controller.signal).then(setSummary).catch(err=>{ if(err.name!=='AbortError') setOffline(true) })
+
+    return ()=>controller.abort()
+  },[])
+
+  if(offline) return (
+    <div>
+      <p style={{color:'var(--text-muted)',fontSize,marginBottom:'6px'}}>BBFF F1 Tracker isn't running.</p>
+      <button onClick={()=>openF1Tracker()} style={linkStyle}>Open BBFF F1 Tracker →</button>
+    </div>
+  )
+  if(summary===undefined) return <p style={{color:'var(--text-muted)',fontSize}}>Loading…</p>
+  if(summary===null) return (
+    <div>
+      <p style={{color:'var(--text-muted)',fontSize,marginBottom:'6px'}}>No F1 data yet. Use Export F1 Sim data at the top of the dashboard, then import the file in BBFF F1 Tracker.</p>
+      <button onClick={()=>openF1Tracker()} style={linkStyle}>Open BBFF F1 Tracker →</button>
+    </div>
+  )
   return (
     <div>
-      <p style={{fontSize:'11px',color:'var(--text-muted)',fontWeight:600,textTransform:'uppercase',marginBottom:'8px'}}>{latest.year}</p>
+      <p style={{fontSize:'11px',color:'var(--text-muted)',fontWeight:600,textTransform:'uppercase',marginBottom:'8px'}}>{summary.year}</p>
       <div style={{display:'flex',gap:'14px',marginBottom:'10px'}}>
-        {cfg.showWins&&<div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'#fbbf24',lineHeight:1}}>{wins}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Wins</p></div>}
-        {cfg.showPodiums&&<div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'var(--accent)',lineHeight:1}}>{pods}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Pods</p></div>}
-        <div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,lineHeight:1}}>{doneC}{total>0?`/${total}`:''}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Races</p></div>
+        {cfg.showWins&&<div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'#fbbf24',lineHeight:1}}>{summary.wins}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Wins</p></div>}
+        {cfg.showPodiums&&<div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'var(--accent)',lineHeight:1}}>{summary.podiums}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Pods</p></div>}
+        <div><p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,lineHeight:1}}>{summary.racesDone}{summary.racesTotal>0?`/${summary.racesTotal}`:''}</p><p style={{fontSize:'11px',color:'var(--text-muted)'}}>Races</p></div>
       </div>
-      {cfg.showLastRace&&lastR&&<p style={{fontSize,color:'var(--text-secondary)',marginBottom:'6px'}}>Last: {lastR.circuit} P{lastR.myPos}</p>}
-      <button onClick={()=>onNavigate('f1sim')} style={{fontSize:'12px',color:'var(--accent)',background:'none',border:'none',cursor:'pointer',padding:'0'}}>View →</button>
+      {cfg.showLastRace&&summary.lastCircuit&&<p style={{fontSize,color:'var(--text-secondary)',marginBottom:'6px'}}>Last: {summary.lastCircuit} P{summary.lastPosition}</p>}
+      <button onClick={()=>openF1Tracker(summary.year)} style={linkStyle}>View →</button>
     </div>
   )
 }
@@ -380,7 +398,7 @@ function TileConfigPanel({tileId,cfg,fontKey,onChangeCfg,onChangeFont}){
 const ROW_HEIGHT = 80
 const COLS = 4
 
-export default function Dashboard({events,ideas,shoppingLists,pickmeups,clubData,f1Data,fitnessData,financeData,dashConfig,setDashConfig,onNavigate}){
+export default function Dashboard({events,ideas,shoppingLists,pickmeups,clubData,fitnessData,financeData,dashConfig,setDashConfig,onNavigate}){
   const layoutItems  = dashConfig?.layoutItems  || DEFAULT_LAYOUT_ITEMS
   const tileConfigs  = dashConfig?.tileConfigs  || DEFAULT_TILE_CONFIGS
   const fontKeys     = dashConfig?.fontKeys     || DEFAULT_FONT_KEYS
@@ -429,7 +447,7 @@ export default function Dashboard({events,ideas,shoppingLists,pickmeups,clubData
       case 'ideas':     return <IdeasTile ideas={ideas} {...p}/>
       case 'shopping':  return <ShoppingTile shoppingLists={shoppingLists} {...p}/>
       case '92club':    return <ClubTile clubData={clubData} {...p}/>
-      case 'f1':        return <F1Tile f1Data={f1Data} {...p}/>
+      case 'f1':        return <F1Tile {...p}/>
       case 'fitness':   return <FitnessTile fitnessData={fitnessData} {...p}/>
       case 'finance':   return <FinanceTile financeData={financeData||{}} {...p}/>
       default:          return null
@@ -445,6 +463,7 @@ export default function Dashboard({events,ideas,shoppingLists,pickmeups,clubData
           <p style={{fontSize:'13px',color:'var(--text-secondary)'}}>{now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p>
         </div>
         <div style={{display:'flex',gap:'8px'}}>
+          {hasOldF1Data()&&<Btn variant="secondary" size="sm" onClick={exportOldF1Data}>⬇ Export F1 Sim data</Btn>}
           {editing&&availableToAdd.length>0&&<Btn variant="secondary" size="sm" onClick={()=>setShowAdd(s=>!s)}><Plus size={13}/> Add tile</Btn>}
           <Btn variant={editing?'primary':'secondary'} size="sm" onClick={()=>{setEditing(e=>!e);setExpandedCfg(null);setShowAdd(false)}}>
             <Settings size={13}/> {editing?'Done':'Customise'}

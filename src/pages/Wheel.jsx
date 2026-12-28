@@ -25,7 +25,7 @@ const DEFAULT_CATEGORIES = [
 
 const PAGE_OPTIONS = [
   { id: '', label: ' -  No redirect  - ' },
-  { id: 'f1sim',       label: '🏎️ F1 Sim',          hasYear: true },
+  { id: 'f1sim',       label: '🏎️ BBFF F1 Tracker',      hasYear: true },
   { id: 'workout',     label: '🏋️ Workout Guide',    hasGroup: true },
   { id: 'fitness',     label: '💪 Fitness' },
   { id: 'reno',        label: '🏠 House Reno' },

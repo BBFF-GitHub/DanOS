@@ -16,17 +16,32 @@ import MyProjectsPage from './pages/MyProjects'
 import HouseRenoPage from './pages/HouseReno'
 import FinancePage from './pages/Finance'
 import PlayStationPage from './pages/PlayStation'
-import F1SimPage from './pages/F1Sim'
 import FitnessPage from './pages/Fitness'
 import WorkoutGuidePage from './pages/WorkoutGuide'
 import QuizPage from './pages/Quiz'
 import F1ModelsPage from './pages/F1Models'
 import { useLocalStorage } from './hooks/useLocalStorage'
 import { useTheme } from './hooks/useTheme'
+import { openF1Tracker } from './utils/f1Tracker'
 
 export default function App() {
   const { theme, toggle } = useTheme()
   const [page, setPage] = useState('landing')
+
+  // F1 Sim now lives in the separate BBFF F1 Tracker app, so it opens there in a new tab. The Wheel of Decide leaves
+  // the year to open in sessionStorage.
+  function navigate(target) {
+    if (target !== 'f1sim') {
+      setPage(target)
+
+      return
+    }
+
+    const year = sessionStorage.getItem('f1Year')
+
+    sessionStorage.removeItem('f1Year')
+    openF1Tracker(year)
+  }
 
   const [events, setEvents] = useLocalStorage('danos-events', [])
   const [ideas, setIdeas] = useLocalStorage('danos-ideas', [])
@@ -42,7 +57,6 @@ export default function App() {
   const [dashConfig, setDashConfig] = useLocalStorage('danos-dashboard-config', {})
   const [pantryItems, setPantryItems] = useLocalStorage('danos-pantry', [])
   const [modelsData, setModelsData] = useLocalStorage('danos-f1models', {})
-  const [f1Data, setF1Data] = useLocalStorage('danos-f1sim', {})
   const [fitnessData, setFitnessData] = useLocalStorage('danos-fitness', {})
   const [landingConfig, setLandingConfig] = useLocalStorage('danos-landing-config', {
     osName: 'DanOS',
@@ -56,7 +70,7 @@ export default function App() {
     return (
       <Landing
         config={landingConfig} setConfig={setLandingConfig}
-        onNavigate={setPage} theme={theme} onToggleTheme={toggle}
+        onNavigate={navigate} theme={theme} onToggleTheme={toggle}
         pickmeups={pickmeups} events={events}
         shoppingLists={shoppingLists} ideas={ideas}
       />
@@ -65,21 +79,20 @@ export default function App() {
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
-      <Sidebar active={page} onNavigate={setPage} theme={theme} onToggleTheme={toggle} profilePic={landingConfig.profilePic} osName={landingConfig.osName||'DanOS'} />
+      <Sidebar active={page} onNavigate={navigate} theme={theme} onToggleTheme={toggle} profilePic={landingConfig.profilePic} osName={landingConfig.osName||'DanOS'} />
       <main className="main-content">
-        {page === 'dashboard'  && <Dashboard events={events} ideas={ideas} shoppingLists={shoppingLists} pickmeups={pickmeups} clubData={clubData} f1Data={f1Data} fitnessData={fitnessData} financeData={financeData} dashConfig={dashConfig} setDashConfig={setDashConfig} onNavigate={setPage} />}
+        {page === 'dashboard'  && <Dashboard events={events} ideas={ideas} shoppingLists={shoppingLists} pickmeups={pickmeups} clubData={clubData} fitnessData={fitnessData} financeData={financeData} dashConfig={dashConfig} setDashConfig={setDashConfig} onNavigate={navigate} />}
         {page === 'calendar'   && <CalendarPage events={events} setEvents={setEvents} />}
         {page === 'ideas'      && <IdeasWall ideas={ideas} setIdeas={setIdeas} />}
         {page === 'shopping'   && <ShoppingPage shoppingLists={shoppingLists} setShoppingLists={setShoppingLists} pantryItems={pantryItems} setPantryItems={setPantryItems} />}
         {page === 'pickmeup'   && <PickMeUp pickmeups={pickmeups} setPickmeups={setPickmeups} />}
-        {page === 'wheel'      && <WheelPage wheelData={wheelData} setWheelData={setWheelData} onNavigate={setPage} />}
+        {page === 'wheel'      && <WheelPage wheelData={wheelData} setWheelData={setWheelData} onNavigate={navigate} />}
         {page === '92club'     && <NinetyTwoClub clubData={clubData} setClubData={setClubData} />}
         {page === 'coaching'   && <CoachingPage coachingData={coachingData} setCoachingData={setCoachingData} />}
         {page === 'projects'   && <MyProjectsPage projects={projects} setProjects={setProjects} />}
         {page === 'reno'       && <HouseRenoPage renoData={renoData} setRenoData={setRenoData} />}
         {page === 'finance'    && <FinancePage financeData={financeData} setFinanceData={setFinanceData} />}
         {page === 'playstation'&& <PlayStationPage psData={psData} setPsData={setPsData} />}
-        {page === 'f1sim'      && <F1SimPage f1Data={f1Data} setF1Data={setF1Data} />}
         {page === 'fitness'    && <FitnessPage fitnessData={fitnessData} setFitnessData={setFitnessData} />}
         {page === 'workout'    && <WorkoutGuidePage />}
         {page === 'quiz'       && <QuizPage />}

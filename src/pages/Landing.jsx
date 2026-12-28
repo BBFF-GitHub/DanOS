@@ -13,7 +13,7 @@ const ALL_MODULES = [
   { id: 'coaching',  label: 'Coaching & Quals',   icon: GraduationCap,   color: '#6b84f8', emoji: '🎓',  desc: 'Qualifications tracker',           phase: 2 },
   { id: 'projects',  label: 'My Projects',        icon: FolderOpen,      color: '#f97316', emoji: '🚀',  desc: 'Apps & project links',             phase: 2 },
   { id: 'reno',      label: 'House Reno',         icon: Hammer,          color: '#84cc16', emoji: '🏠',  desc: 'Projects & to-do lists',           phase: 2 },
-  { id: 'f1sim',     label: 'F1 Sim',             icon: Flag,            color: '#ef4444', emoji: '🏎️',  desc: 'Career mode race tracker',         phase: 3 },
+  { id: 'f1sim',     label: 'BBFF F1 Tracker',         icon: Flag,            color: '#ef4444', emoji: '🏎️',  desc: 'Opens the BBFF F1 Tracker app',         phase: 3 },
   { id: 'fitness',   label: 'Fitness',             icon: Activity,        color: '#f97316', emoji: '💪',  desc: 'Activity log & Strava/Apple',      phase: 3 },
   { id: 'workout',   label: 'Workout Guide',       icon: Dumbbell,        color: '#a78bfa', emoji: '🏋️',  desc: 'Exercises & AI workout plans',     phase: 3 },
   { id: 'focus',     label: 'Focus Timer',         icon: Timer,           color: '#0ea5e9', emoji: '⏱️',  desc: 'Pomodoro & deep work timer',       phase: 3 },

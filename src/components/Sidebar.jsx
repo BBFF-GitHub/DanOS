@@ -16,7 +16,7 @@ const PHASE2 = [
   { id: 'reno',      label: 'House Reno',        icon: Hammer },
 ]
 const PHASE3 = [
-  { id: 'f1sim',     label: 'F1 Sim',            icon: Flag },
+  { id: 'f1sim',     label: 'BBFF F1 Tracker ↗',      icon: Flag },
   { id: 'fitness',   label: 'Fitness',           icon: Activity },
   { id: 'workout',   label: 'Workout Guide',     icon: Dumbbell },
   { id: 'focus',     label: 'Focus Timer',       icon: Timer },
