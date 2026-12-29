@@ -226,10 +226,10 @@ function ClubTile({clubData,cfg,fontSize,onNavigate}){
   const pct=total>0?Math.round((visited/total)*100):0
 
   return (
-    <div className="club-tile"><div className="club-tile__layout">
-      {clubs92.length > 0 && <UKGroundsMap className="club-tile__map" clubs92={clubs92} visited={visitedObj} />}
+    <div className="club-tile"><div className="club-tile-layout">
+      {clubs92.length > 0 && <UKGroundsMap className="club-tile-map" clubs92={clubs92} visited={visitedObj} />}
 
-      <div className="club-tile__summary">
+      <div className="club-tile-summary">
         <div>
           <p style={{fontFamily:'var(--font-display)',fontSize,fontWeight:700,color:'var(--accent-text)',lineHeight:1}}>
             {visited}<span style={{fontSize:'12px',color:'var(--text-muted)',fontFamily:'var(--font-body)'}}>/92</span>
@@ -243,7 +243,7 @@ function ClubTile({clubData,cfg,fontSize,onNavigate}){
 
       </div>
 
-      <div className="club-tile__legend">
+      <div className="club-tile-legend">
         {/* Legend, with how many are done in each league */}
         {Object.entries(LEAGUE_COLOURS).map(([league, colour]) => {
           const leagueClubs = clubs92.filter(c => c.league === league)

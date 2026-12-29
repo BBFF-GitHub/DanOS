@@ -1,10 +1,9 @@
-// ─── Static quiz question bank ────────────────────────────────────
+// Static quiz question bank
 // 4 topics × ~120 questions each = ~480 questions total
 // Format: { question, answer, hint, fact }
 
 export const QUESTION_BANK = {
 
-// ═══════════════════════════════════════════════════════════════════
 f1_winners: [
   {q:'Who won the 1993 Australian Grand Prix?',a:'Ayrton Senna',h:'Brazilian legend, first race of the year',f:'McLaren won three races in 1993 despite Prost dominating'},
   {q:'Who won the 1993 Brazilian Grand Prix?',a:'Ayrton Senna',h:'The triple world champion',f:'Senna won his home race for the third time'},
@@ -599,7 +598,6 @@ f1_winners: [
   {q:'Who won the 2024 Qatar Grand Prix?',a:'Max Verstappen',h:'Qatar win',f:'Verstappen won in Qatar'},
   {q:'Who won the 2024 Abu Dhabi Grand Prix?',a:'Lando Norris',h:'Abu Dhabi win',f:'Norris won the season finale'}
 ],
-// ═══════════════════════════════════════════════════════════════════
 f1_general: [
   {q:"How many Formula 1 world championships did Michael Schumacher win?",a:"7",h:"More than any other driver at the time",f:"Schumacher won in 1994, 1995, 2000, 2001, 2002, 2003 and 2004 — his record stood until Hamilton equalled it in 2020"},
   {q:"Which team has won the most Constructors' Championships in Formula 1?",a:"Ferrari",h:"The oldest team in F1",f:"Ferrari have won 16 Constructors' Championships, more than any other team"},
@@ -648,8 +646,6 @@ f1_general: [
   {q:"What does 'parc fermé' mean in Formula 1?",a:"Closed park — cars cannot be worked on after qualifying",h:"A French term relating to car security",f:"Parc fermé rules prevent teams from making setup changes between qualifying and the race"},
   {q:"Which F1 circuit has the famous Eau Rouge corner?",a:"Spa-Francorchamps",h:"A circuit in the Belgian Ardennes",f:"Eau Rouge/Raidillon at Spa is one of the most famous corners in motorsport, a flat-out compression at the bottom of a hill"},
 ],
-
-// ═══════════════════════════════════════════════════════════════════
 football_english: [
   {q:"Who is the all-time top scorer in the Premier League?",a:"Alan Shearer",h:"He never won the league title",f:"Shearer scored 260 Premier League goals for Blackburn and Newcastle; he's also England's record scorer for Newcastle"},
   {q:"Which club has won the most Premier League titles?",a:"Manchester United",h:"Sir Alex Ferguson's club",f:"United have won 13 Premier League titles under Ferguson and one under José Mourinho"},
@@ -694,8 +690,6 @@ football_english: [
   {q:"Which manager won the Champions League with two different clubs?",a:"José Mourinho",h:"Porto and Inter Milan",f:"Mourinho won the Champions League with Porto in 2004 and Inter Milan in 2010"},
   {q:"Who scored the fastest goal in Premier League history?",a:"Shane Long",h:"The Republic of Ireland striker",f:"Long scored after 7.69 seconds for Southampton against Watford in April 2019 — the fastest in PL history"},
 ],
-
-// ═══════════════════════════════════════════════════════════════════
 football_world: [
   {q:"Which country has won the most FIFA World Cups?",a:"Brazil",h:"The South American giants",f:"Brazil have won five World Cups (1958, 1962, 1970, 1994, 2002) and are the only nation to have played in every tournament"},
   {q:"Who is the all-time top scorer at the FIFA World Cup?",a:"Miroslav Klose",h:"A German striker",f:"Klose scored 16 World Cup goals across 2002, 2006, 2010 and 2014 — breaking Ronaldo's previous record of 15"},

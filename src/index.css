@@ -32,6 +32,20 @@
   --danger-text: var(--bt-orange-text);
   --danger-soft: var(--bt-orange-soft);
 
+  /* YouTube's own colours, which the library doesn't have */
+  --youtube-red: #cc0000;
+  --youtube-red-dark: #990000;
+
+  /* Club kit colours, for the quiz's Guess the Team line-ups (see quizChallenges.js) */
+  --club-ac-milan: #1a1a1a;
+  --club-arsenal: #ef0107;
+  --club-barcelona: #a50044;
+  --club-bayern-munich: #dc052d;
+  --club-chelsea: #034694;
+  --club-liverpool: #c8102e;
+  --club-manchester-united: #da291c;
+  --club-real-madrid: #002147;
+
   --border: var(--bt-divider);
   --border-strong: var(--bt-ink-muted);
   --radius-sm: var(--bt-radius);
@@ -55,16 +69,24 @@
   }
 }
 
+/* Styles by class name, in alphabetical order. The @container and @media blocks come last. */
+
+/* The sidebar with the page beside it */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
 /* YouTube's red, with the usual button hover on top */
 .bt-btn--youtube {
-  --_bg: #cc0000;
-  --_fg: #ffffff;
-  --_bd: #cc0000;
+  --_bg: var(--youtube-red);
+  --_fg: var(--bt-palette-white);
+  --_bd: var(--youtube-red);
 }
 
 .bt-btn--youtube:hover {
-  --_bg: #990000;
-  --_bd: #990000;
+  --_bg: var(--youtube-red-dark);
+  --_bd: var(--youtube-red-dark);
 }
 
 /* 92 Club dashboard tile. Narrow: numbers, map, then legend. Wide: the map on the left, as tall as the tile. */
@@ -73,26 +95,14 @@
   height: 100%;
 }
 
-.club-tile__layout {
+.club-tile-layout {
   display: grid;
   grid-template: "summary" auto "map" minmax(0, 1fr) "legend" auto / minmax(0, 1fr);
   gap: 8px;
   height: 100%;
 }
 
-.club-tile__map {
-  grid-area: map;
-  width: 100%;
-  height: 100%;
-}
-
-.club-tile__summary {
-  display: grid;
-  grid-area: summary;
-  gap: 6px;
-}
-
-.club-tile__legend {
+.club-tile-legend {
   display: flex;
   flex-wrap: wrap;
   grid-area: legend;
@@ -100,20 +110,19 @@
   gap: 5px 10px;
 }
 
-@container (min-width: 300px) {
-  .club-tile__layout {
-    /* The map is 300 by 420, so its width follows from the tile's height */
-    grid-template: "map summary" auto "map legend" minmax(0, 1fr) / min(60cqw, 100cqh * 300 / 420, 300px) minmax(0, 1fr);
-    column-gap: 16px;
-  }
-
-  .club-tile__legend {
-    flex-direction: column;
-    flex-wrap: nowrap;
-  }
+.club-tile-map {
+  grid-area: map;
+  width: 100%;
+  height: 100%;
 }
 
-/* Account connections and sync progress */
+.club-tile-summary {
+  display: grid;
+  grid-area: summary;
+  gap: 6px;
+}
+
+/* Account connections */
 .connections {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -121,31 +130,129 @@
   margin-bottom: 14px;
 }
 
-.connections__account {
+.connections-account {
   display: grid;
   gap: 8px;
   padding: 8px 14px;
   font-size: 13px;
 }
 
-.connections__line,
-.sync-progress__line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.connections__dot {
+.connections-dot {
   flex-shrink: 0;
   width: 8px;
   height: 8px;
   border-radius: 50%;
 }
 
-.connections__state {
+.connections-line,
+.sync-progress-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.connections-state {
+  color: var(--text-muted);
+}
+
+.connections-state,
+.sync-progress-message {
   flex: 1;
   min-width: 0;
-  color: var(--text-muted);
+}
+
+/* Page grids */
+.grid-2col {
+  grid-template-columns: 1fr 1fr;
+}
+
+.grid-2col,
+.grid-3col,
+.grid-sidebar-left,
+.grid-sidebar-right {
+  display: grid;
+  gap: 18px;
+}
+
+.grid-3col {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.grid-sidebar-left {
+  grid-template-columns: 260px 1fr;
+}
+
+.grid-sidebar-right {
+  grid-template-columns: 1fr 300px;
+}
+
+.grid-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.main-content {
+  margin-left: var(--sidebar-width);
+  flex: 1;
+  padding: 28px 40px;
+  width: calc(100% - var(--sidebar-width));
+  max-width: var(--content-max);
+}
+
+/* react-grid-layout: the resize handle, and the space a dragged tile will drop into */
+.react-grid-item > .react-resizable-handle::after {
+  display: none;
+}
+
+.react-grid-item.react-grid-placeholder {
+  background: var(--accent) !important;
+  opacity: 0.15 !important;
+  border-radius: var(--radius) !important;
+}
+
+.react-grid-item.react-grid-placeholder ~ .react-resizable-handle,
+.react-grid-item:hover .react-resizable-handle {
+  opacity: 1;
+}
+
+.react-resizable-handle {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.react-resizable-handle-se {
+  width: 20px !important;
+  height: 20px !important;
+  background-image: none !important;
+  background-color: var(--accent) !important;
+  border-radius: 0 0 var(--radius) 0;
+  right: 0 !important;
+  bottom: 0 !important;
+  cursor: se-resize;
+  z-index: 10;
+}
+
+.react-resizable-handle-se::after {
+  content: '⤡';
+  color: var(--text-on-accent);
+  font-size: 11px;
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  line-height: 1;
+}
+
+.storage-warning {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 110;
+  padding: 8px 16px;
+  background: var(--danger);
+  color: var(--bt-on-accent);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
 }
 
 .sync-progress {
@@ -155,13 +262,8 @@
   font-size: 12px;
 }
 
-.sync-progress__message {
-  flex: 1;
-  min-width: 0;
-}
-
-.sync-progress__dismiss,
-.sync-toasts__link {
+.sync-progress-dismiss,
+.sync-toasts-link {
   padding: 0;
   border: 0;
   background: none;
@@ -179,106 +281,76 @@
   width: min(320px, calc(100vw - 40px));
 }
 
-.sync-toasts__item {
+.sync-toasts-item {
   display: grid;
   gap: 6px;
   padding: 12px 14px;
   border: 1px solid var(--border);
 }
 
-.sync-toasts__link {
+.sync-toasts-link {
   justify-self: start;
   font-size: 13px;
   font-weight: 600;
 }
 
-.sync-toasts__link:hover {
+.sync-toasts-link:hover {
   text-decoration: underline;
 }
 
-.storage-warning {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 110;
-  padding: 8px 16px;
-  background: var(--danger);
-  color: var(--bt-on-accent);
-  font-size: 13px;
-  font-weight: 600;
-  text-align: center;
+@container (min-width: 300px) {
+  .club-tile-layout {
+    /* The map is 300 by 420, so its width follows from the tile's height */
+    grid-template: "map summary" auto "map legend" minmax(0, 1fr) / min(60cqw, 100cqh * 300 / 420, 300px) minmax(0, 1fr);
+    column-gap: 16px;
+  }
+
+  .club-tile-legend {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
 }
 
-/* Responsive layout */
-.main-content {
-  margin-left: var(--sidebar-width);
-  flex: 1;
-  padding: 28px 40px;
-  width: calc(100% - var(--sidebar-width));
-  max-width: var(--content-max);
-}
-
+/* Keep these widest first: on a small screen several apply at once, and the last one wins */
 @media (max-width: 1400px) {
-  .main-content { padding: 24px 32px; }
+  .main-content {
+    padding: 24px 32px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .grid-3col {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 @media (max-width: 1100px) {
-  .main-content { padding: 20px 24px; }
-  :root { --sidebar-width: 200px; }
+  :root {
+    --sidebar-width: 200px;
+  }
+
+  .main-content {
+    padding: 20px 24px;
+  }
+}
+
+@media (max-width: 900px) {
+  .grid-2col,
+  .grid-3col,
+  .grid-sidebar-left,
+  .grid-sidebar-right {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 800px) {
-  :root { --sidebar-width: 0px; }
-  .main-content { margin-left: 0; padding: 16px; width: 100%; }
-}
+  :root {
+    --sidebar-width: 0px;
+  }
 
-/* Responsive grid helpers */
-.grid-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
-.grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-.grid-3col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
-.grid-sidebar-right { display: grid; grid-template-columns: 1fr 300px; gap: 18px; }
-.grid-sidebar-left { display: grid; grid-template-columns: 260px 1fr; gap: 18px; }
-
-@media (max-width: 1200px) {
-  .grid-3col { grid-template-columns: 1fr 1fr; }
-}
-@media (max-width: 900px) {
-  .grid-2col, .grid-3col, .grid-sidebar-right, .grid-sidebar-left { grid-template-columns: 1fr; }
-}
-
-/* react-grid-layout resize handle */
-.react-resizable-handle {
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.react-grid-item:hover .react-resizable-handle,
-.react-grid-item.react-grid-placeholder ~ .react-resizable-handle {
-  opacity: 1;
-}
-.react-resizable-handle-se {
-  width: 20px !important;
-  height: 20px !important;
-  background-image: none !important;
-  background-color: var(--accent) !important;
-  border-radius: 0 0 var(--radius) 0;
-  right: 0 !important;
-  bottom: 0 !important;
-  cursor: se-resize;
-  z-index: 10;
-}
-.react-resizable-handle-se::after {
-  content: '⤡';
-  color: var(--text-on-accent);
-  font-size: 11px;
-  position: absolute;
-  right: 3px;
-  bottom: 2px;
-  line-height: 1;
-}
-.react-grid-item.react-grid-placeholder {
-  background: var(--accent) !important;
-  opacity: 0.15 !important;
-  border-radius: var(--radius) !important;
-}
-.react-grid-item > .react-resizable-handle::after {
-  display: none;
+  .main-content {
+    margin-left: 0;
+    padding: 16px;
+    width: 100%;
+  }
 }

@@ -39,4 +39,4 @@ All data is saved to your browser's localStorage — it persists between session
 
 ## Future: upgrading to a proper backend
 The app is structured so swapping localStorage for a C# Web API + MySQL backend is straightforward.
-Each `useLocalStorage` call in `App.jsx` can be replaced with API calls — the rest of the components don't need to change.
+Each `useLocalStorage` call in `src/hooks/useSavedData.js` can be replaced with API calls — the rest of the components don't need to change.

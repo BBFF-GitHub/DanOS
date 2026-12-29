@@ -1,4 +1,9 @@
+### Author: Dan Bennett
+### Version: v1
+### Purpose: Converts PDF bank statements to a clean CSV that DanOS can import directly.
+
 #!/usr/bin/env python3
+
 """
 DanOS Bank Statement Converter
 ================================
@@ -19,12 +24,13 @@ a fixed template, so it works reasonably well across different banks but may
 need the --debug flag to inspect rows it couldn't parse confidently.
 """
 
-import sys
-import re
-import csv
-import argparse
-from datetime import datetime
 
+# External Modules
+import argparse
+import csv
+from datetime import datetime
+import re
+import sys
 try:
     import pdfplumber
 except ImportError:
@@ -32,27 +38,28 @@ except ImportError:
     print("Run:  pip install pdfplumber")
     sys.exit(1)
 
+
+# Global Variables
 # ── Date patterns banks commonly use ──────────────────────────────
 DATE_PATTERNS = [
     (r'(\d{1,2})[/\-](\d{1,2})[/\-](\d{2,4})', 'dmy'),                     # 01/03/2025 or 01-03-25
     (r'(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{2,4})', 'dmonthy'),  # 01 Mar 2025
     (r'(\d{4})-(\d{2})-(\d{2})', 'ymd'),                                  # 2025-03-01
 ]
-
 MONTHS = {
     'jan':1,'feb':2,'mar':3,'apr':4,'may':5,'jun':6,
     'jul':7,'aug':8,'sep':9,'oct':10,'nov':11,'dec':12
 }
-
 # Amount pattern: optional minus, optional £, digits with optional comma/decimal
 AMOUNT_PATTERN = re.compile(r'-?£?\s?-?\d[\d,]*\.\d{2}')
-
 # Words that mark a line as a balance/header/footer row to skip
 SKIP_KEYWORDS = [
     'balance brought forward', 'balance carried forward', 'opening balance',
     'closing balance', 'statement period', 'sort code', 'account number',
     'page ', 'continued', 'total', 'summary',
 ]
+# Words that mark a table column as the description
+DESCRIPTION_KEYWORDS = ['description', 'detail', 'narrative', 'payee', 'transaction']
 
 
 def parse_date(text):
@@ -61,45 +68,51 @@ def parse_date(text):
         m = re.match(pattern, text.strip())
         if not m:
             continue
+
+        year, month, day = m.groups() if fmt == 'ymd' else reversed(m.groups())
+        year = int(year)
+        month = MONTHS[month.lower()] if fmt == 'dmonthy' else int(month)
+        if year < 100 and fmt != 'ymd':
+            year += 2000
+
         try:
-            if fmt == 'dmy':
-                d, mo, y = m.groups()
-                y = int(y)
-                if y < 100:
-                    y += 2000
-                return datetime(y, int(mo), int(d)).strftime('%Y-%m-%d'), m.end()
-            elif fmt == 'dmonthy':
-                d, mon, y = m.groups()
-                y = int(y)
-                if y < 100:
-                    y += 2000
-                mo = MONTHS.get(mon.lower()[:3])
-                if mo:
-                    return datetime(y, mo, int(d)).strftime('%Y-%m-%d'), m.end()
-            elif fmt == 'ymd':
-                y, mo, d = m.groups()
-                return datetime(int(y), int(mo), int(d)).strftime('%Y-%m-%d'), m.end()
-        except ValueError:
+            return datetime(year, month, int(day)).strftime('%Y-%m-%d'), m.end()
+        except ValueError:  # not a real date, e.g. 31/02/2025
             continue
+
     return None, 0
+
+
+def parse_amount(text):
+    """Turn text such as £1,234.50 into a number, or None if it isn't one."""
+    try:
+        return float(text.replace('£', '').replace(',', '').strip())
+    except ValueError:
+        return None
 
 
 def extract_amounts(text):
     """Find all money-like values in a line of text."""
-    matches = AMOUNT_PATTERN.findall(text)
-    cleaned = []
-    for m in matches:
-        val = m.replace('£', '').replace(',', '').replace(' ', '')
-        try:
-            cleaned.append(float(val))
-        except ValueError:
-            pass
-    return cleaned
+    amounts = [parse_amount(match.replace(' ', '')) for match in AMOUNT_PATTERN.findall(text)]
+
+    return [amount for amount in amounts if amount is not None]
 
 
 def looks_like_skip_line(text):
     low = text.lower()
     return any(k in low for k in SKIP_KEYWORDS)
+
+
+def choose_transaction_amount(amounts):
+    """
+    Pick the transaction amount from the amounts on a line. With three or more, the last is taken as the balance and
+    the one before it as the transaction, which is negative if the first (a "Debit"-looking column) is non-zero.
+    With one or two, it is the first.
+    """
+    if len(amounts) < 3:
+        return amounts[0]
+
+    return -abs(amounts[-2]) if amounts[0] != 0 else abs(amounts[-2])
 
 
 def extract_transactions_from_text(full_text, debug=False):
@@ -129,20 +142,11 @@ def extract_transactions_from_text(full_text, debug=False):
         desc = AMOUNT_PATTERN.sub('', rest).strip()
         desc = re.sub(r'\s{2,}', ' ', desc)
 
-        # Heuristic: if there are 2+ amounts, assume last one is balance,
-        # second-to-last is the transaction amount. If there's a debit/credit
-        # split (common in HSBC PDFs: Debit, Credit, Balance columns), the
-        # transaction amount is whichever of the first two is non-zero.
-        if len(amounts) >= 3:
-            txn_amount = amounts[-2]
-            # Determine sign: if a "Debit"-looking column came first and is non-zero, negative
-            txn_amount = -abs(txn_amount) if amounts[0] != 0 and len(amounts) >= 3 else abs(txn_amount)
-        elif len(amounts) == 2:
-            txn_amount = amounts[0]
-        else:
-            txn_amount = amounts[0]
-
-        rows.append({'date': date_str, 'description': desc or '(no description)', 'amount': txn_amount})
+        rows.append({
+            'date': date_str,
+            'description': desc or '(no description)',
+            'amount': choose_transaction_amount(amounts),
+        })
 
     if debug and skipped:
         print(f"\n[DEBUG] {len(skipped)} lines had a date but no amount detected:")
@@ -152,67 +156,100 @@ def extract_transactions_from_text(full_text, debug=False):
     return rows
 
 
+def find_column(header, is_match):
+    """Return the position of the first column whose heading matches, or None."""
+    return next((i for i, heading in enumerate(header) if is_match(heading)), None)
+
+
+def find_columns(header):
+    return {
+        'date': find_column(header, lambda h: 'date' in h),
+        'description': find_column(header, lambda h: any(k in h for k in DESCRIPTION_KEYWORDS)),
+        'amount': find_column(header, lambda h: h in ('amount', 'value')),
+        'credit': find_column(header, lambda h: 'credit' in h or 'paid in' in h or 'money in' in h),
+        'debit': find_column(header, lambda h: 'debit' in h or 'paid out' in h or 'money out' in h),
+    }
+
+
+def get_cell(row, column):
+    """Return a cell's text, or nothing if the table has no such column or the row is too short."""
+    if column is None or column >= len(row):
+        return ''
+
+    return str(row[column] or '')
+
+
+def read_row_amount(row, columns):
+    """Read a row's amount from its Amount column, or else from Credit and Debit. None if there isn't one."""
+    amount_text = get_cell(row, columns['amount'])
+    if amount_text:
+        return parse_amount(amount_text)
+
+    if columns['credit'] is None and columns['debit'] is None:
+        return None
+
+    credit = parse_amount(get_cell(row, columns['credit'])) or 0.0
+    debit = parse_amount(get_cell(row, columns['debit'])) or 0.0
+
+    return credit - debit
+
+
+def read_table_row(row, columns):
+    """Turn a table row into a transaction, or None if it isn't one."""
+    date_str, _ = parse_date(get_cell(row, columns['date']))
+    if not date_str:
+        return None
+
+    desc = get_cell(row, columns['description']).strip()
+    amount = read_row_amount(row, columns)
+    if amount is None or (amount == 0 and not desc):
+        return None
+
+    return {'date': date_str, 'description': desc or '(no description)', 'amount': amount}
+
+
+def read_table(table):
+    """Return the transactions in a table, or none if it has no date column."""
+    if not table or len(table) < 2:
+        return []
+
+    columns = find_columns([str(c or '').lower().strip() for c in table[0]])
+    if columns['date'] is None:
+        return []
+
+    transactions = [read_table_row(row, columns) for row in table[1:] if row]
+
+    return [t for t in transactions if t]
+
+
 def extract_transactions_from_tables(pdf, debug=False):
     """
     Try pdfplumber's table extraction first — works well for banks that
     export proper tabular PDFs (most do).
     """
-    rows = []
-    for page_num, page in enumerate(pdf.pages):
-        tables = page.extract_tables()
-        for table in tables:
-            if not table or len(table) < 2:
-                continue
-            header = [str(c or '').lower().strip() for c in table[0]]
-
-            date_col = next((i for i, h in enumerate(header) if 'date' in h), None)
-            desc_col = next((i for i, h in enumerate(header) if any(k in h for k in ['description', 'detail', 'narrative', 'payee', 'transaction'])), None)
-            amount_col = next((i for i, h in enumerate(header) if h in ('amount', 'value')), None)
-            credit_col = next((i for i, h in enumerate(header) if 'credit' in h or 'paid in' in h or 'money in' in h), None)
-            debit_col = next((i for i, h in enumerate(header) if 'debit' in h or 'paid out' in h or 'money out' in h), None)
-
-            if date_col is None:
-                continue
-
-            for row in table[1:]:
-                if not row or len(row) <= date_col:
-                    continue
-                raw_date = str(row[date_col] or '').strip()
-                date_str, _ = parse_date(raw_date)
-                if not date_str:
-                    continue
-
-                desc = str(row[desc_col]).strip() if desc_col is not None and desc_col < len(row) and row[desc_col] else ''
-
-                amount = None
-                if amount_col is not None and amount_col < len(row) and row[amount_col]:
-                    try:
-                        amount = float(str(row[amount_col]).replace('£', '').replace(',', '').strip())
-                    except ValueError:
-                        pass
-                elif credit_col is not None or debit_col is not None:
-                    credit = 0.0
-                    debit = 0.0
-                    if credit_col is not None and credit_col < len(row) and row[credit_col]:
-                        try:
-                            credit = float(str(row[credit_col]).replace('£', '').replace(',', '').strip())
-                        except ValueError:
-                            pass
-                    if debit_col is not None and debit_col < len(row) and row[debit_col]:
-                        try:
-                            debit = float(str(row[debit_col]).replace('£', '').replace(',', '').strip())
-                        except ValueError:
-                            pass
-                    amount = credit - debit
-
-                if amount is None or (amount == 0 and not desc):
-                    continue
-
-                rows.append({'date': date_str, 'description': desc or '(no description)', 'amount': amount})
+    rows = [t for page in pdf.pages for table in page.extract_tables() for t in read_table(table)]
 
     if debug:
         print(f"[DEBUG] Table extraction found {len(rows)} rows")
+
     return rows
+
+
+def remove_duplicates(transactions):
+    """Sort by date, and drop exact repeats."""
+    unique = {}
+    for t in sorted(transactions, key=lambda t: t['date']):
+        unique.setdefault((t['date'], t['description'], t['amount']), t)
+
+    return list(unique.values())
+
+
+def write_csv(csv_path, transactions):
+    with open(csv_path, 'w', newline='', encoding='utf-8') as f:
+        writer = csv.writer(f)
+        writer.writerow(['Date', 'Description', 'Amount'])
+        for t in transactions:
+            writer.writerow([t['date'], t['description'], f"{t['amount']:.2f}"])
 
 
 def convert(pdf_path, csv_path, debug=False):
@@ -237,21 +274,8 @@ def convert(pdf_path, csv_path, debug=False):
         print("   or check if your bank offers a direct CSV export instead.")
         sys.exit(1)
 
-    # Sort by date, deduplicate exact repeats
-    seen = set()
-    deduped = []
-    for t in sorted(transactions, key=lambda x: x['date']):
-        key = (t['date'], t['description'], t['amount'])
-        if key in seen:
-            continue
-        seen.add(key)
-        deduped.append(t)
-
-    with open(csv_path, 'w', newline='', encoding='utf-8') as f:
-        writer = csv.writer(f)
-        writer.writerow(['Date', 'Description', 'Amount'])
-        for t in deduped:
-            writer.writerow([t['date'], t['description'], f"{t['amount']:.2f}"])
+    deduped = remove_duplicates(transactions)
+    write_csv(csv_path, deduped)
 
     print(f"\n✅ Wrote {len(deduped)} transactions to {csv_path}")
     print(f"   Date range: {deduped[0]['date']} to {deduped[-1]['date']}")

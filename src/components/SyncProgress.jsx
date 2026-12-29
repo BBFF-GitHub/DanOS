@@ -9,12 +9,12 @@ export default function SyncProgress({ job, onDismiss }) {
 
   return (
     <div className="sync-progress" role="status" style={{ color: RESULT_COLOURS[job.result] }}>
-      <div className="sync-progress__line">
+      <div className="sync-progress-line">
         {job.running && <span className="bt-spinner" style={{ '--bt-spinner-size': '12px' }} />}
-        <span className="sync-progress__message">{job.message}</span>
+        <span className="sync-progress-message">{job.message}</span>
         {job.total > 0 && <span>{job.done}/{job.total}</span>}
         {job.result === 'error' && (
-          <button className="sync-progress__dismiss" onClick={onDismiss} aria-label="Dismiss"><X size={13} /></button>
+          <button className="sync-progress-dismiss" onClick={onDismiss} aria-label="Dismiss"><X size={13} /></button>
         )}
       </div>
       {job.total > 0 && (

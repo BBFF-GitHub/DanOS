@@ -10,8 +10,8 @@ export default function SyncToasts({ accounts, currentPage, onNavigate }) {
   return (
     <div className="sync-toasts">
       {shown.map(({ label, page, job, dismiss }) => (
-        <div key={page} className="bt-card sync-toasts__item">
-          <button className="sync-toasts__link" onClick={() => onNavigate(page)}>{label} sync →</button>
+        <div key={page} className="bt-card sync-toasts-item">
+          <button className="sync-toasts-link" onClick={() => onNavigate(page)}>{label} sync →</button>
           <SyncProgress job={job} onDismiss={dismiss} />
         </div>
       ))}
