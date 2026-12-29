@@ -5,6 +5,8 @@ const PSN_API = 'http://localhost:5757'
 // The status psn_server.py answers with when PSN doesn't accept your sign-in
 export const SIGNED_OUT = 401
 
+const TROPHY_TYPES = ['bronze', 'silver', 'gold', 'platinum']
+
 export function psnFetch(path, options) {
   return fetchFromServer(`${PSN_API}${path}`, { ...options, headers: { 'Content-Type': 'application/json' } })
 }
@@ -13,6 +15,18 @@ export async function fetchPsnStatus() {
   const { connected, online_id: name } = await psnFetch('/status')
 
   return { connected, name }
+}
+
+/** Whether PSN's trophy totals for a game differ from the trophies saved for it, so they need fetching again. */
+export function hasTrophyChanges(psnGame, savedTrophies) {
+  if (!savedTrophies) return true
+
+  return TROPHY_TYPES.some(type => {
+    const saved = savedTrophies.filter(t => t.type === type)
+    const savedEarned = saved.filter(t => t.earned)
+
+    return saved.length !== psnGame.defined[type] || savedEarned.length !== psnGame.earned[type]
+  })
 }
 
 /** Turns a game from psn_server.py into a DanOS one. Leave trophies out if they couldn't be fetched. */

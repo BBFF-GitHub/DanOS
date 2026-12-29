@@ -1,10 +1,11 @@
+// Internal Components
+import { fetchStravaStatus, stravaFetch } from '../utils/strava'
 import { useConnection } from './useConnection'
 import { useSyncJob } from './useSyncJob'
-import { fetchStravaStatus, stravaFetch } from '../utils/strava'
 
 const PAGE_SIZE = 200
 
-/** The Strava connection and sync. Used by App, so a sync carries on whichever page is open. */
+// The Strava connection and sync. Used by App, so a sync carries on whichever page is open.
 export function useStravaSync(activities, setFitnessData) {
   const connection = useConnection(fetchStravaStatus)
   const { job, run, dismiss } = useSyncJob()

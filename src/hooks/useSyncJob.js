@@ -1,9 +1,10 @@
+// External Components
 import { useEffect, useRef, useState } from 'react'
 
 const SUCCESS_MESSAGE_MS = 6000
 const NO_JOB = { running: false, message: '', result: '', done: 0, total: 0 }
 
-/** Runs one sync at a time and keeps its progress. result is '' while running, then 'success' or 'error'. */
+// Runs one sync at a time and keeps its progress. result is '' while running, then 'success' or 'error'. 
 export function useSyncJob() {
   const [job, setJob] = useState(NO_JOB)
   const runningRef = useRef(false)
@@ -17,7 +18,7 @@ export function useSyncJob() {
     return () => clearTimeout(timer)
   }, [job])
 
-  /** work gets a report({ message, done, total }) function, and returns the message to finish on. */
+  // Work gets a report({ message, done, total }) function, and returns the message to finish on.
   async function run(work) {
     if (runningRef.current) return
 

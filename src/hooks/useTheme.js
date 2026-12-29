@@ -1,4 +1,7 @@
+// External Components
 import { useLayoutEffect } from 'react'
+
+// Internal Components
 import { useLocalStorage } from './useLocalStorage'
 
 export function useTheme() {

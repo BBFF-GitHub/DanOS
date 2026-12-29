@@ -1,8 +1,9 @@
+// Internal Components
+import { fetchPsnStatus, hasTrophyChanges, psnFetch, SIGNED_OUT, toDanosGame } from '../utils/psn'
 import { useConnection } from './useConnection'
 import { useSyncJob } from './useSyncJob'
-import { SIGNED_OUT, fetchPsnStatus, psnFetch, toDanosGame } from '../utils/psn'
 
-/** Adds a synced game, or updates it in place. Your own edits to it, and games added by hand, are kept. */
+// Adds a synced game, or updates it in place. Your own edits to it, and games added by hand, are kept.
 function mergeGame(games, synced) {
   const existing = games.find(g => g.npCommunicationId === synced.npCommunicationId)
 
@@ -14,8 +15,8 @@ function mergeGame(games, synced) {
   return games.map(g => g === existing ? { ...g, ...updates } : g)
 }
 
-/** The PSN connection and sync. Used by App, so a sync carries on whichever page is open. */
-export function usePsnSync(setPsData) {
+// The PSN connection and sync. Used by App, so a sync carries on whichever page is open.
+export function usePsnSync(savedGames, setPsData) {
   const connection = useConnection(fetchPsnStatus)
   const { job, run, dismiss } = useSyncJob()
 
@@ -23,15 +24,21 @@ export function usePsnSync(setPsData) {
     report({ message: 'Fetching games list…' })
 
     const { games } = await psnFetch('/games')
+    const savedTrophies = new Map(savedGames.map(g => [g.npCommunicationId, g.trophies]))
+    // PSN only gives trophies for one game at a time, so ask just for the games that have changed
+    const changed = games.filter(g => hasTrophyChanges(g, savedTrophies.get(g.np_communication_id)))
     let failed = 0
 
-    for (const [index, psnGame] of games.entries()) {
+    if (changed.length === 0) return 'Already up to date, no trophy changes.'
+
+    for (const [index, psnGame] of changed.entries()) {
+      const { platform } = toDanosGame(psnGame)
       let trophies = null
 
-      report({ message: `Fetching trophies: ${psnGame.title}`, done: index, total: games.length })
+      report({ message: `Fetching trophies: ${psnGame.title}`, done: index, total: changed.length })
 
       try {
-        trophies = (await psnFetch(`/trophies?np_communication_id=${psnGame.np_communication_id}&platform=${toDanosGame(psnGame).platform}`)).trophies
+        trophies = (await psnFetch(`/trophies?np_communication_id=${psnGame.np_communication_id}&platform=${platform}`)).trophies
       } catch (error) {
         // One game failing shouldn't stop the rest, but nothing else will work once signed out or without the server
         if (error.status === SIGNED_OUT || !error.status) throw error
@@ -44,8 +51,8 @@ export function usePsnSync(setPsData) {
     }
 
     return failed > 0
-      ? `Synced ${games.length - failed} of ${games.length} games. Sync again to retry the rest.`
-      : `Synced ${games.length} games with trophies.`
+      ? `Updated ${changed.length - failed} of ${changed.length} changed games. Sync again to retry the rest.`
+      : `Updated trophies for ${changed.length} of ${games.length} games.`
   }
 
   async function sync() {

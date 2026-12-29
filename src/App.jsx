@@ -18,7 +18,7 @@ export default function App() {
   const { theme, toggle } = useTheme()
   const { page, navigate } = usePageNavigation()
   const data = useSavedData()
-  const psn = usePsnSync(data.setPsData)
+  const psn = usePsnSync(data.psData.games || [], data.setPsData)
   const strava = useStravaSync(data.fitnessData.activities || [], data.setFitnessData)
   const accounts = [
     { label: 'Strava', page: 'fitness', ...strava },
