@@ -2,6 +2,9 @@ import { fetchFromServer } from './helperServer'
 
 const PSN_API = 'http://localhost:5757'
 
+// The status psn_server.py answers with when PSN doesn't accept your sign-in
+export const SIGNED_OUT = 401
+
 export function psnFetch(path, options) {
   return fetchFromServer(`${PSN_API}${path}`, { ...options, headers: { 'Content-Type': 'application/json' } })
 }

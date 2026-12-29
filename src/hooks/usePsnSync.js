@@ -1,8 +1,6 @@
 import { useConnection } from './useConnection'
 import { useSyncJob } from './useSyncJob'
-import { fetchPsnStatus, psnFetch, toDanosGame } from '../utils/psn'
-
-const SIGNED_OUT = 401
+import { SIGNED_OUT, fetchPsnStatus, psnFetch, toDanosGame } from '../utils/psn'
 
 /** Adds a synced game, or updates it in place. Your own edits to it, and games added by hand, are kept. */
 function mergeGame(games, synced) {

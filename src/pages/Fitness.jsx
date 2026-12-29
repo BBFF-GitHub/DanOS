@@ -78,7 +78,7 @@ function StravaSync({ strava }) {
   }
 
   async function disconnect() {
-    await stravaFetch('/disconnect').catch(() => {})
+    await stravaFetch('/disconnect', { method: 'POST' }).catch(() => {})
     checkStatus()
     setSetupMsg('Disconnected from Strava.')
   }

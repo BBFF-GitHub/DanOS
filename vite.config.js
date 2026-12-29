@@ -7,7 +7,7 @@ export default defineConfig({
     'process.env.NODE_ENV': JSON.stringify('production'),
   },
   server: {
-    // psn_server.py only answers this address, so stop rather than move to another port
+    // The Python servers only answer this address (server_utils.py), so stop rather than move to another port
     port: 5173,
     strictPort: true,
     proxy: {

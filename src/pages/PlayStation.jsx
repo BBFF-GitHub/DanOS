@@ -5,7 +5,7 @@ import Btn from '../components/Btn'
 import SyncProgress from '../components/SyncProgress'
 import { Plus, Trash2, Pencil, X, RefreshCw, Wifi, WifiOff, ExternalLink, AlertCircle } from 'lucide-react'
 import { tint } from 'bennett-tech-css/tint.js'
-import { psnFetch } from '../utils/psn'
+import { SIGNED_OUT, psnFetch } from '../utils/psn'
 
 // ─── Trophy config ────────────────────────────────────────────────
 const TROPHY_TYPES = [
@@ -24,14 +24,14 @@ const EMPTY_TROPHY  = { name:'', description:'', type:'bronze', earned:false, hi
 
 // ─── Connect PSN Modal ────────────────────────────────────────────
 function ConnectModal({ onClose, onConnected }) {
-  const [step,    setStep]    = useState('instructions') // instructions | token | connecting | done
-  const [npsso,   setNpsso]   = useState('')
-  const [error,   setError]   = useState('')
+  const [step, setStep] = useState('instructions') // instructions | token | connecting | done
+  const [npsso, setNpsso] = useState('')
+  const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
 
   async function connect() {
-    if (!npsso.trim()) { setError('Please paste your NPSSO token'); return }
-    setLoading(true); setError('')
+    if (!npsso.trim()) { setError({ message: 'Please paste your NPSSO token' }); return }
+    setLoading(true); setError(null)
     try {
       await psnFetch('/auth', {
         method: 'POST',
@@ -40,7 +40,7 @@ function ConnectModal({ onClose, onConnected }) {
       setStep('done')
       onConnected()
     } catch (e) {
-      setError(e.message)
+      setError(e)
     }
     setLoading(false)
   }
@@ -111,13 +111,10 @@ function ConnectModal({ onClose, onConnected }) {
               <div style={{padding:'10px 12px',background:'var(--danger-soft)',borderRadius:'var(--radius-sm)',color:'var(--danger-text)',fontSize:'13px',marginBottom:'12px',display:'flex',gap:'8px',alignItems:'flex-start'}}>
                 <AlertCircle size={14} style={{flexShrink:0,marginTop:1}}/>
                 <div>
-                  <strong>Connection failed:</strong> {error}
-                  {error.includes('run.cmd')
-                    ? null
-                    : error.includes('npsso')||error.includes('auth')
-                    ? <><br/><span style={{fontSize:'12px'}}>Your token may have expired. Go back and get a fresh one from PlayStation.com.</span></>
-                    : null
-                  }
+                  <strong>Connection failed:</strong> {error.message}
+                  {error.status===SIGNED_OUT&&<><br/><span style={{fontSize:'12px'}}>
+                    Your token may have expired. Go back and get a fresh one from PlayStation.com.
+                  </span></>}
                 </div>
               </div>
             )}
