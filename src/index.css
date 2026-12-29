@@ -243,6 +243,63 @@
   line-height: 1;
 }
 
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  width: var(--sidebar-width);
+  height: 100vh;
+  overflow-y: auto;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+}
+
+.sidebar-footer {
+  padding: 10px 8px;
+  border-top: 1px solid var(--border);
+}
+
+.sidebar-home {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: var(--header-height);
+  padding: 0 18px;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sidebar-name {
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 10px 8px;
+  overflow-y: auto;
+}
+
+.sidebar-picture {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+}
+
 .storage-warning {
   position: fixed;
   inset: 0 0 auto;
@@ -256,10 +313,20 @@
 }
 
 .sync-progress {
+  --bt-spinner-size: 12px;
   display: grid;
   gap: 6px;
   color: var(--text-secondary);
   font-size: 12px;
+}
+
+/* How the sync ended. Empty while it's still running. */
+.sync-progress[data-result="error"] {
+  color: var(--danger-text);
+}
+
+.sync-progress[data-result="success"] {
+  color: var(--success-text);
 }
 
 .sync-progress-dismiss,

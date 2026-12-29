@@ -1,7 +1,11 @@
-import React, { useEffect, useState } from 'react'
+// External Components
+import { useEffect, useState } from 'react'
+
+// Internal Components
 import { STORAGE_ERROR_EVENT } from '../hooks/useLocalStorage'
 
-/** Says so when the browser refuses to save, usually because DanOS has filled its storage. */
+
+// Says so when the browser refuses to save, usually because DanOS has filled its storage.
 export default function StorageWarning() {
   const [failed, setFailed] = useState(false)
 

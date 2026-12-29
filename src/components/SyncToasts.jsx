@@ -1,7 +1,8 @@
-import React from 'react'
+// Internal Components
 import SyncProgress from './SyncProgress'
 
-/** Sync progress in the corner of every page that doesn't already show it. */
+
+// Sync progress in the corner of every page that doesn't already show it.
 export default function SyncToasts({ accounts, currentPage, onNavigate }) {
   const shown = accounts.filter(({ job, page }) => job.message && currentPage !== page && currentPage !== 'dashboard')
 

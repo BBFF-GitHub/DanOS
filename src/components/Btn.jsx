@@ -1,5 +1,3 @@
-import React from 'react'
-
 const VARIANT_CLASSES = {
   primary: 'bt-btn--accent',
   secondary: 'bt-btn--outline',

@@ -1,11 +1,12 @@
-import React from 'react'
+// Internal Components
 import Btn from './Btn'
 import SyncProgress from './SyncProgress'
+
 
 const STATE_LABELS = { checking: 'Checking…', offline: 'Server not running', disconnected: 'Not connected', connected: 'Connected' }
 const STATE_COLOURS = { checking: 'var(--text-muted)', offline: 'var(--danger)', disconnected: 'var(--warning)', connected: 'var(--success)' }
 
-/** The dashboard's row of accounts: whether each is connected, and its sync. */
+// The dashboard's row of accounts: whether each is connected, and its sync.
 export default function Connections({ accounts, onNavigate }) {
   return (
     <div className="connections">
