@@ -32,7 +32,7 @@ PORT = 5959
 MYGROUNDS_HOST = 'mygrounds.com'
 MAX_REQUEST_BYTES = 5 * 1024 * 1024
 MAX_PROFILE_BYTES = 5 * 1024 * 1024
-# ── Ground name normaliser ──────────────────────────────────────────
+# Ground name normaliser
 # My Grounds uses slightly different ground/club names than our DEFAULT_92
 # Map common variants so visited clubs get matched correctly
 GROUND_MAP = {
@@ -162,17 +162,17 @@ def normalise_ground(name):
     return GROUND_MAP.get(name.lower().strip(), name.strip())
 
 
-def parse_date(s):
+def parse_date(text):
     """Try multiple date formats and return YYYY-MM-DD."""
-    if not s: return ''
+    if not text: return ''
     for fmt in ('%d/%m/%Y','%Y-%m-%d','%d-%m-%Y','%d %B %Y','%B %d, %Y','%d/%m/%y'):
-        try: return datetime.strptime(s.strip(), fmt).strftime('%Y-%m-%d')
+        try: return datetime.strptime(text.strip(), fmt).strftime('%Y-%m-%d')
         except ValueError: continue  # not in this format, so try the next one
 
-    return s.strip()
+    return text.strip()
 
 
-# ── CSV parser ──────────────────────────────────────────────────────
+# CSV parser
 def parse_mygrounds_csv(text):
     """
     Parse a My Grounds CSV export.
@@ -185,9 +185,9 @@ def parse_mygrounds_csv(text):
     for row in reader:
         # Normalise keys (My Grounds sometimes uses different capitalisation), and allow for rows with too few or too
         # many columns
-        r = {k.strip().lower(): (v or '').strip() for k, v in row.items() if k}
+        result = {k.strip().lower(): (v or '').strip() for k, v in row.items() if k}
 
-        score_raw = r.get('score','') or r.get('result','')
+        score_raw = result.get('score','') or result.get('result','')
         home_score, away_score = '', ''
         if '-' in score_raw:
             parts = score_raw.split('-')
@@ -195,20 +195,20 @@ def parse_mygrounds_csv(text):
                 home_score = parts[0].strip()
                 away_score = parts[1].strip()
 
-        ground_raw = r.get('ground','') or r.get('stadium','') or r.get('venue','')
+        ground_raw = result.get('ground','') or result.get('stadium','') or result.get('venue','')
         ground = normalise_ground(ground_raw)
 
         game = {
             'id': f"mg_{abs(hash(str(r)))}",
-            'date': parse_date(r.get('date','')),
-            'home': r.get('home','') or r.get('home team',''),
-            'away': r.get('away','') or r.get('away team',''),
+            'date': parse_date(result.get('date','')),
+            'home': result.get('home','') or result.get('home team',''),
+            'away': result.get('away','') or result.get('away team',''),
             'homeScore': home_score,
             'awayScore': away_score,
             'ground': ground,
-            'competition': r.get('competition','') or r.get('comp',''),
-            'country': r.get('country','England'),
-            'notes': r.get('notes','') or r.get('note',''),
+            'competition': result.get('competition','') or result.get('comp',''),
+            'country': result.get('country','England'),
+            'notes': result.get('notes','') or result.get('note',''),
             'source': 'mygrounds',
         }
         if game['home'] or game['ground']:
@@ -217,7 +217,7 @@ def parse_mygrounds_csv(text):
     return games
 
 
-# ── Profile scraper ─────────────────────────────────────────────────
+# Profile scraper
 def is_mygrounds_url(url):
     try:
         parsed = urllib.parse.urlparse(url)
@@ -244,7 +244,7 @@ def scrape_profile(url):
     Returns list of {ground, club, date} dicts.
     """
     try:
-        req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0'})
+        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
         opener = urllib.request.build_opener(MyGroundsRedirectHandler)
         with opener.open(req, timeout=10) as r:
             html = r.read(MAX_PROFILE_BYTES).decode('utf-8', errors='replace')
@@ -288,15 +288,13 @@ def scrape_profile(url):
     return grounds, None
 
 
-# ── HTTP Server ─────────────────────────────────────────────────────
+# HTTP Server
 class MyGroundsHandler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         print(f"[MyGrounds] {fmt % args}")
 
-
     def do_OPTIONS(self):
         preflight_response(self)
-
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
@@ -310,7 +308,6 @@ class MyGroundsHandler(BaseHTTPRequestHandler):
         else:
             error_response(self, 'Not found', 404)
 
-
     def do_POST(self):
         path = urllib.parse.urlparse(self.path).path
 
@@ -318,7 +315,6 @@ class MyGroundsHandler(BaseHTTPRequestHandler):
             self._import_csv()
         else:
             error_response(self, 'Not found', 404)
-
 
     def _scrape_profile(self, url):
         if not url:
@@ -338,7 +334,6 @@ class MyGroundsHandler(BaseHTTPRequestHandler):
             error_response(self, error)
         else:
             json_response(self, {'grounds': grounds, 'count': len(grounds)})
-
 
     def _import_csv(self):
         too_big_message = f'That export is too big. The limit is {MAX_REQUEST_BYTES // 1024 ** 2} MB.'

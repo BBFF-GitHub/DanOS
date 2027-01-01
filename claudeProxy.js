@@ -1,9 +1,8 @@
-// Passes Claude requests from the app on to Anthropic, adding the API key here so that it never reaches the browser.
-// The app calls it through src/utils/claudeApi.js.
+/** Passes Claude requests from the app on to Anthropic, adding the API key here so that it never reaches the browser.
+ * The app calls it through src/utils/claudeApi.js.*/ 
 
+// Global Variables
 const PROXY_PATH = '/api/claude'
-
-// The only site that may use the key, or any page open in the browser could spend its credit
 const DANOS_ORIGIN = 'http://localhost:5173'
 
 // Errors look the same as Anthropic's own
@@ -12,7 +11,7 @@ function sendError(response, status, message) {
   response.end(JSON.stringify({ error: { message } }))
 }
 
-/** A Vite plugin that sets up the proxy. apiKey is ANTHROPIC_KEY from .env.local. */
+// A Vite plugin that sets up the proxy. apiKey is ANTHROPIC_KEY from .env.local.
 export function claudeProxy(apiKey) {
   // Browsers say which site a request came from. Tools that don't are allowed, as they are by the Python servers.
   function checkRequest({ headers: { origin = DANOS_ORIGIN } }, response, next) {
