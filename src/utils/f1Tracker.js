@@ -22,7 +22,7 @@ export const F1_TRACKER_PROJECT = {
   emoji: '🏎️',
   description: 'Your F1 career through every season, with race results and standings. Start it with its own run.cmd first.',
   url: F1_APP_URL,
-  color: '#ef4444',
+  colour: 'red',
   tags: ['Gaming', 'F1'],
   status: 'active',
 }

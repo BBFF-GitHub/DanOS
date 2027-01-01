@@ -26,6 +26,11 @@ export function formatWeekdayDate(date) {
   return date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
 }
 
+/** e.g. Thursday 5 March 2026 */
+export function formatLongDate(date) {
+  return date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+}
+
 export function getStartOfDay(date) {
   const start = new Date(date)
   start.setHours(0, 0, 0, 0)

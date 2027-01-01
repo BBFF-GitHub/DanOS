@@ -6,11 +6,16 @@ const VARIANT_CLASSES = {
   strava: 'bt-btn--strava',
 }
 
-export default function Btn({ children, onClick, variant = 'primary', size = 'md', style, disabled = false }) {
+export default function Btn({
+  children, onClick, variant = 'primary', size = 'md', className = '', style, disabled = false,
+}) {
   const sizeClass = size === 'sm' ? 'bt-btn--compact' : 'bt-btn--sm'
 
   return (
-    <button className={`bt-btn ${VARIANT_CLASSES[variant]} ${sizeClass}`} onClick={onClick} disabled={disabled} style={style}>
+    <button
+      className={`bt-btn ${VARIANT_CLASSES[variant]} ${sizeClass} ${className}`} onClick={onClick} disabled={disabled}
+      style={style}
+    >
       {children}
     </button>
   )

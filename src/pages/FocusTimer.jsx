@@ -1,16 +1,19 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react'
+// External Components
+import { Pause, Play, Plus, RotateCcw, SkipForward, Trash2, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+
+// Internal Components
+import Btn from '../components/Btn'
 import Card from '../components/Card'
 import PageHeader from '../components/PageHeader'
-import Btn from '../components/Btn'
-import { useLocalStorage } from '../hooks/useLocalStorage'
-import { Play, Pause, RotateCcw, SkipForward, Plus, Trash2, Check, X } from 'lucide-react'
 import { tint } from 'bennett-tech-css/tint.js'
+import { useLocalStorage } from '../hooks/useLocalStorage'
 
-// ── Presets ────────────────────────────────────────────────────────
+// Presets
 const DEFAULT_PRESETS = [
-  { id:'pomodoro',  label:'Pomodoro',    work:25, rest:5,  long:15, rounds:4 },
-  { id:'deep',      label:'Deep Work',   work:50, rest:10, long:20, rounds:3 },
-  { id:'short',     label:'Quick Focus', work:15, rest:3,  long:10, rounds:4 },
+  { id:'pomodoro', label:'Pomodoro', work:25, rest:5, long:15, rounds:4 },
+  { id:'deep', label:'Deep Work', work:50, rest:10, long:20, rounds:3 },
+  { id:'short', label:'Quick Focus', work:15, rest:3, long:10, rounds:4 },
 ]
 
 function fmt(secs) {
@@ -24,7 +27,7 @@ function ring(pct, r=88) {
   return circ - (circ * pct)
 }
 
-// ── Main Component ─────────────────────────────────────────────────
+// Main Component
 export default function FocusTimer() {
   const [timerData, setTimerData] = useLocalStorage('danos-focus-timer', {
     customPresets: [],
@@ -41,7 +44,6 @@ export default function FocusTimer() {
   const [round,        setRound]       = useState(1)
   const [remaining,    setRemaining]   = useState(DEFAULT_PRESETS[0].work * 60)
   const [running,      setRunning]     = useState(false)
-  const [done,         setDone]        = useState(false)
   const [taskInput,    setTaskInput]   = useState('')
   const [currentTask,  setCurrentTask] = useState('')
   const [showSettings, setShowSettings]= useState(false)
@@ -51,23 +53,7 @@ export default function FocusTimer() {
 
   const allPresets = [...DEFAULT_PRESETS, ...(timerData.customPresets||[])]
 
-  // ── Sound ──────────────────────────────────────────────────────
-  function playBeep(freq=880, duration=0.3, vol=0.3) {
-    try {
-      if (!audioCtx.current) audioCtx.current = new (window.AudioContext||window.webkitAudioContext)()
-      const ctx = audioCtx.current
-      const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
-      osc.connect(gain); gain.connect(ctx.destination)
-      osc.frequency.value = freq
-      osc.type = 'sine'
-      gain.gain.setValueAtTime(vol, ctx.currentTime)
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration)
-      osc.start(ctx.currentTime)
-      osc.stop(ctx.currentTime + duration)
-    } catch {}
-  }
-
+  // Sound
   function playRing(style, duration) {
     if (style === 'silent') return
     const d = duration || 3
@@ -130,50 +116,7 @@ export default function FocusTimer() {
     } catch {}
   }
 
-  // ── Timer tick ─────────────────────────────────────────────────
-  const advance = useCallback(() => {
-    setRemaining(prev => {
-      if (prev > 1) return prev - 1
-      // Phase complete
-      playComplete()
-      setRunning(false)
-      setPhase(ph => {
-        setRound(r => {
-          const isLongRest = ph === 'work' && r % preset.rounds === 0
-          const nextPhase = ph === 'work'
-            ? (isLongRest ? 'longrest' : 'rest')
-            : 'work'
-          const nextRound = ph !== 'work' ? r + 1 : r
-
-          // Log completed focus session
-          if (ph === 'work') {
-            setTimerData(td => ({
-              ...td,
-              totalFocusMins: (td.totalFocusMins||0) + preset.work,
-              sessionsCompleted: (td.sessionsCompleted||0) + 1,
-              taskLog: currentTask ? [{
-                task: currentTask,
-                mins: preset.work,
-                date: new Date().toISOString().slice(0,10),
-                preset: preset.label,
-              }, ...(td.taskLog||[])].slice(0,100) : td.taskLog,
-            }))
-          }
-
-          const nextDuration =
-            nextPhase === 'work'     ? preset.work * 60 :
-            nextPhase === 'longrest' ? preset.long * 60 :
-                                       preset.rest * 60
-          setRemaining(nextDuration)
-          return nextRound
-        })
-        return ph === 'work' ? (ph === 'work' ? 'rest' : 'work') : 'work'
-      })
-      return 0
-    })
-  }, [preset, currentTask, setTimerData])
-
-  // Fix advance  -  simpler re-implementation to avoid closure issues
+  // Fix advance - simpler re-implementation to avoid closure issues
   const tickRef = useRef(null)
   tickRef.current = { preset, round, phase, currentTask }
 
@@ -186,7 +129,6 @@ export default function FocusTimer() {
         clearInterval(intervalRef.current)
         setRunning(false)
         playComplete()
-        const isLastRound = round >= preset.rounds && phase === 'work'
         const isLongRest  = phase === 'work' && round % preset.rounds === 0
         const nextPhase   = phase === 'work' ? (isLongRest ? 'longrest' : 'rest') : 'work'
         const nextRound   = phase !== 'work' ? round + 1 : round

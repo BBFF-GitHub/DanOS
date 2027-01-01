@@ -1,12 +1,19 @@
-import React, { useState, useMemo } from 'react'
+// External Components
+import { Check, Flame, Pencil, Plus, Trash2 } from 'lucide-react'
+import { useMemo, useState } from 'react'
+
+// Internal Components
+import Btn from '../components/Btn'
 import Card from '../components/Card'
 import PageHeader from '../components/PageHeader'
-import Btn from '../components/Btn'
-import { useLocalStorage } from '../hooks/useLocalStorage'
-import { Plus, Trash2, Pencil, X, Check, Flame, Trophy, TrendingUp } from 'lucide-react'
 import { tint } from 'bennett-tech-css/tint.js'
+import { useLocalStorage } from '../hooks/useLocalStorage'
 
-// ── Helpers ────────────────────────────────────────────────────────
+// Global Variables
+const EMOJI_OPTIONS = ['💪','🏃','📚','💧','🧘','🥗','😴','✍️','🎯','🚴','🏊','🧹','💊','🌿','🎸','🤸','🧠','❤️','🌅','🚫']
+const COLOUR_OPTIONS = ['#4f6ef7','#22c55e','#f97316','#ef4444','#a78bfa','#0ea5e9','#fbbf24','#ec4899','#14b8a6','#84cc16']
+
+// Helpers
 function todayStr() { return new Date().toISOString().slice(0,10) }
 function dateStr(d) { return d.toISOString().slice(0,10) }
 
@@ -86,15 +93,6 @@ function completionRate(habit, days = 30) {
   return Math.round(completed.length / scheduled.length * 100)
 }
 
-// ── Heatmap cell colours ───────────────────────────────────────────
-function heatColor(done, color) {
-  if (!done) return 'var(--bg-badge)'
-  return color || '#4f6ef7'
-}
-
-const EMOJI_OPTIONS = ['💪','🏃','📚','💧','🧘','🥗','😴','✍️','🎯','🚴','🏊','🧹','💊','🌿','🎸','🤸','🧠','❤️','🌅','🚫']
-const COLOR_OPTIONS = ['#4f6ef7','#22c55e','#f97316','#ef4444','#a78bfa','#0ea5e9','#fbbf24','#ec4899','#14b8a6','#84cc16']
-
 // ── Habit Form ─────────────────────────────────────────────────────
 function HabitForm({ initial, onSave, onCancel }) {
   const [name,   setName]   = useState(initial?.name   || '')
@@ -137,7 +135,7 @@ function HabitForm({ initial, onSave, onCancel }) {
           <div>
             <label style={{fontSize:'11px',color:'var(--text-muted)',display:'block',marginBottom:'6px'}}>Colour</label>
             <div style={{display:'flex',flexWrap:'wrap',gap:'6px'}}>
-              {COLOR_OPTIONS.map(c=>(
+              {COLOUR_OPTIONS.map(c=>(
                 <button key={c} onClick={()=>setColor(c)}
                   style={{width:28,height:28,borderRadius:'50%',background:c,border:`3px solid ${color===c?'var(--text-primary)':'transparent'}`,cursor:'pointer'}}/>
               ))}

@@ -4,9 +4,12 @@ import { useState } from 'react'
 /**
  * A form for adding and editing the items in a saved list.
  * emptyForm has every field with its starting value. isValid says whether the form can be saved yet, for when it can't
- * always be. toItem turns the form into what's saved, for when they aren't the same.
+ * always be. toItem turns the form into what's saved, for when they aren't the same. getNewFields returns anything else
+ * to save with a new item, such as when it was added.
  */
-export function useItemForm({ emptyForm, isValid = () => true, setItems, toItem = form => form }) {
+export function useItemForm({
+  emptyForm, isValid = () => true, setItems, toItem = form => form, getNewFields = () => ({}),
+}) {
   const [form, setForm] = useState(emptyForm)
   const [editingId, setEditingId] = useState(null)
   const [isOpen, setIsOpen] = useState(false)
@@ -35,13 +38,13 @@ export function useItemForm({ emptyForm, isValid = () => true, setItems, toItem 
     const item = toItem(form)
 
     if (editingId) setItems(prev => prev.map(i => i.id === editingId ? { ...i, ...item } : i))
-    else setItems(prev => [...prev, { id: Date.now(), ...item }])
+    else setItems(prev => [...prev, { id: Date.now(), ...item, ...getNewFields() }])
 
     close()
   }
 
   return {
-    form, isOpen, isEditing: !!editingId, openNew: () => show(emptyForm, null), openEdit, close, save,
+    form, isOpen, editingId, isEditing: !!editingId, openNew: () => show(emptyForm, null), openEdit, close, save,
     update: changes => setForm(prev => ({ ...prev, ...changes })),
   }
 }

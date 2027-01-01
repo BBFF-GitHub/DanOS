@@ -1,5 +1,6 @@
 // Internal Components
-import UKGroundsMap, { LEAGUE_COLOURS } from '../UKGroundsMap'
+import { countByLeague, countVisited, LEAGUE_COLOURS } from '../../utils/clubs'
+import UKGroundsMap from '../UKGroundsMap'
 
 const TOTAL_CLUBS = 92
 
@@ -10,23 +11,9 @@ const LEAGUE_SHORT_NAMES = {
   'League Two': 'L2',
 }
 
-/** How many clubs each league has, and how many of their grounds are done */
-function countByLeague(clubs, visited) {
-  const counts = {}
-
-  for (const { id, league } of clubs) {
-    counts[league] ??= { total: 0, visited: 0 }
-    counts[league].total++
-
-    if (visited[id]) counts[league].visited++
-  }
-
-  return counts
-}
-
 export default function ClubTile({ clubData }) {
   const { visited = {}, clubs92: clubs = [] } = clubData
-  const visitedCount = Object.values(visited).filter(Boolean).length
+  const visitedCount = countVisited(visited)
   const percent = Math.round((visitedCount / (clubs.length || TOTAL_CLUBS)) * 100)
   const leagueCounts = countByLeague(clubs, visited)
 

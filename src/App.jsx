@@ -31,7 +31,7 @@ export default function App() {
       {page === 'landing' ? (
         <Landing
           config={landingConfig} setConfig={data.setLandingConfig} onNavigate={navigate} theme={theme} onToggleTheme={toggle}
-          pickmeups={data.pickmeups} events={data.events} shoppingLists={data.shoppingLists} ideas={data.ideas}
+          pickmeups={data.pickmeups}
         />
       ) : (
         <div className="app-shell">

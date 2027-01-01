@@ -1,4 +1,5 @@
 // Internal Components
+import { LEAGUE_COLOURS } from '../utils/clubs'
 import { UK_BOUNDS, UK_H, UK_MAP_PATHS, UK_W } from './ukMapData.js'
 
 const GROUND_COORDS = {
@@ -33,13 +34,6 @@ const GROUND_COORDS = {
   85: [52.948,-1.149], 86: [53.044,-2.182], 87: [53.511,-2.281],
   88: [51.564,-1.782], 89: [53.374,-3.010], 90: [52.565,-1.984],
   91: [50.735,-1.838], 92: [51.588,-2.996]
-}
-
-export const LEAGUE_COLOURS = {
-  'Premier League': 'var(--bt-series-5)',
-  'Championship': 'var(--bt-gold)',
-  'League One': 'var(--bt-green-text)',
-  'League Two': 'var(--bt-orange-text)',
 }
 
 function project(lat, lng) {

@@ -1,185 +1,36 @@
-import React, { useState, useMemo } from 'react'
-import { Sun, Moon, Settings, X, Camera, LayoutDashboard, CalendarDays, Lightbulb, ShoppingCart, Heart, Shuffle, Trophy, GraduationCap, FolderOpen, Hammer, Activity, Wallet, Gamepad2, Dumbbell, Brain, Car, Timer, NotebookPen, Sprout } from 'lucide-react'
-import Btn from '../components/Btn'
-import { tint } from 'bennett-tech-css/tint.js'
+// External Components
+import { useState } from 'react'
 
-const ALL_MODULES = [
-  { id: 'dashboard', label: 'Dashboard',         icon: LayoutDashboard, color: 'var(--bt-series-5)', emoji: '🖥️',  desc: 'Overview of everything',           phase: 1 },
-  { id: 'calendar',  label: 'Calendar',           icon: CalendarDays,    color: 'var(--bt-green-text)', emoji: '📅',  desc: 'Events & birthdays',               phase: 1 },
-  { id: 'ideas',     label: 'Ideas Wall',         icon: Lightbulb,       color: 'var(--bt-gold)', emoji: '💡',  desc: 'Your sticky thoughts',             phase: 1 },
-  { id: 'shopping',  label: 'Shopping',           icon: ShoppingCart,    color: 'var(--bt-green-text)', emoji: '🛒',  desc: 'Lists & stock',                    phase: 1 },
-  { id: 'pickmeup',  label: 'Pick-me-up',         icon: Heart,           color: 'var(--bt-series-10)', emoji: '❤️',  desc: 'Verses & encouragement',           phase: 1 },
-  { id: 'wheel',     label: 'Wheel of Decide',    icon: Shuffle,         color: 'var(--bt-series-7)', emoji: '🎡',  desc: 'Spin to pick what to do',          phase: 2 },
-  { id: '92club',    label: '92 Club',            icon: Trophy,          color: 'var(--bt-gold)', emoji: '⚽',  desc: 'Ground tracker & fixtures',        phase: 2 },
-  { id: 'coaching',  label: 'Coaching & Quals',   icon: GraduationCap,   color: 'var(--bt-series-5)', emoji: '🎓',  desc: 'Qualifications tracker',           phase: 2 },
-  { id: 'projects',  label: 'My Projects',        icon: FolderOpen,      color: 'var(--bt-series-9)', emoji: '🚀',  desc: 'Apps & project links',             phase: 2 },
-  { id: 'reno',      label: 'House Reno',         icon: Hammer,          color: 'var(--bt-series-11)', emoji: '🏠',  desc: 'Projects & to-do lists',           phase: 2 },
-  { id: 'fitness',   label: 'Fitness',             icon: Activity,        color: 'var(--bt-series-9)', emoji: '💪',  desc: 'Activity log & Strava/Apple',      phase: 3 },
-  { id: 'workout',   label: 'Workout Guide',       icon: Dumbbell,        color: 'var(--bt-series-7)', emoji: '🏋️',  desc: 'Exercises & AI workout plans',     phase: 3 },
-  { id: 'focus',     label: 'Focus Timer',         icon: Timer,           color: 'var(--bt-series-8)', emoji: '⏱️',  desc: 'Pomodoro & deep work timer',       phase: 3 },
-  { id: 'journal',   label: 'Journal',             icon: NotebookPen,     color: 'var(--bt-series-7)', emoji: '📓',  desc: 'Daily check-ins & reflections',    phase: 3 },
-  { id: 'habits',    label: 'Momentum',            icon: Sprout,          color: 'var(--bt-green-text)', emoji: '🔥',  desc: 'Habit & goal tracker  -  build streaks, stay consistent', phase: 3 },
-  { id: 'quiz',      label: 'Knowledge Quiz',      icon: Brain,           color: 'var(--bt-series-5)', emoji: '🧠',  desc: 'F1 & football quiz',               phase: 3 },
-  { id: 'models',    label: 'F1 Models',           icon: Car,             color: 'var(--bt-orange-text)', emoji: '🏎️',  desc: 'Diecast & Lego collection',        phase: 4 },
-  { id: 'finance',     label: 'Finance',           icon: Wallet,          color: 'var(--bt-green-text)', emoji: '💷',  desc: 'Open Banking dashboard',           phase: 4 },
-  { id: 'playstation', label: 'PlayStation',       icon: Gamepad2,        color: 'var(--bt-series-12)', emoji: '🎮',  desc: 'Trophy tracker',                   phase: 4 },
-]
+// Internal Components
+import LandingHeader from '../components/landing/LandingHeader'
+import LandingSettings from '../components/landing/LandingSettings'
+import PickMeUpQuote from '../components/landing/PickMeUpQuote'
+import PinnedModules from '../components/landing/PinnedModules'
+import ProfilePicture from '../components/landing/ProfilePicture'
 
+export default function Landing({ config, setConfig, onNavigate, theme, onToggleTheme, pickmeups }) {
+  const [isCustomising, setIsCustomising] = useState(false)
 
-
-
-
-
-function ProfilePic({ config, setConfig }) {
-  const fileRef = React.useRef()
-  const src = config.profilePic || '/dan.jpeg'
-
-  function handleFile(e) {
-    const file = e.target.files[0]
-    if (!file) return
-    const reader = new FileReader()
-    reader.onload = ev => {
-      setConfig(c => ({ ...c, profilePic: ev.target.result }))
-    }
-    reader.readAsDataURL(file)
+  function saveSettings(settings) {
+    setConfig(settings)
+    setIsCustomising(false)
   }
 
   return (
-    <div style={{ display: 'inline-block', marginBottom: '16px', position: 'relative' }}>
-      <img
-        src={src}
-        alt="Dan"
-        style={{ width: 88, height: 88, borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', border: '3px solid var(--accent)', display: 'block' }}
-        onError={e => { e.target.src = '/dan.jpeg' }}
-      />
-      <button
-        onClick={() => fileRef.current?.click()}
-        title="Change photo"
-        style={{ position: 'absolute', bottom: 2, right: 2, width: 26, height: 26, borderRadius: '50%', background: 'var(--accent)', border: '2px solid var(--bg-app)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,0,0,0.3)' }}
-      >
-        <Camera size={12} color="var(--text-on-accent)" />
-      </button>
-      <input ref={fileRef} type="file" accept="image/*" onChange={handleFile} style={{ display: 'none' }} />
-    </div>
-  )
-}
-
-export default function Landing({ config, setConfig, onNavigate, theme, onToggleTheme, pickmeups, events, shoppingLists, ideas }) {
-  const [showSettings, setShowSettings] = useState(false)
-  const [editConfig, setEditConfig] = useState(config)
-
-  const randomPickup = useMemo(() => pickmeups.length > 0 ? pickmeups[Math.floor(Math.random() * pickmeups.length)] : null, [pickmeups])
-  const now = new Date()
-  const dateStr = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-
-  function saveSettings() { setConfig(editConfig); setShowSettings(false) }
-  function togglePinned(id) {
-    setEditConfig(c => ({ ...c, pinnedModules: c.pinnedModules.includes(id) ? c.pinnedModules.filter(m => m !== id) : [...c.pinnedModules, id] }))
-  }
-
-  const pinnedModules = ALL_MODULES.filter(m => (config.pinnedModules || []).includes(m.id))
-
-
-  return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-app)', display: 'flex', flexDirection: 'column' }}>
-      {/* Top bar */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', padding: '16px 32px', gap: '8px' }}>
-        <span style={{ fontSize: '13px', color: 'var(--text-muted)', marginRight: 'auto' }}>{dateStr}</span>
-        <button onClick={onToggleTheme} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '7px 10px', cursor: 'pointer', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center' }}>
-          {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
-        </button>
-        <button onClick={() => { setEditConfig(config); setShowSettings(true) }} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '7px 10px', cursor: 'pointer', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}>
-          <Settings size={15} /> Customise
-        </button>
+    <div className="landing">
+      <LandingHeader theme={theme} onToggleTheme={onToggleTheme} onCustomise={() => setIsCustomising(true)} />
+      <div className="landing-hero">
+        <ProfilePicture
+          picture={config.profilePic} onChange={profilePic => setConfig(prev => ({ ...prev, profilePic }))}
+        />
+        <h1 className="landing-greeting">{config.greeting}</h1>
+        <p className="landing-subtitle">{config.subtitle}</p>
       </div>
-
-      {/* Hero */}
-      <div style={{ textAlign: 'center', padding: '32px 32px 24px' }}>
-        <ProfilePic config={config} setConfig={setConfig} />
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '34px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.5px', lineHeight: 1.1, marginBottom: '8px' }}>{config.greeting}</h1>
-        <p style={{ fontSize: '16px', color: 'var(--text-secondary)' }}>{config.subtitle}</p>
-      </div>
-
-
-
-      {/* All modules */}
-      {pinnedModules.length > 0 && (
-        <ModuleSection label="" modules={pinnedModules} onNavigate={onNavigate} />
+      <PinnedModules pinnedIds={config.pinnedModules || []} onNavigate={onNavigate} />
+      {config.showQuote && <PickMeUpQuote pickmeups={pickmeups} />}
+      {isCustomising && (
+        <LandingSettings config={config} onSave={saveSettings} onClose={() => setIsCustomising(false)} />
       )}
-
-
-
-      {/* Pick-me-up quote */}
-      {config.showQuote && randomPickup && (
-        <div style={{ padding: '0 32px 40px', maxWidth: '680px', margin: '0 auto', width: '100%', textAlign: 'center' }}>
-          <p style={{ fontSize: '14px', color: 'var(--text-secondary)', fontStyle: 'italic', lineHeight: 1.7 }}>"{randomPickup.text}"</p>
-          {randomPickup.source && <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '6px' }}> -  {randomPickup.source}</p>}
-        </div>
-      )}
-
-      {/* Settings modal */}
-      {showSettings && (
-        <div className="bt-modal">
-          <div className="bt-modal__panel" style={{ '--bt-modal-width': '500px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-              <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '18px', fontWeight: 600 }}>Customise landing page</h2>
-              <button onClick={() => setShowSettings(false)} style={{ color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer' }}><X size={18} /></button>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <div><label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>OS Name (shown in sidebar)</label><input value={editConfig.osName||'DanOS'} onChange={e => setEditConfig(c => ({ ...c, osName: e.target.value }))} placeholder="DanOS" /></div>
-              <div><label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>Greeting</label><input value={editConfig.greeting} onChange={e => setEditConfig(c => ({ ...c, greeting: e.target.value }))} /></div>
-              <div><label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>Subtitle</label><input value={editConfig.subtitle} onChange={e => setEditConfig(c => ({ ...c, subtitle: e.target.value }))} /></div>
-              <div>
-                <label style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '8px' }}>Pinned modules</label>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                  {ALL_MODULES.map(mod => (
-                    <label key={mod.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', padding: '7px 10px', borderRadius: 'var(--radius-sm)', background: (editConfig.pinnedModules || []).includes(mod.id) ? 'var(--accent-soft)' : 'var(--bg-input)' }}>
-                      <input type="checkbox" checked={(editConfig.pinnedModules || []).includes(mod.id)} onChange={() => togglePinned(mod.id)} style={{ width: 'auto', accentColor: 'var(--accent)' }} />
-                      <span style={{ fontSize: '16px' }}>{mod.emoji}</span>
-                      <span style={{ fontSize: '13px', fontWeight: 500 }}>{mod.label}</span>
-        
-                    </label>
-                  ))}
-                </div>
-              </div>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', padding: '8px 10px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-input)' }}>
-                <input type="checkbox" checked={editConfig.showQuote} onChange={() => setEditConfig(c => ({ ...c, showQuote: !c.showQuote }))} style={{ width: 'auto', accentColor: 'var(--accent)' }} />
-                <span style={{ fontSize: '13px', fontWeight: 500 }}>Show pick-me-up quote</span>
-              </label>
-            </div>
-            <div style={{ display: 'flex', gap: '8px', marginTop: '20px' }}>
-              <Btn onClick={saveSettings}>Save changes</Btn>
-              <Btn variant="ghost" onClick={() => setShowSettings(false)}>Cancel</Btn>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  )
-}
-
-
-
-function ModuleSection({ label, modules, onNavigate }) {
-  return (
-    <div style={{ padding: '0 32px 20px', maxWidth: '1000px', margin: '0 auto', width: '100%' }}>
-      {label && <p style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', textAlign: 'center' }}>{label}</p>}
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(150px, 1fr))`, gap: '12px' }}>
-        {modules.map(mod => (
-          <button
-            key={mod.id}
-            onClick={() => onNavigate(mod.id)}
-            className="bt-card bt-card--interactive"
-            style={{ border: '1px solid var(--border)', padding: '20px 16px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}
-          >
-            <div style={{ width: 46, height: 46, borderRadius: 'var(--radius)', background: tint(mod.color, 13), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px' }}>{mod.emoji}</div>
-            <div>
-              <p style={{ fontFamily: 'var(--font-display)', fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>{mod.label}</p>
-              <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>{mod.desc}</p>
-            </div>
-          </button>
-        ))}
-      </div>
     </div>
   )
 }
