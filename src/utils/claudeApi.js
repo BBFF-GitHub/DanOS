@@ -1,17 +1,13 @@
-// ─── Local Claude API helper ──────────────────────────────────────
-// Routes via Vite proxy → https://api.anthropic.com/v1/messages
-// This sidesteps the browser CORS block on direct API calls.
+// Local Claude API helper
+// Routes via the proxy in claudeProxy.js → https://api.anthropic.com/v1/messages
+// The proxy adds the API key. Never read the key in here: anything in src is sent to the browser.
 //
 // SETUP: Add your free Anthropic API key to danos/.env.local
-//   VITE_ANTHROPIC_KEY=sk-ant-...
+//   ANTHROPIC_KEY=sk-ant-...
 // Get one at https://console.anthropic.com (free tier available)
 // Then restart: npm run dev
 
-const API_KEY = import.meta.env.VITE_ANTHROPIC_KEY || ''
-
 export async function claudeMessage(prompt, systemPrompt = '', maxTokens = 1000) {
-  if (!API_KEY) throw new Error('NO_KEY')
-
   const body = {
     model: 'claude-sonnet-4-6',
     max_tokens: maxTokens,
@@ -20,11 +16,7 @@ export async function claudeMessage(prompt, systemPrompt = '', maxTokens = 1000)
   }
   const res = await fetch('/api/claude', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': API_KEY,
-      'anthropic-version': '2023-06-01',
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
   if (!res.ok) {
@@ -32,5 +24,7 @@ export async function claudeMessage(prompt, systemPrompt = '', maxTokens = 1000)
     throw new Error(err.error?.message || `HTTP ${res.status}`)
   }
   const data = await res.json()
-  return data.content?.[0]?.text || ''
+  if (data.stop_reason === 'max_tokens') throw new Error('the reply was too long and got cut off')
+
+  return data.content?.find(block => block.type === 'text')?.text || ''
 }

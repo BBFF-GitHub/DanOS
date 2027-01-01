@@ -2228,21 +2228,21 @@ guess_team: [
 
 export function getChallengeTopics() {
   return [
-    { id:'f1_podiums', label:'F1 Podiums', emoji:'🥇', color:'var(--bt-orange-text)',
+    { id:'f1_podiums', label:'F1 Podiums', emoji:'🥇',
       description:'Guess the 1st, 2nd and 3rd in order' },
-    { id:'f1_points', label:'F1 Points Scorers', emoji:'📊', color:'var(--bt-series-9)',
+    { id:'f1_points', label:'F1 Points Scorers', emoji:'📊',
       description:'Who finished where in famous races?' },
-    { id:'pl_seasons', label:'Premier League', emoji:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', color:'var(--bt-series-5)',
+    { id:'pl_seasons', label:'Premier League', emoji:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',
       description:'PL winners, top scorers, cup winners' },
-    { id:'fa_cup', label:'FA Cup', emoji:'🏆', color:'var(--bt-series-12)',
+    { id:'fa_cup', label:'FA Cup', emoji:'🏆',
       description:'Famous FA Cup moments and winners' },
-    { id:'wc_podiums', label:'World Cup Podiums', emoji:'🌍', color:'var(--bt-green-text)',
+    { id:'wc_podiums', label:'World Cup Podiums', emoji:'🌍',
       description:'Top 3 finishers at each World Cup' },
-    { id:'wc_questions', label:'World Cup Trivia', emoji:'⚽', color:'var(--bt-series-8)',
+    { id:'wc_questions', label:'World Cup Trivia', emoji:'⚽',
       description:'Goals, records, golden boots' },
-    { id:'guess_player', label:'Guess the Player', emoji:'🕵️', color:'var(--bt-series-7)',
+    { id:'guess_player', label:'Guess the Player', emoji:'🕵️',
       description:'Nationality + career clues — who am I?' },
-    { id:'guess_team', label:'Guess the Team', emoji:'🎽', color:'var(--bt-series-10)',
+    { id:'guess_team', label:'Guess the Team', emoji:'🎽',
       description:'Squad nationalities and trivia' }
   ]
 }

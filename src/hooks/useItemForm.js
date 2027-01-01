@@ -13,6 +13,8 @@ export function useItemForm({
   const [form, setForm] = useState(emptyForm)
   const [editingId, setEditingId] = useState(null)
   const [isOpen, setIsOpen] = useState(false)
+  // Ids can be 0, which is what PSN numbers a game's first trophy
+  const isEditing = editingId !== null
 
   function show(values, id) {
     setForm(values)
@@ -37,14 +39,14 @@ export function useItemForm({
 
     const item = toItem(form)
 
-    if (editingId) setItems(prev => prev.map(i => i.id === editingId ? { ...i, ...item } : i))
+    if (isEditing) setItems(prev => prev.map(i => i.id === editingId ? { ...i, ...item } : i))
     else setItems(prev => [...prev, { id: Date.now(), ...item, ...getNewFields() }])
 
     close()
   }
 
   return {
-    form, isOpen, editingId, isEditing: !!editingId, openNew: () => show(emptyForm, null), openEdit, close, save,
+    form, isOpen, editingId, isEditing, openNew: () => show(emptyForm, null), openEdit, close, save,
     update: changes => setForm(prev => ({ ...prev, ...changes })),
   }
 }

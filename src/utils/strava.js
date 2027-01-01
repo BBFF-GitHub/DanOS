@@ -1,5 +1,7 @@
+// Internal Components
 import { fetchFromServer } from './helperServer'
 
+// Global Variables
 const STRAVA_API = 'http://localhost:5858'
 
 export function stravaFetch(path, options) {

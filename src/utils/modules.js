@@ -26,7 +26,7 @@ export const MODULES = [
   },
   {
     id: 'workout', label: 'Workout Guide', emoji: '🏋️', colour: 'var(--bt-series-7)',
-    description: 'Exercises & AI workout plans',
+    description: 'Exercises & YouTube tutorials',
   },
   {
     id: 'focus', label: 'Focus Timer', emoji: '⏱️', colour: 'var(--bt-series-8)',

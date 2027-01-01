@@ -31,6 +31,11 @@ export function formatLongDate(date) {
   return date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 }
 
+/** e.g. 14:05 */
+export function formatTime(date) {
+  return date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+}
+
 export function getStartOfDay(date) {
   const start = new Date(date)
   start.setHours(0, 0, 0, 0)

@@ -36,11 +36,8 @@ export function addF1TrackerProject() {
     const projects = JSON.parse(localStorage.getItem('danos-projects') || '[]')
     const placeholder = projects.find(p => p.name === 'F1 Career Mode Tracker' && !p.url)
 
-    if (placeholder) {
-      Object.assign(placeholder, F1_TRACKER_PROJECT, { id: placeholder.id })
-    } else if (projects.length > 0) {
-      projects.push({ ...F1_TRACKER_PROJECT, id: Date.now() })
-    }
+    if (placeholder) Object.assign(placeholder, F1_TRACKER_PROJECT, { id: placeholder.id })
+    else if (projects.length > 0) projects.push({ ...F1_TRACKER_PROJECT, id: Date.now() })
 
     // An empty list shows the default projects, which already include it
     if (projects.length > 0) localStorage.setItem('danos-projects', JSON.stringify(projects))

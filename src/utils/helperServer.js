@@ -10,9 +10,8 @@ export async function fetchFromServer(url, options) {
 
   const data = await response.json().catch(() => ({}))
 
-  if (!response.ok) {
+  if (!response.ok)
     throw Object.assign(new Error(data.error || `HTTP ${response.status}`), { status: response.status })
-  }
 
   return data
 }

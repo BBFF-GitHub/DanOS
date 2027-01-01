@@ -1,9 +1,12 @@
 // External Components
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
-export default defineConfig({
-  plugins: [react()],
+// Internal Components
+import { claudeProxy } from './claudeProxy.js'
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), claudeProxy(loadEnv(mode, process.cwd(), 'ANTHROPIC_').ANTHROPIC_KEY)],
   define: {
     'process.env.NODE_ENV': JSON.stringify('production'),
   },
@@ -11,16 +14,5 @@ export default defineConfig({
     // The Python servers only answer this address (server_utils.py), so stop rather than move to another port
     port: 5173,
     strictPort: true,
-    proxy: {
-      '/api/claude': {
-        target: 'https://api.anthropic.com',
-        changeOrigin: true,
-        rewrite: path => path.replace(/^\/api\/claude/, '/v1/messages'),
-        headers: {
-          'anthropic-version': '2023-06-01',
-          'anthropic-dangerous-direct-browser-access': 'true',
-        },
-      },
-    },
   },
-})
+}))
