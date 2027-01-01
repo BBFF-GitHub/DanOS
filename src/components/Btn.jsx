@@ -3,6 +3,7 @@ const VARIANT_CLASSES = {
   secondary: 'bt-btn--outline',
   ghost: 'bt-btn--ghost',
   danger: 'bt-btn--danger',
+  strava: 'bt-btn--strava',
 }
 
 export default function Btn({ children, onClick, variant = 'primary', size = 'md', style, disabled = false }) {

@@ -36,6 +36,9 @@
   --youtube-red: #cc0000;
   --youtube-red-dark: #990000;
 
+  /* Strava's own orange */
+  --strava-orange: #fc4c02;
+
   /* Club kit colours, for the quiz's Guess the Team line-ups (see quizChallenges.js) */
   --club-ac-milan: #1a1a1a;
   --club-arsenal: #ef0107;
@@ -71,10 +74,567 @@
 
 /* Styles by class name, in alphabetical order. The @container and @media blocks come last. */
 
+/* The colour of each type of activity, for anything marked with that type */
+[data-activity] {
+  --activity-soft: color-mix(in srgb, var(--activity-colour) 13%, transparent);
+}
+
+[data-activity="cycle"] {
+  --activity-colour: var(--bt-series-8);
+}
+
+[data-activity="gym"] {
+  --activity-colour: var(--bt-series-7);
+}
+
+[data-activity="hiit"] {
+  --activity-colour: var(--bt-orange-text);
+}
+
+[data-activity="hike"] {
+  --activity-colour: var(--bt-series-11);
+}
+
+[data-activity="other"] {
+  --activity-colour: var(--bt-ink-muted);
+}
+
+[data-activity="run"] {
+  --activity-colour: var(--bt-series-9);
+}
+
+[data-activity="swim"] {
+  --activity-colour: var(--bt-series-14);
+}
+
+[data-activity="walk"] {
+  --activity-colour: var(--bt-green-text);
+}
+
+[data-activity="yoga"] {
+  --activity-colour: var(--bt-series-10);
+}
+
+/* And of each effort, from easy to all out */
+[data-effort="1"] {
+  --effort-colour: var(--success-text);
+}
+
+[data-effort="2"] {
+  --effort-colour: var(--bt-series-11);
+}
+
+[data-effort="3"] {
+  --effort-colour: var(--warning);
+}
+
+[data-effort="4"] {
+  --effort-colour: var(--bt-series-9);
+}
+
+[data-effort="5"] {
+  --effort-colour: var(--danger-text);
+}
+
+/* What a number or word means, by colour. Anything with a data-tone shouldn't set its own. */
+[data-tone="accent"] {
+  color: var(--accent-text);
+}
+
+[data-tone="danger"] {
+  color: var(--danger-text);
+}
+
+[data-tone="muted"] {
+  color: var(--text-muted);
+}
+
+[data-tone="run"] {
+  color: var(--bt-series-9);
+}
+
+[data-tone="success"] {
+  color: var(--success-text);
+}
+
+[data-tone="warning"] {
+  color: var(--warning);
+}
+
+/* Finance page's accounts */
+.account {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+}
+
+.account-balance {
+  padding: 14px 16px;
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--bg-input);
+}
+
+.account-balance-amount {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.account-balance-bank {
+  margin-bottom: 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.account-balance-name {
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.account-balance-note {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.account-balance[data-type="credit"],
+.tile-account[data-type="credit"] {
+  border-left-color: var(--danger);
+}
+
+.account-balance[data-type="savings"],
+.tile-account[data-type="savings"] {
+  border-left-color: var(--success);
+}
+
+.account-balances {
+  margin-bottom: 16px;
+}
+
+.account-balances-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.account-balances-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.account-balances-total {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.account-balances-total strong {
+  color: var(--accent-text);
+  font-family: var(--font-display);
+  font-size: 16px;
+}
+
+.account-current {
+  text-align: right;
+}
+
+.account-current-amount {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.account-current-label {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.account-delete,
+.transaction-delete {
+  flex-shrink: 0;
+}
+
+/* Bare icon buttons */
+.account-delete,
+.activity-action,
+.activity-form-close,
+.budget-delete,
+.calendar-action,
+.import-dialog-close,
+.model-form-close,
+.qualification-action {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.account-detail {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.account-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.account-icon {
+  width: 44px;
+  height: 44px;
+  background: var(--accent-soft);
+  font-size: 20px;
+}
+
+/* Emoji in a coloured square */
+.account-icon,
+.activity-icon,
+.strava-logo,
+.transaction-icon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  justify-content: center;
+  border-radius: var(--radius);
+}
+
+.account-icon[data-type="credit"] {
+  background: var(--danger-soft);
+}
+
+.account-icon[data-type="savings"] {
+  background: var(--success-soft);
+}
+
+.account-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.account-text {
+  flex: 1;
+}
+
+.account-type {
+  padding: 1px 6px;
+  border-radius: var(--radius);
+  background: var(--bg-badge);
+  color: var(--text-muted);
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.accounts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Fitness page. Each activity type and effort has its own colour, at the top of these styles. */
+.activity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--activity-colour);
+}
+
+.activity-actions {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+.activity-breakdown {
+  margin-bottom: 16px;
+}
+
+.activity-breakdown-bar {
+  --bt-meter-colour: var(--activity-colour);
+  --bt-meter-height: 8px;
+  width: 120px;
+}
+
+.activity-breakdown-count {
+  min-width: 20px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-align: right;
+}
+
+.activity-breakdown-emoji {
+  min-width: 24px;
+  font-size: 16px;
+}
+
+.activity-breakdown-label {
+  flex: 1;
+  font-size: 13px;
+}
+
+.activity-breakdown-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.activity-breakdown-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.activity-breakdown-title {
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.activity-date {
+  margin-bottom: 3px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.activity-effort {
+  padding: 1px 5px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--effort-colour) 13%, transparent);
+  color: var(--effort-colour);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.activity-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.activity-filter {
+  padding: 4px 10px;
+  background: var(--bg-card);
+}
+
+.activity-filter,
+.activity-form-type {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* Anything without an activity colour uses the accent, such as "All types" */
+.activity-filter[aria-pressed="true"],
+.activity-form-type[aria-pressed="true"] {
+  border-color: var(--activity-colour, var(--accent));
+  background: var(--activity-soft, var(--accent-soft));
+  color: var(--activity-colour, var(--accent-text));
+}
+
+.activity-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.activity-filters-group {
+  display: flex;
+  gap: 4px;
+}
+
+.activity-filters-types {
+  margin-left: 4px;
+}
+
+.activity-form,
+.event-form,
+.qualification-form {
+  margin-bottom: 20px;
+  border: 1px solid var(--accent-border);
+}
+
+.activity-form .activity-form-effort .form-field-label {
+  margin-bottom: 6px;
+}
+
+.activity-form .form-field-label,
+.finance-form .form-field-label,
+.qualification-form .form-field-label {
+  margin-bottom: 3px;
+}
+
+.activity-form-buttons,
+.event-form-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.activity-form-distance {
+  display: flex;
+  gap: 6px;
+}
+
+.activity-form-distance-amount {
+  flex: 1;
+}
+
+.activity-form-distance-unit {
+  width: 64px;
+}
+
+.activity-form-effort-level {
+  color: var(--effort-colour);
+  font-weight: 600;
+}
+
+.activity-form-effort-slider {
+  width: 100%;
+  accent-color: var(--effort-colour);
+}
+
+.activity-form-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.activity-form-header,
+.qualification-form-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.activity-form-notes {
+  grid-column: 1 / -1;
+}
+
+.activity-form-title,
+.model-form-title,
+.qualification-form-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.activity-form-type {
+  padding: 5px 12px;
+  background: var(--bg-input);
+}
+
+.activity-form-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.activity-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.activity-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--activity-soft);
+  font-size: 18px;
+}
+
+.activity-log {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.activity-notes {
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-style: italic;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity-stats .total-card-number {
+  font-size: 20px;
+}
+
+.activity-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.activity-type {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* The dashboard's panel for putting tiles back */
+.add-tile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+}
+
+.add-tile-heading {
+  width: 100%;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.add-tile-option {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  font-size: 12px;
+  cursor: pointer;
+}
+
 /* The sidebar with the page beside it */
 .app-shell {
   display: flex;
   min-height: 100vh;
+}
+
+/* Strava's orange, with the usual button hover on top */
+.bt-btn--strava {
+  --_bg: var(--strava-orange);
+  --_fg: var(--bt-on-accent);
+  --_bd: var(--strava-orange);
+  --_shadow: var(--bt-ink);
 }
 
 /* YouTube's red, with the usual button hover on top */
@@ -89,10 +649,343 @@
   --_bd: var(--youtube-red-dark);
 }
 
+/* Finance page's budgets. Each has its category's colour, set on the card. */
+.budget {
+  padding: 16px;
+  border-top: 3px solid var(--category-colour);
+}
+
+.budget-category {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.budget-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.budget-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.budget-icon {
+  font-size: 20px;
+}
+
+.budget-over {
+  margin-top: 6px;
+  font-size: 11px;
+}
+
+.budget-percent {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.budget-progress {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.budget-spent {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.budget-spent strong {
+  color: var(--text-primary);
+}
+
+.budget-target {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.budget.is-over {
+  --bt-meter-colour: var(--danger);
+}
+
+.budget.is-over .budget-spent strong {
+  color: var(--danger-text);
+}
+
+.budgets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+/* Calendar page */
+.calendar-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.calendar-arrow {
+  padding: 4px;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.calendar-day {
+  min-height: 54px;
+  padding: 4px 3px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.calendar-day[aria-current] {
+  border-color: var(--accent-border);
+}
+
+.calendar-day[aria-current] .calendar-day-number {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.calendar-day[data-state="holiday"] {
+  background: color-mix(in srgb, var(--bt-series-7) 12%, transparent);
+}
+
+.calendar-day[data-state="selected"] {
+  background: var(--accent-soft);
+}
+
+.calendar-day[data-state="today"] {
+  background: var(--bg-badge);
+}
+
+.calendar-day-emoji {
+  font-size: 10px;
+  line-height: 1;
+}
+
+.calendar-day-emojis {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1px;
+}
+
+.calendar-day-number {
+  display: block;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.calendar-days,
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.calendar-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.calendar-details .calendar-action {
+  padding: 2px;
+}
+
+.calendar-details-emoji {
+  flex-shrink: 0;
+  font-size: 16px;
+}
+
+.calendar-details-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-left: 3px solid;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+}
+
+.calendar-details-line {
+  margin-top: 2px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.calendar-details-repeat {
+  margin-top: 2px;
+  color: var(--accent-text);
+  font-size: 11px;
+}
+
+.calendar-details-text {
+  flex: 1;
+}
+
+.calendar-details-title {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.calendar-empty {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.calendar-heading {
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.calendar-layout {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  align-items: start;
+  gap: 16px;
+}
+
+.calendar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.calendar-list-emoji {
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+.calendar-list-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+}
+
+.calendar-list-soon {
+  color: var(--danger-text);
+}
+
+.calendar-list-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.calendar-list-title {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendar-list-when {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.calendar-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.calendar-month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.calendar-month-name {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.calendar-upcoming {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.calendar-weekday {
+  padding: 4px 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.calendar-weekdays {
+  margin-bottom: 4px;
+}
+
+.category-spending {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.category-spending-bar {
+  --bt-meter-height: 4px;
+}
+
+.category-spending-icon {
+  min-width: 22px;
+  font-size: 15px;
+}
+
+.category-spending-line {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 3px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.category-spending-line strong {
+  font-weight: 700;
+}
+
+.category-spending-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.category-spending-text {
+  flex: 1;
+  min-width: 0;
+}
+
 /* 92 Club dashboard tile. Narrow: numbers, map, then legend. Wide: the map on the left, as tall as the tile. */
 .club-tile {
   container-type: size;
   height: 100%;
+}
+
+.club-tile-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
 }
 
 .club-tile-layout {
@@ -100,6 +993,15 @@
   grid-template: "summary" auto "map" minmax(0, 1fr) "legend" auto / minmax(0, 1fr);
   gap: 8px;
   height: 100%;
+}
+
+.club-tile-league {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1.2;
 }
 
 .club-tile-legend {
@@ -120,6 +1022,96 @@
   display: grid;
   grid-area: summary;
   gap: 6px;
+}
+
+.club-tile-total {
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 12px;
+}
+
+/* Coaching page. Each status has its own colour, for anything marked with that status. */
+.coaching [data-status="completed"] {
+  --status-colour: var(--bt-green-text);
+  --status-soft: var(--success-soft);
+}
+
+.coaching [data-status="in-progress"] {
+  --status-colour: var(--bt-series-5);
+  --status-soft: var(--accent-soft);
+}
+
+.coaching [data-status="interested"] {
+  --status-colour: var(--bt-ink-muted);
+  --status-soft: var(--bg-badge);
+}
+
+.coaching [data-status="on-hold"] {
+  --status-colour: var(--bt-series-9);
+  --status-soft: var(--danger-soft);
+}
+
+.coaching [data-status="planning"] {
+  --status-colour: var(--bt-gold);
+  --status-soft: var(--warning-soft);
+}
+
+.coaching-count {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--status-colour);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+}
+
+.coaching-count-label {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.coaching-count-number {
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.coaching-counts {
+  margin-bottom: 20px;
+}
+
+.coaching-filter {
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* Anything without a status colour uses the accent, such as "All statuses" */
+.coaching-filter[aria-pressed="true"],
+.model-filters-option[aria-pressed="true"] {
+  border-color: var(--status-colour, var(--accent));
+  background: var(--status-soft, var(--accent-soft));
+  color: var(--status-colour, var(--accent-text));
+}
+
+.coaching-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.coaching-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
 }
 
 /* Account connections */
@@ -161,6 +1153,267 @@
   min-width: 0;
 }
 
+/* Dashboard page. Its tiles are under .tile. */
+.dashboard-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.dashboard-empty {
+  margin-top: 12px;
+  padding: 60px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.dashboard-empty-emoji {
+  margin-bottom: 10px;
+  font-size: 28px;
+}
+
+.dashboard-empty-message {
+  margin-bottom: 16px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.dashboard-hint {
+  margin-bottom: 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 12px;
+}
+
+.empty-list {
+  padding: 40px;
+  text-align: center;
+}
+
+.empty-list-emoji {
+  margin-bottom: 10px;
+  font-size: 28px;
+}
+
+.empty-list-hint {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.empty-list-message {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* The calendar's add and edit form */
+.event-form-all-day {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.event-form-checkbox {
+  width: auto;
+  accent-color: var(--accent);
+}
+
+.event-form-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.event-form-hint {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.event-form-notes {
+  grid-column: 1 / -1;
+}
+
+.event-form-time {
+  flex: 1;
+}
+
+.event-form-times {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.event-form-title {
+  margin-bottom: 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Finance page. Its accounts, budgets, import and transactions are under their own names. */
+.finance-amount {
+  flex-shrink: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.finance-charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+/* A heading straight above its chart, rather than in a header with something beside it */
+.finance-charts .finance-heading {
+  margin-bottom: 14px;
+}
+
+.finance-figure {
+  padding: 16px;
+}
+
+.finance-figure-detail {
+  margin-top: 5px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.finance-figure-label {
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.finance-figure-number,
+.total-card-number {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.finance-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.finance-form,
+.model-form {
+  margin-bottom: 16px;
+  border: 1px solid var(--accent-border);
+}
+
+.finance-form-amount {
+  width: 120px;
+}
+
+.finance-form-category {
+  flex: 1;
+  min-width: 140px;
+}
+
+.finance-form-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.finance-form-hint {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.finance-heading {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.finance-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.finance-intro-text {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.finance-note {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.finance-recent {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.finance-recent-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.finance-view-all {
+  color: var(--accent-text);
+  font-size: 12px;
+}
+
+.finance-welcome {
+  padding: 60px;
+  text-align: center;
+}
+
+.finance-welcome-emoji {
+  margin-bottom: 12px;
+  font-size: 36px;
+}
+
+.finance-welcome-hint {
+  margin-bottom: 20px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.finance-welcome-message {
+  margin-bottom: 8px;
+  color: var(--text-secondary);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.fitness .page-tabs {
+  margin-bottom: 16px;
+}
+
+.form-field-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
 /* Page grids */
 .grid-2col {
   grid-template-columns: 1fr 1fr;
@@ -192,12 +1445,708 @@
   gap: 14px;
 }
 
+/* Finance page's bank statement import */
+.import-account {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.import-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.import-dialog {
+  --bt-modal-width: 700px;
+}
+
+.import-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.import-dialog-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.import-drop-zone {
+  padding: 40px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.import-drop-zone-emoji {
+  margin-bottom: 10px;
+  font-size: 28px;
+}
+
+.import-drop-zone-heading {
+  margin-bottom: 4px;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.import-drop-zone-hint {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.import-drop-zone-input {
+  display: none;
+}
+
+.import-drop-zone:hover {
+  border-color: var(--accent);
+}
+
+.import-error {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  font-size: 13px;
+}
+
+.import-file-type {
+  padding: 14px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  line-height: 1.6;
+}
+
+.import-file-type strong:first-child {
+  color: var(--text-primary);
+}
+
+.import-format {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-input);
+}
+
+.import-format td {
+  padding: 5px 8px;
+  color: var(--text-secondary);
+  font-family: var(--bt-font-mono);
+}
+
+.import-format-example {
+  overflow-x: auto;
+}
+
+.import-format-heading {
+  margin-bottom: 8px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.import-format-hint {
+  margin-top: 10px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.import-format-text {
+  margin-bottom: 10px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.import-hsbc {
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--warning-soft);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.import-mapping-column {
+  padding: 3px 8px;
+  border-radius: var(--radius);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.import-mapping-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.import-mapping-error {
+  margin-bottom: 12px;
+}
+
+.import-mapping-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.import-mapping-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.import-mapping-heading {
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.import-mapping-hint {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.import-mapping-label {
+  flex-shrink: 0;
+  width: 280px;
+  font-size: 13px;
+}
+
+.import-mapping-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--warning);
+  background: var(--warning-soft);
+}
+
+.import-mapping-notice svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--warning);
+}
+
+.import-mapping-select {
+  flex: 1;
+}
+
+.import-notice {
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.import-preview-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.import-preview-category {
+  flex-shrink: 0;
+  width: 120px;
+  padding: 2px 5px;
+  font-size: 11px;
+}
+
+.import-preview-date {
+  flex-shrink: 0;
+  min-width: 88px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.import-preview-description {
+  flex: 1;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.import-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.import-preview-list {
+  max-height: 340px;
+  margin-bottom: 14px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.import-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.import-preview-row .finance-amount {
+  min-width: 72px;
+  font-size: 13px;
+}
+
+.import-preview-summary {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.import-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.import-upload-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.import-upload-error svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
 .main-content {
   margin-left: var(--sidebar-width);
   flex: 1;
   padding: 28px 40px;
   width: calc(100% - var(--sidebar-width));
   max-width: var(--content-max);
+}
+
+.model-action,
+.tile-action,
+.transaction-delete {
+  padding: 2px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+/* F1 Models page */
+.model-actions {
+  padding: 7px 8px;
+  white-space: nowrap;
+}
+
+.model-chart-bar {
+  flex: 1;
+}
+
+.model-chart-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.model-chart-count {
+  min-width: 28px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.model-chart-label {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.model-chart-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.model-chart-title {
+  margin-bottom: 12px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Each chart's bar colour, and room for its longest label */
+.model-chart[data-chart="decade"] {
+  --bt-meter-colour: var(--success);
+}
+
+.model-chart[data-chart="decade"] .model-chart-label {
+  min-width: 50px;
+  font-family: var(--font-display);
+}
+
+.model-chart[data-chart="make"] .model-chart-label {
+  min-width: 90px;
+}
+
+.model-chart[data-chart="size"] {
+  --bt-meter-colour: var(--warning);
+}
+
+.model-chart[data-chart="size"] .model-chart-label {
+  min-width: 60px;
+  font-family: var(--font-display);
+}
+
+.model-chart[data-chart="team"] {
+  --bt-meter-colour: var(--accent);
+}
+
+.model-chart[data-chart="team"] .model-chart-label {
+  min-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.model-charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.model-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.model-filters-count {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.model-filters-make {
+  width: 130px;
+}
+
+.model-filters-option {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.model-filters-packed {
+  display: flex;
+  gap: 4px;
+}
+
+.model-filters-search {
+  width: 220px;
+}
+
+.model-filters-size {
+  width: 100px;
+}
+
+.model-filters-team {
+  width: 140px;
+}
+
+.model-form .form-field-label,
+.strava-setup .form-field-label {
+  margin-bottom: 3px;
+  font-size: 11px;
+}
+
+.model-form-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.model-form-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.model-form-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.model-form-packed {
+  display: flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: 6px;
+  padding-bottom: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Each make has its own colour, set in the table */
+.model-make {
+  padding: 2px 7px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--make-colour) 13%, transparent);
+  color: var(--make-colour);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.model-status {
+  font-size: 11px;
+}
+
+.model-table {
+  padding: 0;
+  overflow: hidden;
+}
+
+.model-table [data-field="carName"],
+.model-table [data-field="carNum"],
+.model-table [data-field="raceName"],
+.model-table [data-field="team"] {
+  color: var(--text-secondary);
+}
+
+.model-table [data-field="carName"],
+.model-table [data-field="driver"],
+.model-table [data-field="team"] {
+  white-space: nowrap;
+}
+
+.model-table [data-field="driver"] {
+  font-weight: 500;
+}
+
+.model-table [data-field="size"],
+.model-table [data-field="year"] {
+  color: var(--text-muted);
+}
+
+.model-table [data-field="year"] {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.model-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.model-table-scroll {
+  max-height: 65vh;
+  overflow: auto;
+}
+
+/* The buttons that switch between a page's sections */
+.page-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pagination-current {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.pick-me-up-kind {
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.pick-me-up-source {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.pick-me-up-text {
+  color: var(--text-primary);
+  font-size: var(--tile-font-size);
+  font-style: italic;
+  line-height: 1.7;
+}
+
+/* The coaching page's cards, and the form for adding and editing them */
+.qualification {
+  padding: 16px;
+  border-top: 3px solid var(--status-colour);
+}
+
+.qualification-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.qualification-category {
+  padding: 2px 8px;
+  border-radius: var(--radius);
+  background: var(--bg-badge);
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.qualification-form-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.qualification-form-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.qualification-form-progress {
+  width: 100%;
+}
+
+.qualification-form-wide {
+  grid-column: 1 / -1;
+}
+
+.qualification-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.qualification-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.qualification-link {
+  display: flex;
+  align-items: center;
+  color: var(--text-muted);
+}
+
+.qualification-notes {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.qualification-progress {
+  margin-bottom: 8px;
+}
+
+.qualification-progress.is-complete .qualification-progress-fill {
+  background: var(--success);
+}
+
+.qualification-progress.is-complete .qualification-progress-percent {
+  color: var(--success-text);
+}
+
+.qualification-progress-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--bg-badge);
+}
+
+.qualification-progress-fill {
+  height: 100%;
+  border-radius: var(--radius);
+  background: var(--status-colour);
+  transition: width 0.3s;
+}
+
+.qualification-progress-label {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.qualification-progress-line {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 3px;
+}
+
+.qualification-progress-percent {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.qualification-provider {
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.qualification-status {
+  padding: 2px 8px;
+  border: 1px solid var(--status-colour);
+  border-radius: var(--radius);
+  background: var(--status-soft);
+  color: var(--status-colour);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qualification-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.qualification-target {
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.qualification-target.is-soon {
+  color: var(--warning);
+}
+
+.qualification-title {
+  margin-bottom: 4px;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
 }
 
 /* react-grid-layout: the resize handle, and the space a dragged tile will drop into */
@@ -300,6 +2249,46 @@
   object-position: center top;
 }
 
+/* An account's starting balance, and the small form for changing it */
+.starting-balance {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0 0;
+  color: var(--accent-text);
+  font-size: 11px;
+}
+
+.starting-balance-cancel,
+.starting-balance-save {
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+}
+
+.starting-balance-cancel {
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.starting-balance-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.starting-balance-input {
+  width: 110px;
+  padding: 3px 6px;
+  font-size: 12px;
+}
+
+.starting-balance-save {
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
 .storage-warning {
   position: fixed;
   inset: 0 0 auto;
@@ -310,6 +2299,106 @@
   font-size: 13px;
   font-weight: 600;
   text-align: center;
+}
+
+/* The fitness page's Strava connection */
+.strava {
+  margin-bottom: 20px;
+}
+
+.strava-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.strava-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.strava-logo {
+  width: 36px;
+  height: 36px;
+  background: var(--strava-orange);
+  font-size: 18px;
+}
+
+.strava-message {
+  margin-top: 10px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.strava-progress {
+  margin-top: 10px;
+}
+
+.strava-setup {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-input);
+}
+
+.strava-setup-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.strava-setup-heading {
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.strava-setup-id {
+  width: 100px;
+}
+
+.strava-setup-secret {
+  width: 220px;
+}
+
+.strava-setup-steps {
+  margin-bottom: 12px;
+  padding-left: 16px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.strava-setup-steps a {
+  color: var(--accent-text);
+}
+
+.strava-setup-steps code {
+  padding: 1px 5px;
+  border-radius: var(--radius);
+  background: var(--bg-badge);
+}
+
+.strava-state {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.strava-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.strava-title {
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .sync-progress {
@@ -363,6 +2452,570 @@
 
 .sync-toasts-link:hover {
   text-decoration: underline;
+}
+
+/* The dashboard's tiles. Each sets --tile-font-size from its settings. .is-editing goes on the grid they're in. */
+.is-editing .tile {
+  outline: 2px dashed var(--border);
+}
+
+.is-editing .tile-header {
+  background: var(--bg-input);
+  cursor: grab;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  height: 100%;
+  padding: 0;
+  outline-offset: 1px;
+}
+
+.tile-account {
+  min-width: 0;
+  padding: 6px 8px;
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+}
+
+.tile-account-balance {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tile-account-balance,
+.tile-account-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile-account-name {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.tile-accounts {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+}
+
+.tile-accounts-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.tile-accounts-header .tile-heading {
+  margin-bottom: 0;
+}
+
+.tile-accounts-total {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.tile-accounts-total strong {
+  color: var(--accent-text);
+}
+
+.tile-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+.tile-body {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 14px;
+  overflow: hidden auto;
+}
+
+.tile-caption {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.tile-empty {
+  color: var(--text-muted);
+  font-size: var(--tile-font-size);
+}
+
+.tile-figures {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.tile-grip {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.tile-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  cursor: default;
+  user-select: none;
+}
+
+.tile-heading {
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.tile-latest {
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+  font-size: var(--tile-font-size);
+}
+
+.tile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tile-number {
+  font-family: var(--font-display);
+  font-size: var(--tile-font-size);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tile-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+}
+
+.tile-row-bulb {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.tile-row-dot {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.tile-row-emoji {
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+.tile-row-quantity {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.tile-row-text {
+  flex: 1;
+  overflow: hidden;
+  font-size: var(--tile-font-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile-row-when {
+  flex-shrink: 0;
+  padding: 2px 5px;
+  border-radius: var(--radius);
+  background: var(--bg-badge);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tile-row-when.is-soon {
+  color: var(--warning);
+}
+
+.tile-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-app);
+  font-size: 12px;
+}
+
+.tile-settings-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tile-settings-number {
+  width: 50px;
+  padding: 2px 5px;
+  font-size: 12px;
+}
+
+.tile-settings-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.tile-settings-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tile-settings-options .tile-settings-option {
+  gap: 4px;
+}
+
+.tile-settings-select {
+  padding: 2px 6px;
+  font-size: 12px;
+}
+
+.tile-stat {
+  padding: 12px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--bg-input);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tile-stat-detail {
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.tile-stat-label {
+  margin-bottom: 4px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* One equal column per stat, however many are shown */
+.tile-stats {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 10px;
+}
+
+.tile-title {
+  flex: 1;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  background: none;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Where one tile differs from the rest. Three digits need a wider box, for the days ahead. */
+.tile[data-tile="birthdays"] .tile-row-text,
+.tile[data-tile="upcoming"] .tile-row-text {
+  font-weight: 500;
+}
+
+.tile[data-tile="birthdays"] .tile-settings-field:last-child .tile-settings-number {
+  width: 55px;
+}
+
+.tile[data-tile="finance"] .tile-figures {
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.tile[data-tile="finance"] .tile-settings-options {
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+
+.tile[data-tile="ideas"] .tile-list {
+  gap: 5px;
+}
+
+.tile[data-tile="ideas"] .tile-row {
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.tile[data-tile="shopping"] .tile-list {
+  gap: 4px;
+}
+
+.tile[data-tile="shopping"] .tile-row {
+  gap: 7px;
+  padding: 5px 8px;
+}
+
+button.tile-row {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.total-card {
+  padding: 16px;
+  text-align: center;
+}
+
+.total-card-emoji {
+  margin-bottom: 4px;
+  font-size: 22px;
+}
+
+.total-card-label {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.total-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+/* Finance page's transactions */
+.transaction {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.transaction .finance-amount {
+  min-width: 80px;
+  font-size: 14px;
+}
+
+.transaction-category {
+  width: 120px;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.transaction-description {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.transaction-detail {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.transaction-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.transaction-filters-account {
+  width: 150px;
+}
+
+.transaction-filters-category,
+.transaction-filters-date {
+  width: 140px;
+}
+
+.transaction-filters-count {
+  margin-left: auto;
+}
+
+.transaction-filters-note {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.transaction-filters-search {
+  width: 200px;
+}
+
+/* Each category has its own colour, set on the icon */
+.transaction-icon {
+  width: 34px;
+  height: 34px;
+  background: color-mix(in srgb, var(--category-colour) 13%, transparent);
+  font-size: 15px;
+}
+
+.transaction-list {
+  padding: 0;
+  overflow: hidden;
+}
+
+.transaction-list-empty {
+  padding: 40px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.transaction-text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Finance page's income and spending chart. Each line has its own colour. */
+.trend-chart {
+  width: 100%;
+  height: auto;
+}
+
+.trend-chart [data-line="income"] {
+  --line-colour: var(--success);
+}
+
+.trend-chart [data-line="spend"] {
+  --line-colour: var(--danger);
+}
+
+.trend-chart-end {
+  fill: var(--line-colour);
+}
+
+.trend-chart-grid {
+  stroke: var(--border);
+  stroke-dasharray: 3, 3;
+  stroke-width: 0.5;
+}
+
+.trend-chart-label {
+  fill: var(--line-colour, var(--text-muted));
+  font-size: 9px;
+}
+
+.trend-chart-line {
+  fill: none;
+  stroke: var(--line-colour);
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.trend-chart-name {
+  font-weight: 600;
+}
+
+/* The calendar's cards of what's coming up */
+.upcoming-birthday .upcoming-date {
+  min-width: 36px;
+}
+
+.upcoming-birthday .upcoming-day {
+  color: var(--danger-text);
+  font-size: 15px;
+}
+
+.upcoming-birthday .upcoming-when.is-soon {
+  color: var(--danger-text);
+}
+
+.upcoming-date {
+  min-width: 34px;
+  text-align: center;
+}
+
+.upcoming-day {
+  color: var(--accent-text);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.upcoming-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.upcoming-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.upcoming-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.upcoming-month {
+  color: var(--text-muted);
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.upcoming-text {
+  flex: 1;
+}
+
+.upcoming-title {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.upcoming-when {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.upcoming-when.is-soon {
+  color: var(--warning);
 }
 
 @container (min-width: 300px) {

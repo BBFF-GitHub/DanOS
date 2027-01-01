@@ -1,5 +1,7 @@
-export default function Card({ children, style, onClick }) {
+export default function Card({ children, className = '', onClick, ...props }) {
+  const interactiveClass = onClick ? 'bt-card--interactive' : ''
+
   return (
-    <div className={`bt-card bt-card--compact ${onClick ? 'bt-card--interactive' : ''}`} onClick={onClick} style={style}>{children}</div>
+    <div {...props} className={`bt-card bt-card--compact ${interactiveClass} ${className}`} onClick={onClick}>{children}</div>
   )
 }
