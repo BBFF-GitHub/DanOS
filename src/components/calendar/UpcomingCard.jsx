@@ -1,10 +1,9 @@
 // Internal Components
 import Card from '../Card'
+import { formatHolidayRange, formatOrdinal, formatTime, getBirthdayCountdown, getNextBirthday } from '../../utils/calendarEvents'
 import { MS_PER_DAY } from '../../utils/dates'
-import {
-  formatHolidayRange, formatOrdinal, formatTime, getBirthdayCountdown, getNextBirthday,
-} from '../../utils/calendarEvents'
 
+// Global Variables
 const BIRTHDAY_SOON_DAYS = 7
 const EVENT_SOON_DAYS = 3
 

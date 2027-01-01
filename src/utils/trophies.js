@@ -15,6 +15,9 @@ export const GENRES = [
 /** What the platform filter is set to when it isn't narrowing anything down */
 export const ALL_PLATFORMS = 'All'
 
+/** A game's completion, as a percentage, once every trophy is earned */
+export const COMPLETE = 100
+
 export const PROGRESS_FILTERS = [
   { value: 'all', label: 'All' },
   { value: 'platinum', label: '🏆 Platinum' },

@@ -1,22 +1,18 @@
 // External Components
-import { Activity, Brain, CalendarDays, Car, Dumbbell, FolderOpen, Gamepad2, GraduationCap, Hammer, Heart, LayoutDashboard, Lightbulb,
-  Moon, NotebookPen, ShoppingCart, Shuffle, Sprout, Sun, Timer, Trophy, Wallet } from 'lucide-react'
+import { Activity, Brain, CalendarDays, Car, Dumbbell, FolderOpen, Gamepad2, GraduationCap, Hammer, Heart, LayoutDashboard,
+  Lightbulb, Moon, NotebookPen, ShoppingCart, Shuffle, Sprout, Sun, Timer, Trophy, Wallet } from 'lucide-react'
 
-const PHASE1 = [
+const MODULES = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'calendar', label: 'Calendar', icon: CalendarDays },
   { id: 'ideas', label: 'Ideas Wall', icon: Lightbulb },
   { id: 'shopping', label: 'Shopping', icon: ShoppingCart },
   { id: 'pickmeup', label: 'Pick-me-up', icon: Heart },
-]
-const PHASE2 = [
-  { id: 'wheel', label: 'Wheel of Decide',  icon: Shuffle },
+  { id: 'wheel', label: 'Wheel of Decide', icon: Shuffle },
   { id: '92club', label: '92 Club', icon: Trophy },
   { id: 'coaching', label: 'Coaching & Quals', icon: GraduationCap },
   { id: 'projects', label: 'My Projects', icon: FolderOpen },
   { id: 'reno', label: 'House Reno', icon: Hammer },
-]
-const PHASE3 = [
   { id: 'fitness', label: 'Fitness', icon: Activity },
   { id: 'workout', label: 'Workout Guide', icon: Dumbbell },
   { id: 'focus', label: 'Focus Timer', icon: Timer },
@@ -24,19 +20,17 @@ const PHASE3 = [
   { id: 'habits', label: 'Momentum', icon: Sprout },
   { id: 'quiz', label: 'Knowledge Quiz', icon: Brain },
   { id: 'models', label: 'F1 Models', icon: Car },
-]
-const PHASE4 = [
   { id: 'finance', label: 'Finance', icon: Wallet },
   { id: 'playstation', label: 'PlayStation', icon: Gamepad2 },
 ]
 
-const MODULES = [...PHASE1, ...PHASE2, ...PHASE3, ...PHASE4]
+const DEFAULT_PICTURE = "/dan.jpeg"
 
 export default function Sidebar({ active, onNavigate, theme, onToggleTheme, profilePic, osName='DanOS' }) {
   return (
     <aside className="sidebar">
       <button className="sidebar-home" onClick={() => onNavigate('landing')} title="Go to Home">
-        <img className="sidebar-picture" src={profilePic || "/dan.jpeg"} alt="OS" onError={e => { e.target.src = "/dan.jpeg" }} />
+        <img className="sidebar-picture" src={profilePic || DEFAULT_PICTURE} alt="OS" onError={e => { e.target.src = DEFAULT_PICTURE }} />
         <span className="sidebar-name">{osName}</span>
       </button>
       <nav className="bt-side-nav sidebar-nav">

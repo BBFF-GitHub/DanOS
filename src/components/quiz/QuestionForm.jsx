@@ -12,7 +12,7 @@ const FIELDS = {
   player: [
     { name: 'answer', label: 'Player name (answer) *', placeholder: 'e.g. Thierry Henry' },
     { name: 'nationality', label: 'Nationality', placeholder: 'e.g. French' },
-    { name: 'cc', label: 'Country code (for flag)', placeholder: 'e.g. fr, gb-eng, ar' },
+    { name: 'countryCode', label: 'Country code (for flag)', placeholder: 'e.g. fr, gb-eng, ar' },
     { name: 'position', label: 'Position', placeholder: 'e.g. Striker' },
     { name: 'shirts', label: 'Shirt numbers (comma-separated)', placeholder: 'e.g. 14, 12' },
     { name: 'clubs', label: 'Clubs (comma-separated, in order)', placeholder: 'e.g. Monaco, Arsenal, Barcelona' },

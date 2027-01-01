@@ -4,8 +4,8 @@ import { X } from 'lucide-react'
 // Internal Components
 import Btn from '../Btn'
 import Card from '../Card'
-import VerseSearch from './VerseSearch'
 import { getPickMeUpKind, PICK_ME_UP_KINDS } from '../../utils/pickMeUps'
+import VerseSearch from './VerseSearch'
 
 function KindButtons({ selected, onSelect }) {
   return (

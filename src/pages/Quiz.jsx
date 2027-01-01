@@ -9,13 +9,14 @@ import QuizGame from '../components/quiz/QuizGame'
 import QuizHome from '../components/quiz/QuizHome'
 import QuizResult from '../components/quiz/QuizResult'
 import QuizStats from '../components/quiz/QuizStats'
+import { useCustomQuestions } from '../hooks/useCustomQuestions'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { useQuestionEditor } from '../hooks/useQuestionEditor'
 import { useQuizGame } from '../hooks/useQuizGame'
 
 // screen is 'home', 'playing', 'result', 'challenge', 'stats' or 'manage'
 export default function QuizPage() {
-  const [customQuestions, setCustomQuestions] = useLocalStorage('danos-quiz-custom', {})
+  const [customQuestions, setCustomQuestions] = useCustomQuestions()
   const [attempts, setAttempts] = useLocalStorage('danos-quiz-stats', [])
   const [screen, setScreen] = useState('home')
   const [mode, setMode] = useState(null)

@@ -3,10 +3,11 @@ import { useMemo } from 'react'
 
 // Internal Components
 import { getSlices, WHEEL_CENTRE, WHEEL_RADIUS, WHEEL_SIZE } from '../../utils/wheel'
-import { useWheelSpin } from '../../hooks/useWheelSpin'
 import LandedResult from './LandedResult'
+import { useWheelSpin } from '../../hooks/useWheelSpin'
 import WheelSlices from './WheelSlices'
 
+// Global Variables
 const RING_GAP = 4
 const HUB_RADIUS = 22
 

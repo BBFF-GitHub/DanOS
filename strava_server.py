@@ -48,6 +48,9 @@ STRAVA_API_BASE = 'https://www.strava.com/api/v3'
 REDIRECT_URI = f'http://localhost:{PORT}/callback'
 MAX_REQUEST_BYTES = 10 * 1024
 MAX_PER_PAGE = 200  # Strava's own limit
+MAX_PAGE = 99999
+MAX_TIMESTAMP = 9999999999  # in the year 2286
+REFRESH_EARLY_SECONDS = 5 * 60  # so a token can't run out part way through a sync
 # What a Strava call can fail with: Strava refusing it or no connection (both OSError), or a reply that can't be read
 STRAVA_ERRORS = (OSError, HTTPException, KeyError, ValueError)
 TYPE_MAP = {
@@ -87,7 +90,7 @@ TYPE_MAP = {
 }
 
 
-# ── Token persistence ─────────────────────────────────────────────
+# Token persistence
 def load_tokens():
     if not os.path.exists(TOKEN_FILE):
         return {}
@@ -101,15 +104,15 @@ def load_tokens():
         return {}
 
 
-def save_tokens(data):
+def save_tokens(tokens):
     with open(TOKEN_FILE, 'w', encoding='utf-8') as f:
-        json.dump(data, f)
+        json.dump(tokens, f)
 
 
 def request_tokens(client_id, client_secret, grant):
     """Ask Strava for tokens. grant is what they are in exchange for: a sign-in code or a refresh token."""
-    data = urllib.parse.urlencode({'client_id': client_id, 'client_secret': client_secret, **grant}).encode()
-    req = urllib.request.Request(STRAVA_TOKEN_URL, data=data, method='POST')
+    body = urllib.parse.urlencode({'client_id': client_id, 'client_secret': client_secret, **grant}).encode()
+    req = urllib.request.Request(STRAVA_TOKEN_URL, data=body, method='POST')
 
     with urllib.request.urlopen(req) as r:
         return json.loads(r.read())
@@ -120,8 +123,7 @@ def get_valid_token():
     tokens = load_tokens()
     if not tokens.get('access_token'): return None
 
-    # Refresh if expired (with 5-min buffer)
-    if tokens.get('expires_at', 0) < (datetime.now(timezone.utc).timestamp() + 300):
+    if tokens.get('expires_at', 0) < datetime.now(timezone.utc).timestamp() + REFRESH_EARLY_SECONDS:
         grant = {'grant_type': 'refresh_token', 'refresh_token': tokens['refresh_token']}
         tokens.update(request_tokens(tokens.get('client_id', ''), tokens.get('client_secret', ''), grant))
         save_tokens(tokens)
@@ -144,37 +146,37 @@ def get_athlete_name(tokens):
     return f"{athlete.get('firstname', '')} {athlete.get('lastname', '')}".strip()
 
 
-# ── Strava type → DanOS type mapping ─────────────────────────────
-def strava_to_danos(a):
+# Strava type → DanOS type mapping
+def strava_to_danos(activity):
     """Convert a Strava activity object to DanOS activity format."""
-    activity_type = TYPE_MAP.get(a.get('sport_type') or a.get('type',''), 'other')
-    duration_secs = a.get('moving_time') or a.get('elapsed_time') or 0
-    distance_m = a.get('distance') or 0
-    start_date = a.get('start_date_local') or a.get('start_date') or ''
+    activity_type = TYPE_MAP.get(activity.get('sport_type') or activity.get('type',''), 'other')
+    duration_secs = activity.get('moving_time') or activity.get('elapsed_time') or 0
+    distance_m = activity.get('distance') or 0
+    start_date = activity.get('start_date_local') or activity.get('start_date') or ''
     date_str = start_date[:10] if start_date else ''
 
     return {
-        'id': f"strava_{a['id']}",
-        'stravaId': a['id'],
+        'id': f"strava_{activity['id']}",
+        'stravaId': activity['id'],
         'type': activity_type,
-        'stravaType': a.get('sport_type') or a.get('type',''),
-        'name': a.get('name',''),
+        'stravaType': activity.get('sport_type') or activity.get('type',''),
+        'name': activity.get('name',''),
         'date': date_str,
-        'duration': round(duration_secs / 60),   # minutes
-        'distance': round(distance_m / 1000, 2), # km
+        'duration': round(duration_secs / 60),  # minutes
+        'distance': round(distance_m / 1000, 2),  # km
         'distanceUnit': 'km',
-        'calories': a.get('calories') or a.get('kilojoules') or None,
+        'calories': activity.get('calories') or activity.get('kilojoules') or None,
         'effort': None,
-        'notes': a.get('description') or '',
-        'avgHR': a.get('average_heartrate'),
-        'maxHR': a.get('max_heartrate'),
+        'notes': activity.get('description') or '',
+        'avgHR': activity.get('average_heartrate'),
+        'maxHR': activity.get('max_heartrate'),
         'avgPace': None,  # computed client-side
-        'elevation': a.get('total_elevation_gain'),
+        'elevation': activity.get('total_elevation_gain'),
         'source': 'strava',
     }
 
 
-# ── HTTP Server ───────────────────────────────────────────────────
+# HTTP Server
 def parse_whole_number(text, lowest, highest):
     """Return text as a number, or None if it isn't a whole number in range."""
     if not text.isdecimal() or len(text) > len(str(highest)): return None
@@ -188,11 +190,11 @@ def build_activities_query(params):
     """Check the paging values DanOS sent. Returns what to send on to Strava, or None if any aren't valid."""
     query = {
         'per_page': parse_whole_number(params.get('per_page', str(MAX_PER_PAGE)), 1, MAX_PER_PAGE),
-        'page': parse_whole_number(params.get('page', '1'), 1, 99999),
+        'page': parse_whole_number(params.get('page', '1'), 1, MAX_PAGE),
     }
 
     if params.get('after'):  # unix timestamp to fetch only new ones
-        query['after'] = parse_whole_number(params['after'], 0, 9999999999)
+        query['after'] = parse_whole_number(params['after'], 0, MAX_TIMESTAMP)
 
     return None if None in query.values() else query
 
@@ -215,10 +217,8 @@ class StravaHandler(BaseHTTPRequestHandler):
         # Leave out query strings, as Strava's sign-in code is in one
         print(f"[Strava] {re.sub(r'[?][^ ]*', '', fmt % args)}")
 
-
     def do_OPTIONS(self):
         preflight_response(self)
-
 
     def do_GET(self):
         self._run_endpoint({
@@ -229,14 +229,12 @@ class StravaHandler(BaseHTTPRequestHandler):
             '/activities': self._activities,
         })
 
-
     def do_POST(self):
         if not is_from_danos(self):
             error_response(self, 'Only DanOS can do this', 403)
             return
 
         self._run_endpoint({'/credentials': self._save_credentials, '/disconnect': self._disconnect})
-
 
     def _run_endpoint(self, endpoints):
         endpoint = endpoints.get(urllib.parse.urlparse(self.path).path)
@@ -246,15 +244,12 @@ class StravaHandler(BaseHTTPRequestHandler):
         else:
             error_response(self, 'Not found', 404)
 
-
     def _get_params(self):
         return dict(urllib.parse.parse_qsl(urllib.parse.urlparse(self.path).query))
 
-
-    # ── Endpoints ──────────────────────────────────────────────────
+    # Endpoints
     def _health(self):
         json_response(self, {'status': 'ok', 'connected': bool(load_tokens().get('access_token'))})
-
 
     def _auth_url(self):
         """Return the OAuth URL for DanOS to redirect the user to."""
@@ -272,7 +267,6 @@ class StravaHandler(BaseHTTPRequestHandler):
         })
 
         json_response(self, {'url': f'{STRAVA_AUTH_URL}?{qs}'})
-
 
     def _callback(self):
         """Strava redirects here after the user authorises."""
@@ -300,7 +294,6 @@ class StravaHandler(BaseHTTPRequestHandler):
 
         self._html_page("✅ Connected!", f"Strava connected for {get_athlete_name(tokens) or 'athlete'}! Close this tab and return to DanOS to sync your activities.")
 
-
     def _status(self):
         tokens = load_tokens()
         if not tokens.get('access_token'):
@@ -317,7 +310,6 @@ class StravaHandler(BaseHTTPRequestHandler):
                 'profile': athlete.get('profile_medium') or athlete.get('profile'),
             }
         })
-
 
     def _activities(self):
         query = build_activities_query(self._get_params())
@@ -337,7 +329,6 @@ class StravaHandler(BaseHTTPRequestHandler):
         else:
             json_response(self, {'activities': activities, 'count': len(activities)})
 
-
     def _save_credentials(self):
         """Store client_id and client_secret (needed for the OAuth callback)."""
         body = read_request_body(self, MAX_REQUEST_BYTES)
@@ -352,18 +343,17 @@ class StravaHandler(BaseHTTPRequestHandler):
         save_tokens({**load_tokens(), **credentials})
         json_response(self, {'saved': True})
 
-
     def _disconnect(self):
         if os.path.exists(TOKEN_FILE):
             os.remove(TOKEN_FILE)
 
         json_response(self, {'disconnected': True})
 
-
     def _html_page(self, title, message):
         title, message = escape(title), escape(message)
         page = f"""<!DOCTYPE html><html><head><title>{title}</title>
-<style>body{{font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;background:#111;color:#fff}}
+<style>body{{font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;
+margin:0;background:#111;color:#fff}}
 h1{{font-size:2rem;margin-bottom:1rem}}p{{font-size:1.1rem;color:#aaa;max-width:500px;text-align:center}}</style></head>
 <body><h1>{title}</h1><p>{message}</p></body></html>"""
         body = page.encode('utf-8')

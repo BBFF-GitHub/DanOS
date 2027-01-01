@@ -8,8 +8,8 @@ const DEFAULT_FORMATION = '4-4-2'
 
 /** Every field that any of the question forms has */
 export const EMPTY_QUESTION = {
-  question: '', answer: '', hint: '', fact: '', nationality: '', cc: '', position: '', shirts: '', clubs: '',
-  achievements: '', year: '', formation: '',
+  question: '', answer: '', hint: '', fact: '', nationality: '', countryCode: '', position: '', shirts: '',
+  clubs: '', achievements: '', year: '', formation: '',
 }
 
 export const QUESTION_FILTERS = [
@@ -32,22 +32,20 @@ export function getQuestionBank(topicId) {
   return isChallengeTopic(topicId) ? getChallengeBank(topicId) : QUESTION_BANK[topicId] || []
 }
 
-function getQuestionText({ question, q, answer, a, type, year }) {
-  const name = answer || a || ''
+function getQuestionText({ question, answer = '', type, year }) {
+  if (question) return question
+  if (type === 'player_profile') return `Player profile: ${answer}`
 
-  if (question || q) return question || q
-  if (type === 'player_profile') return `Player profile: ${name}`
-
-  return type === 'formation' ? `${name} (${year || ''})` : name
+  return type === 'formation' ? `${answer} (${year || ''})` : answer
 }
 
-/** Built-in questions shorten their names (q, a, h and f), while edited ones and the user's own can have either */
+/** A question with what the Manage page shows, as some only have a profile, a line-up or a podium */
 function toQuestion(saved) {
-  const { type, dual, profile, year, formation, answer, a, positions, hint, h, fact, f } = saved
+  const { type, dual, profile, year, formation, answer, positions, hint = '', fact = '' } = saved
 
   return {
     type, dual, profile, year, formation, question: getQuestionText(saved),
-    answer: answer || a || positions?.join(' / ') || '', hint: hint ?? h ?? '', fact: fact ?? f ?? '',
+    answer: answer || positions?.join(' / ') || '', hint, fact,
   }
 }
 
@@ -76,11 +74,11 @@ export function getFormKind(topicId, type) {
 }
 
 export function toQuestionForm({ question, answer, hint, fact, year, formation, profile = {} }) {
-  const { nationality = '', cc = '', position = '', shirts = [], clubs = [], achievements = [] } = profile
+  const { nationality = '', countryCode = '', position = '', shirts = [], clubs = [], achievements = [] } = profile
 
   return {
-    question, answer, hint, fact, nationality, cc, position, shirts: shirts.join(', '), clubs: clubs.join(', '),
-    achievements: achievements.join('\n'), year: year || '', formation: formation || '',
+    question, answer, hint, fact, nationality, countryCode, position, shirts: shirts.join(', '),
+    clubs: clubs.join(', '), achievements: achievements.join('\n'), year: year || '', formation: formation || '',
   }
 }
 
@@ -92,9 +90,9 @@ function splitList(text, separator) {
   return text.split(separator).map(item => item.trim()).filter(Boolean)
 }
 
-function toProfile({ nationality, cc, position, shirts, clubs, achievements }) {
+function toProfile({ nationality, countryCode, position, shirts, clubs, achievements }) {
   return {
-    nationality, cc, position, shirts: splitList(shirts, ','), clubs: splitList(clubs, ','),
+    nationality, countryCode, position, shirts: splitList(shirts, ','), clubs: splitList(clubs, ','),
     achievements: splitList(achievements, '\n'),
   }
 }
@@ -112,12 +110,11 @@ export function toEdit(form, kind) {
 export function toCustomQuestion(form, kind) {
   const { question, answer, hint, fact, year, formation } = form
 
-  if (kind === 'player') return { type: 'player_profile', a: answer, profile: toProfile(form), h: hint, f: fact }
+  if (kind === 'player') return { type: 'player_profile', answer, profile: toProfile(form), hint, fact }
   if (kind === 'standard') return { question, answer, hint, fact }
 
   return {
-    type: 'formation', a: answer, year, formation: formation || DEFAULT_FORMATION, national: false, lineup: [], h: hint,
-    f: fact,
+    type: 'formation', answer, year, formation: formation || DEFAULT_FORMATION, national: false, lineup: [], hint, fact,
   }
 }
 
@@ -128,8 +125,6 @@ export function editCustomQuestion(saved, form, kind) {
   if (kind === 'team') return { ...edited, national: saved.national, lineup: saved.lineup }
   if (saved.type !== 'multi') return edited
 
-  const { question: q, answer: a, hint: h, fact: f } = edited
-
-  return { ...saved, q, a, h, f, options: updateOptions(saved.options, saved.a, a) }
+  return { ...saved, ...edited, options: updateOptions(saved.options, saved.answer, edited.answer) }
 }
 // #endregion

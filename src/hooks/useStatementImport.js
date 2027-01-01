@@ -13,8 +13,8 @@ const ERRORS = {
   mapping: 'No valid transactions found with this column mapping. Double check the Date and Amount (or Money In / Money Out) columns are set correctly.',
 }
 
-// Takes a bank statement from file to transactions. step is 'upload', 'mapping' (when the columns can't be worked out)
-// or 'preview', and onImport gets the transactions once they've been checked.
+/** Takes a bank statement from file to transactions. step is 'upload', 'mapping' (when the columns can't be worked out)
+ * or 'preview', and onImport gets the transactions once they've been checked. */
 export function useStatementImport(onImport) {
   const [isOpen, setIsOpen] = useState(false)
   const [step, setStep] = useState('upload')

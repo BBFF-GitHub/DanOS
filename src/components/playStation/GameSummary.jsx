@@ -1,6 +1,6 @@
 // Internal Components
 import Card from '../Card'
-import { TROPHY_TYPES } from '../../utils/trophies'
+import { COMPLETE, TROPHY_TYPES } from '../../utils/trophies'
 
 // The open game's details, above its trophies
 export default function GameSummary({ game: { title, platform, platinum, psnSynced, completion, counts } }) {
@@ -29,7 +29,7 @@ export default function GameSummary({ game: { title, platform, platinum, psnSync
           <p className="game-summary-total">{counts.earned} / {counts.total}</p>
         </div>
       </div>
-      <div className="bt-meter trophy-meter" data-complete={completion === 100}>
+      <div className="bt-meter trophy-meter" data-complete={completion === COMPLETE}>
         <div className="bt-meter__fill" style={{ width: `${completion}%` }} />
       </div>
     </Card>

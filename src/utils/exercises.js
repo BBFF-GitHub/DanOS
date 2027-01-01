@@ -351,7 +351,7 @@ const COUNTS_BY_GROUP = new Map()
 EXERCISES.forEach(({ group }) => COUNTS_BY_GROUP.set(group, (COUNTS_BY_GROUP.get(group) || 0) + 1))
 
 // Easiest first
-const SORTED_EXERCISES = [...EXERCISES].sort((a, b) => (
+export const SORTED_EXERCISES = [...EXERCISES].sort((a, b) => (
   a.difficulty - b.difficulty || a.group.localeCompare(b.group) || a.name.localeCompare(b.name)
 ))
 
@@ -380,11 +380,11 @@ function matchesType(exercise, type) {
   return type === ALL || exercise.type === type || exercise.type === 'both'
 }
 
-/** The exercises that match every filter, easiest first. The search looks at their names and muscles. */
-export function filterExercises({ group, type, difficulty, search }) {
+/** The exercises that match every filter. The search looks at their names and muscles. */
+export function filterExercises(exercises, { group, type, difficulty, search }) {
   const text = search.toLowerCase()
 
-  return SORTED_EXERCISES.filter(exercise => (
+  return exercises.filter(exercise => (
     (group === ALL || exercise.group === group) && matchesType(exercise, type)
     && (difficulty === ALL || exercise.difficulty === difficulty)
     && [exercise.name, ...exercise.muscles].some(name => name.toLowerCase().includes(text))

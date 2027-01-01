@@ -8,8 +8,8 @@ import { openF1Tracker } from '../utils/f1Tracker'
 export function usePageNavigation() {
   const [page, setPage] = useState('landing')
 
-  // The Wheel of Decide can land on an F1 season, which opens in the separate BBFF F1 Tracker app. It leaves the year in
-  // sessionStorage.
+  /** The Wheel of Decide can land on an F1 season, which opens in the separate BBFF F1 Tracker app. It leaves the year in
+   * sessionStorage. */
   function navigate(target) {
     if (target !== 'f1sim') {
       setPage(target)

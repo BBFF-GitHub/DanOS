@@ -14,12 +14,14 @@ function PlayerFact({ label, value, country }) {
 }
 
 // The clues to who a player is
-export default function PlayerProfile({ profile: { nationality, cc, position, shirts, clubs, achievements } }) {
+export default function PlayerProfile({ profile }) {
+  const { nationality, countryCode, position, shirts, clubs, achievements } = profile
+
   return (
     <>
       <p className="challenge-heading player-heading">Who is this player?</p>
       <div className="player-facts">
-        <PlayerFact label="🌍 Nationality" value={nationality} country={cc} />
+        <PlayerFact label="🌍 Nationality" value={nationality} country={countryCode} />
         <PlayerFact label="📍 Position" value={position} />
         <PlayerFact label="👕 Shirt numbers" value={shirts.join(', ')} />
         <PlayerFact label="🏟️ Clubs" value={clubs.join(' → ')} />

@@ -46,15 +46,15 @@ function isTextCorrect(text, correctText) {
   return correct.includes(given) || given.includes(correct.split(' ').slice(0, 2).join(' '))
 }
 
-export function isChallengeCorrect({ type, positions, a }, answer) {
+export function isChallengeCorrect({ type, positions, answer: correct }, answer) {
   if (type === 'podium') return positions.every((name, index) => isPlaceCorrect(answer[index], name))
 
-  return type === 'multi' ? answer === a : isTextCorrect(answer, a)
+  return type === 'multi' ? answer === correct : isTextCorrect(answer, correct)
 }
 
 /** A challenge's question and answer in words, as some only have a profile, a line-up or a podium */
-export function describeChallenge({ type, q, a, positions }) {
-  return { question: q || CHALLENGE_PROMPTS[type], answer: a || positions.join(' / ') }
+export function describeChallenge({ type, question, answer, positions }) {
+  return { question: question || CHALLENGE_PROMPTS[type], answer: answer || positions.join(' / ') }
 }
 
 /** What to say at the end of a challenge */
@@ -85,11 +85,11 @@ export function getFormationRows(lineup) {
   const rows = new Map()
 
   for (const player of lineup) {
-    const number = ROWS[player.pos] ?? MIDFIELD_ROW
+    const number = ROWS[player.position] ?? MIDFIELD_ROW
     rows.set(number, [...(rows.get(number) || []), player])
   }
 
-  const getSide = ({ pos }) => SIDES[pos] ?? CENTRE
+  const getSide = ({ position }) => SIDES[position] ?? CENTRE
 
   return [...rows].sort(([a], [b]) => a - b).map(([number, players]) => (
     { number, players: players.sort((a, b) => getSide(a) - getSide(b)) }

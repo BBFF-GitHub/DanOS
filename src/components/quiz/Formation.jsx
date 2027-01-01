@@ -9,19 +9,19 @@ const MARKINGS = [
 ]
 
 // National squads show each player's club, and club ones show where they're from
-function PlayerBadge({ player: { abbr, club, bg, cc }, isNational }) {
+function PlayerBadge({ player: { shortName, club, colour, countryCode }, isNational }) {
   if (isNational) {
     return (
-      <div className="pitch-player-badge" style={{ background: bg }}>
-        <span className="pitch-player-club">{abbr || club?.slice(0, 3) || '?'}</span>
+      <div className="pitch-player-badge" style={{ background: colour }}>
+        <span className="pitch-player-club">{shortName || club?.slice(0, 3) || '?'}</span>
       </div>
     )
   }
 
   return (
     <div className="pitch-player-badge">
-      {cc
-        ? <Flag className="pitch-player-flag" country={cc} size="medium" />
+      {countryCode
+        ? <Flag className="pitch-player-flag" country={countryCode} size="medium" />
         : <span className="pitch-player-unknown">?</span>}
     </div>
   )
@@ -37,7 +37,7 @@ function Pitch({ lineup, isNational }) {
             {players.map(player => (
               <div key={player.name} className="pitch-player">
                 <PlayerBadge player={player} isNational={isNational} />
-                <span className="pitch-player-position">{player.pos}</span>
+                <span className="pitch-player-position">{player.position}</span>
               </div>
             ))}
           </div>

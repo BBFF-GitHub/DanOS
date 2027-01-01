@@ -1,6 +1,6 @@
 // Internal Components
 import { LEAGUE_COLOURS } from '../utils/clubs'
-import { UK_BOUNDS, UK_H, UK_MAP_PATHS, UK_W } from './ukMapData.js'
+import { MAP_HEIGHT, MAP_WIDTH, UK_BOUNDS, UK_MAP_PATHS } from './ukMapData.js'
 
 const GROUND_COORDS = {
   1: [51.555,-0.108], 2: [52.509,-1.885], 3: [50.735,-1.838],
@@ -37,39 +37,38 @@ const GROUND_COORDS = {
 }
 
 function project(lat, lng) {
-  const x = ((lng - UK_BOUNDS.lngMin) / (UK_BOUNDS.lngMax - UK_BOUNDS.lngMin)) * UK_W
-  const y = UK_H - ((lat - UK_BOUNDS.latMin) / (UK_BOUNDS.latMax - UK_BOUNDS.latMin)) * UK_H
+  const x = ((lng - UK_BOUNDS.lngMin) / (UK_BOUNDS.lngMax - UK_BOUNDS.lngMin)) * MAP_WIDTH
+  const y = MAP_HEIGHT - ((lat - UK_BOUNDS.latMin) / (UK_BOUNDS.latMax - UK_BOUNDS.latMin)) * MAP_HEIGHT
+
   return [x, y]
+}
+
+// A club's dot, which is bigger and in its league's colour once visited. Clubs with no known place don't get one.
+function Ground({ club: { id, name, league }, isVisited }) {
+  const coords = GROUND_COORDS[id]
+  if (!coords) return null
+
+  const [x, y] = project(...coords)
+  const style = isVisited
+    ? { r: 7, fill: LEAGUE_COLOURS[league] || 'var(--bt-series-5)' }
+    : { r: 3, fill: 'var(--bt-ink-muted)', opacity: 0.6 }
+
+  return <circle cx={x} cy={y} {...style}><title>{isVisited ? `${name} ✓` : name}</title></circle>
 }
 
 // The country with a dot per ground. Scales to fit whatever box className gives it.
 export default function UKGroundsMap({ clubs92, visited, className }) {
-  const visitedObj = visited || {}
+  const isVisited = club => Boolean(visited?.[club.id])
+
+  // Visited grounds are drawn last, so they show on top
+  const sortedClubs = [...clubs92].sort((a, b) => isVisited(a) - isVisited(b))
 
   return (
-    <svg className={className} viewBox={`0 0 ${UK_W} ${UK_H}`} role="img" aria-label="Map of grounds visited">
-      {/* UK regions */}
+    <svg className={className} viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} role="img" aria-label="Map of grounds visited">
       {UK_MAP_PATHS.map(d => (
         <path key={d} d={d} fill="var(--bt-divider)" stroke="var(--bt-ink-muted)" strokeWidth="0.6" strokeLinejoin="round" />
       ))}
-
-      {/* Unvisited grounds first (so visited render on top) */}
-      {clubs92.filter(c => !visitedObj[c.id]).map(club => {
-        const coords = GROUND_COORDS[club.id]
-        if (!coords) return null
-        const [x, y] = project(coords[0], coords[1])
-        return (<circle key={club.id} cx={x} cy={y} r={3} fill="var(--bt-ink-muted)" opacity={0.6}><title>{club.name}</title></circle>)
-      })}
-
-      {/* Visited grounds on top */}
-      {clubs92.filter(c => !!visitedObj[c.id]).map(club => {
-        const coords = GROUND_COORDS[club.id]
-        if (!coords) return null
-        const [x, y] = project(coords[0], coords[1])
-        return (
-          <circle key={club.id} cx={x} cy={y} r={7} fill={LEAGUE_COLOURS[club.league] || 'var(--bt-series-5)'}><title>{club.name} ✓</title></circle>
-        )
-      })}
+      {sortedClubs.map(club => <Ground key={club.id} club={club} isVisited={isVisited(club)} />)}
     </svg>
   )
 }

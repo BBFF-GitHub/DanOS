@@ -28,13 +28,14 @@ function DateInput({ name, form, onChange, min }) {
 }
 
 function DateFields({ form, onChange }) {
-  if (form.type === 'holiday')
+  if (form.type === 'holiday') {
     return (
       <>
         <FormField label="From"><DateInput name="date" form={form} onChange={onChange} /></FormField>
         <FormField label="To (return date)"><DateInput name="dateTo" form={form} onChange={onChange} min={form.date} /></FormField>
       </>
     )
+  }
 
   return (
     <>

@@ -3,10 +3,11 @@ import { useMemo } from 'react'
 
 // Internal Components
 import Card from '../Card'
+import { COMPLETE } from '../../utils/trophies'
 import TotalCard from '../TotalCard'
 
 function CompletionRow({ game: { title, platinum, completion } }) {
-  const isComplete = completion === 100
+  const isComplete = completion === COMPLETE
 
   return (
     <div className="game-completion">

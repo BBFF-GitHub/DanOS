@@ -1,5 +1,6 @@
 // Internal Components
 import Card from '../Card'
+import { COMPLETE } from '../../utils/trophies'
 
 // The list beside the trophies, for choosing whose to show
 export default function GamePicker({ games, selected, onSelect }) {
@@ -11,7 +12,7 @@ export default function GamePicker({ games, selected, onSelect }) {
           <button key={id} className="game-picker-option" aria-pressed={id === selected?.id} onClick={() => onSelect(id)}>
             <div className="game-picker-text">
               <p className="game-picker-title">{title}</p>
-              <p className="game-picker-progress" data-tone={completion === 100 ? 'success' : 'muted'}>
+              <p className="game-picker-progress" data-tone={completion === COMPLETE ? 'success' : 'muted'}>
                 {platform} · {completion}%{platinum ? ' 🏆' : ''}
               </p>
             </div>

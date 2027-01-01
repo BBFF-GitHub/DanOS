@@ -77,12 +77,11 @@ export function shuffle(items) {
 /** A topic's questions: the built-in ones with any edits, then the user's own, then challenges that suit a quiz */
 function getTopicQuestions(topicId, customQuestions) {
   const edits = customQuestions[`_overrides_${topicId}`] || {}
-  const toQuestion = ({ q, a, h, f }) => ({ question: q, answer: a, hint: h, fact: f })
   const builtIn = (QUESTION_BANK[topicId] || []).map((q, index) => (
-    { ...(edits[index] || toQuestion(q)), key: `built-in-${index}` }
+    { ...(edits[index] || q), key: `built-in-${index}` }
   ))
   const custom = (customQuestions[topicId] || []).map((q, index) => ({ ...q, key: `custom-${index}` }))
-  const dual = (DUAL_QUESTIONS[topicId] || []).map((q, index) => ({ ...toQuestion(q), key: `dual-${index}` }))
+  const dual = (DUAL_QUESTIONS[topicId] || []).map((q, index) => ({ ...q, key: `dual-${index}` }))
 
   return [...builtIn, ...custom, ...dual].map(q => ({ ...q, topicId, key: `${topicId}-${q.key}` }))
 }
@@ -102,11 +101,11 @@ export function pickQuestion(topicId, usedKeys, customQuestions) {
 
 /** One of the user's own questions as a challenge. Ones from the standard form have no type, so need a typed answer. */
 function toChallenge(saved) {
-  const { type, question, q, answer, a, hint, h, fact, f, profile } = saved
+  const { type, profile } = saved
 
   if (type === 'player_profile') return { ...saved, profile: { shirts: [], clubs: [], achievements: [], ...profile } }
 
-  return type ? saved : { type: 'free', q: question ?? q, a: answer ?? a, h: hint ?? h, f: fact ?? f }
+  return type ? saved : { ...saved, type: 'free' }
 }
 
 /** Multiple-choice options after the right answer has changed from oldAnswer to newAnswer */
@@ -116,22 +115,22 @@ export function updateOptions(options, oldAnswer, newAnswer) {
 
 /** Puts an edited answer into a challenge. A podium that no longer has every name becomes a typed answer. */
 function withAnswer(challenge, answer) {
-  const { type, a, options, positions } = challenge
+  const { type, answer: oldAnswer, options, positions } = challenge
 
-  if (type === 'multi') return { ...challenge, a: answer, options: updateOptions(options, a, answer) }
-  if (type !== 'podium') return { ...challenge, a: answer }
+  if (type === 'multi') return { ...challenge, answer, options: updateOptions(options, oldAnswer, answer) }
+  if (type !== 'podium') return { ...challenge, answer }
 
   const names = answer.split('/').map(name => name.trim()).filter(Boolean)
 
-  return { ...challenge, ...(names.length === positions.length ? { positions: names } : { type: 'free', a: answer }) }
+  return { ...challenge, ...(names.length === positions.length ? { positions: names } : { type: 'free', answer }) }
 }
 
 /** A built-in challenge with the user's edit, if there is one. Edits only have the fields that their form does. */
 function applyEdit(challenge, edit) {
   if (!edit) return challenge
 
-  const { question, answer, hint, fact, ...others } = edit
-  const edited = { ...challenge, ...others, q: question ?? challenge.q, h: hint ?? challenge.h, f: fact ?? challenge.f }
+  const { answer, ...others } = edit
+  const edited = { ...challenge, ...others }
 
   return answer ? withAnswer(edited, answer.trim()) : edited
 }

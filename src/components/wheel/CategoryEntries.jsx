@@ -2,8 +2,8 @@
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 
 // Internal Components
-import Btn from '../Btn'
 import { addEntryKeys } from '../../utils/wheelCategories'
+import Btn from '../Btn'
 
 function EntryForm({ text, onChange, onSave, onCancel }) {
   return (

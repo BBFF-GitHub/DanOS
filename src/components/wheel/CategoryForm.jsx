@@ -1,7 +1,7 @@
 // Internal Components
 import Btn from '../Btn'
-import { getColourCode } from '../../utils/wheelCategories'
 import EmojiPicker from './EmojiPicker'
+import { getColourCode } from '../../utils/wheelCategories'
 
 function ColourField({ colour, onChange }) {
   const code = getColourCode(colour)

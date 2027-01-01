@@ -23,7 +23,7 @@ export default function ChallengeAnswer({ game: { challenge, answer, isCorrect, 
   if (challenge.type === 'multi') {
     return (
       <OptionButtons
-        options={challenge.options} correct={challenge.a} selected={answer} isAnswered={isCorrect !== null}
+        options={challenge.options} correct={challenge.answer} selected={answer} isAnswered={isCorrect !== null}
         onSelect={setAnswer}
       />
     )

@@ -22,7 +22,7 @@ Port: http://localhost:5959
 # External Modules
 from datetime import datetime
 from http.server import HTTPServer, BaseHTTPRequestHandler
-import csv, http.client, io, json, re, traceback, urllib.error, urllib.request, urllib.parse
+import csv, http.client, io, re, traceback, urllib.error, urllib.request, urllib.parse
 
 # Internal Modules
 from server_utils import error_response, json_response, parse_json_object, preflight_response, read_request_body
@@ -199,7 +199,7 @@ def parse_mygrounds_csv(text):
         ground = normalise_ground(ground_raw)
 
         game = {
-            'id': f"mg_{abs(hash(str(r)))}",
+            'id': f"mg_{abs(hash(str(result)))}",
             'date': parse_date(result.get('date','')),
             'home': result.get('home','') or result.get('home team',''),
             'away': result.get('away','') or result.get('away team',''),
@@ -238,52 +238,64 @@ class MyGroundsRedirectHandler(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+def fetch_profile(url):
+    request = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+    opener = urllib.request.build_opener(MyGroundsRedirectHandler)
+
+    with opener.open(request, timeout=10) as response:
+        return response.read(MAX_PROFILE_BYTES).decode('utf-8', errors='replace')
+
+
+def strip_tags(html):
+    return re.sub(r'<[^>]+>', '', html).strip()
+
+
+def read_row_ground(row):
+    """Return the ground in a table row, or None if there isn't one. The last date and the last long text are used."""
+    cells = [strip_tags(cell) for cell in re.findall(r'<td[^>]*>(.*?)</td>', row, re.DOTALL)]
+    cells = [cell for cell in cells if cell]
+    date = ''
+    ground = ''
+
+    if len(cells) < 2: return None
+
+    for cell in cells:
+        if re.match(r'\d{1,2}[/\-]\d{1,2}[/\-]\d{2,4}', cell):
+            date = cell
+        elif len(cell) > 5 and not cell.isdigit():
+            ground = cell
+
+    return {'ground': normalise_ground(ground), 'date': parse_date(date), 'raw': cells} if ground else None
+
+
+def read_table_grounds(html):
+    grounds = [read_row_ground(row) for row in re.findall(r'<tr[^>]*>.*?</tr>', html, re.DOTALL)]
+
+    return [ground for ground in grounds if ground]
+
+
+def read_list_grounds(html):
+    items = re.findall(r'<li[^>]*class="[^"]*ground[^"]*"[^>]*>(.*?)</li>', html, re.DOTALL)
+    names = [strip_tags(item) for item in items]
+
+    return [{'ground': normalise_ground(name), 'date': '', 'raw': name} for name in names if name]
+
+
 def scrape_profile(url):
     """
-    Attempt to scrape a public My Grounds profile page.
-    Returns list of {ground, club, date} dicts.
+    Read the grounds from a public My Grounds profile page, which lists them in a table or a list.
+    Returns a list of {ground, date, raw} dicts and no error, or None and what went wrong.
     """
     try:
-        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-        opener = urllib.request.build_opener(MyGroundsRedirectHandler)
-        with opener.open(req, timeout=10) as r:
-            html = r.read(MAX_PROFILE_BYTES).decode('utf-8', errors='replace')
+        html = fetch_profile(url)
     except (OSError, http.client.HTTPException):  # OSError covers URLError and timeouts
         traceback.print_exc()
         return None, 'Could not fetch the profile from My Grounds. Check the address, and that the profile is public.'
 
-    # My Grounds profile pages list grounds in a table or list
-    # Extract ground names using simple regex patterns
-    grounds = []
-
-    # Pattern 1: table rows with ground/club data
-    rows = re.findall(r'<tr[^>]*>.*?</tr>', html, re.DOTALL)
-    for row in rows:
-        cells = re.findall(r'<td[^>]*>(.*?)</td>', row, re.DOTALL)
-        cells = [re.sub(r'<[^>]+>','',c).strip() for c in cells]
-        cells = [c for c in cells if c]
-        if len(cells) >= 2:
-            # Try to find date-like cell and ground-like cell
-            date_cell = ''
-            ground_cell = ''
-            for c in cells:
-                if re.match(r'\d{1,2}[/\-]\d{1,2}[/\-]\d{2,4}', c):
-                    date_cell = c
-                elif len(c) > 5 and not c.isdigit():
-                    ground_cell = c
-            if ground_cell:
-                grounds.append({'ground': normalise_ground(ground_cell), 'date': parse_date(date_cell), 'raw': cells})
-
-    # Pattern 2: list items
-    if not grounds:
-        items = re.findall(r'<li[^>]*class="[^"]*ground[^"]*"[^>]*>(.*?)</li>', html, re.DOTALL)
-        for item in items:
-            text = re.sub(r'<[^>]+>','',item).strip()
-            if text:
-                grounds.append({'ground': normalise_ground(text), 'date': '', 'raw': text})
+    grounds = read_table_grounds(html) or read_list_grounds(html)
 
     if not grounds:
-        return None, "Could not find any grounds data in the profile page. Try the CSV export method instead."
+        return None, 'Could not find any grounds data in the profile page. Try the CSV export method instead.'
 
     return grounds, None
 

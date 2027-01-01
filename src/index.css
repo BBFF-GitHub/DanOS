@@ -516,7 +516,8 @@
   font-size: 12px;
 }
 
-.account-heading {
+.account-heading,
+.journal-entry-heading {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -685,7 +686,9 @@
   color: var(--activity-colour, var(--accent-text));
 }
 
-.activity-filters {
+.activity-filters,
+.coaching-filters,
+.pick-me-up-filters {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1246,7 +1249,9 @@
   min-width: 0;
 }
 
-.calendar-list-title {
+.calendar-list-title,
+.quiz-attempt-title,
+.wheel-history-entry {
   overflow: hidden;
   font-size: 12px;
   font-weight: 500;
@@ -1623,7 +1628,9 @@
 
 .club-filters,
 .game-filters,
-.pantry-filters {
+.pantry-filters,
+.question-toolbar,
+.transaction-filters {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1712,7 +1719,8 @@
   gap: 8px;
 }
 
-.club-fixtures-header {
+.club-fixtures-header,
+.shopping-list-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1825,7 +1833,9 @@
   color: var(--text-secondary);
 }
 
-.club-game-heading {
+.club-game-heading,
+.game-summary-trophies,
+.strava-buttons {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1872,7 +1882,11 @@
   gap: 8px;
 }
 
-.club-games-header {
+.club-games-header,
+.finance-intro,
+.generator-dialog-header,
+.import-dialog-header,
+.share-dialog-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2011,7 +2025,8 @@
   gap: 4px;
 }
 
-.club-list-header {
+.club-list-header,
+.model-filters {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2234,7 +2249,8 @@
 }
 
 .club-summary-dot,
-.club-tile-dot {
+.club-tile-dot,
+.connections-dot {
   flex-shrink: 0;
   width: 8px;
   height: 8px;
@@ -2440,15 +2456,6 @@
   cursor: pointer;
 }
 
-.coaching-filters,
-.pick-me-up-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 16px;
-}
-
 .coaching-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -2468,13 +2475,6 @@
   gap: 8px;
   padding: 8px 14px;
   font-size: 13px;
-}
-
-.connections-dot {
-  flex-shrink: 0;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
 }
 
 .connections-line,
@@ -2785,7 +2785,9 @@
   background: var(--accent-soft);
 }
 
-.exercise-muscle {
+.exercise-muscle,
+.project-tag,
+.qualification-category {
   padding: 2px 8px;
   border-radius: var(--radius);
   background: var(--bg-badge);
@@ -2866,7 +2868,8 @@
   font-size: 12px;
 }
 
-.finance-figure-label {
+.finance-figure-label,
+.game-picker-heading {
   margin-bottom: 8px;
   color: var(--text-muted);
   font-size: 11px;
@@ -2919,13 +2922,6 @@
   font-weight: 600;
 }
 
-.finance-intro {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-
 .finance-intro-text {
   color: var(--text-secondary);
   font-size: 13px;
@@ -2941,7 +2937,8 @@
   grid-template-columns: 1fr 1fr;
 }
 
-.finance-recent-header {
+.finance-recent-header,
+.import-preview-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3014,6 +3011,10 @@
 }
 
 .game-action,
+.model-action,
+.reno-project-delete,
+.tile-action,
+.transaction-delete,
 .trophy-action {
   padding: 2px;
   border: none;
@@ -3061,7 +3062,8 @@
 }
 
 .game-completions-heading,
-.psn-guide-heading {
+.psn-guide-heading,
+.quiz-step-heading {
   margin-bottom: 14px;
   font-family: var(--font-display);
   font-size: 15px;
@@ -3148,15 +3150,6 @@
 
 .game-picker {
   padding: 12px;
-}
-
-.game-picker-heading {
-  margin-bottom: 8px;
-  color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .game-picker-list {
@@ -3297,13 +3290,6 @@
 .game-summary-total {
   color: var(--text-muted);
   font-size: 12px;
-}
-
-.game-summary-trophies {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
 }
 
 .game-title {
@@ -3463,15 +3449,6 @@
   gap: 8px;
 }
 
-.generator-dialog-header,
-.import-dialog-header,
-.share-dialog-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-
 .generator-dialog-title {
   font-family: var(--font-display);
   font-size: 16px;
@@ -3485,30 +3462,6 @@
 }
 
 /* Page grids */
-.grid-2col {
-  grid-template-columns: 1fr 1fr;
-}
-
-.grid-2col,
-.grid-3col,
-.grid-sidebar-left,
-.grid-sidebar-right {
-  display: grid;
-  gap: 18px;
-}
-
-.grid-3col {
-  grid-template-columns: 1fr 1fr 1fr;
-}
-
-.grid-sidebar-left {
-  grid-template-columns: 260px 1fr;
-}
-
-.grid-sidebar-right {
-  grid-template-columns: 1fr 300px;
-}
-
 .grid-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -3802,7 +3755,8 @@
   font-size: 11px;
 }
 
-.import-mapping-columns {
+.import-mapping-columns,
+.muscle-groups {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -3819,7 +3773,8 @@
   gap: 10px;
 }
 
-.import-mapping-fields {
+.import-mapping-fields,
+.podium {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -3894,13 +3849,6 @@
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.import-preview-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
 }
 
 .import-preview-list {
@@ -4076,13 +4024,6 @@
 .journal-entry-emoji {
   flex-shrink: 0;
   font-size: 28px;
-}
-
-.journal-entry-heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 3px;
 }
 
 .journal-entry-preview {
@@ -4414,7 +4355,9 @@
   margin-top: 20px;
 }
 
-.landing-settings-close {
+.landing-settings-close,
+.reno-task-action,
+.reno-task-toggle {
   border: none;
   background: none;
   color: var(--text-muted);
@@ -4431,7 +4374,8 @@
   gap: 14px;
 }
 
-.landing-settings-header {
+.landing-settings-header,
+.psn-dialog-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -4488,17 +4432,6 @@
   max-width: var(--content-max);
 }
 
-.model-action,
-.reno-project-delete,
-.tile-action,
-.transaction-delete {
-  padding: 2px;
-  border: none;
-  background: none;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
 /* F1 Models page */
 .model-actions {
   padding: 7px 8px;
@@ -4534,7 +4467,8 @@
   gap: 10px;
 }
 
-.model-chart-title {
+.model-chart-title,
+.quiz-stats-heading {
   margin-bottom: 12px;
   font-family: var(--font-display);
   font-size: 14px;
@@ -4579,14 +4513,6 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-}
-
-.model-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
 }
 
 .model-filters-count {
@@ -4720,13 +4646,6 @@
   font-weight: 600;
 }
 
-.muscle-groups {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 16px;
-}
-
 /* The buttons that switch between a page's sections */
 .page-tabs {
   display: flex;
@@ -4760,7 +4679,8 @@
   width: 140px;
 }
 
-.pantry-form-fields {
+.pantry-form-fields,
+.strava-setup-fields {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -5295,13 +5215,6 @@
   margin-bottom: 14px;
 }
 
-.podium {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-
 .podium .answer-input {
   padding: 8px 12px;
   font-size: 14px;
@@ -5421,14 +5334,6 @@
   font-size: 11px;
 }
 
-.project-tag {
-  padding: 2px 8px;
-  border-radius: var(--radius);
-  background: var(--bg-badge);
-  color: var(--text-secondary);
-  font-size: 11px;
-}
-
 .project-tags {
   display: flex;
   flex-wrap: wrap;
@@ -5455,13 +5360,6 @@
 .psn-alert-icon {
   flex-shrink: 0;
   margin-top: 1px;
-}
-
-.psn-dialog-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
 }
 
 .psn-done {
@@ -5671,14 +5569,6 @@
   gap: 4px;
 }
 
-.qualification-category {
-  padding: 2px 8px;
-  border-radius: var(--radius);
-  background: var(--bg-badge);
-  color: var(--text-secondary);
-  font-size: 11px;
-}
-
 .qualification-form-buttons {
   display: flex;
   gap: 8px;
@@ -5809,10 +5699,6 @@
   background: var(--bg-card);
 }
 
-.question-action {
-  padding: 3px;
-}
-
 .question-action.question-delete {
   color: var(--danger-text);
 }
@@ -5821,6 +5707,10 @@
   display: flex;
   flex-shrink: 0;
   gap: 4px;
+}
+
+.question-actions .question-action {
+  padding: 3px;
 }
 
 .question-answer {
@@ -5953,14 +5843,6 @@
   font-weight: 500;
 }
 
-.question-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-
 .question-toolbar-edits {
   color: var(--warning);
   font-size: 12px;
@@ -6053,14 +5935,6 @@
 .quiz-attempt-text {
   flex: 1;
   min-width: 0;
-}
-
-.quiz-attempt-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-  font-weight: 500;
 }
 
 .quiz-attempts {
@@ -6291,22 +6165,8 @@
   font-size: 13px;
 }
 
-.quiz-stats-heading {
-  margin-bottom: 12px;
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 600;
-}
-
 .quiz-step {
   margin-bottom: 16px;
-}
-
-.quiz-step-heading {
-  margin-bottom: 14px;
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 600;
 }
 
 .quiz-topic-stats {
@@ -6513,14 +6373,6 @@
   padding: 6px 8px;
   border-radius: var(--radius-sm);
   background: var(--bg-input);
-}
-
-.reno-task-action,
-.reno-task-toggle {
-  border: none;
-  background: none;
-  color: var(--text-muted);
-  cursor: pointer;
 }
 
 .reno-task-action {
@@ -6784,15 +6636,6 @@
   text-align: center;
 }
 
-.shopping-list-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
 .shopping-list-summary {
   margin-top: 2px;
   color: var(--text-muted);
@@ -7026,13 +6869,6 @@
   margin-bottom: 20px;
 }
 
-.strava-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
 .strava-header {
   display: flex;
   flex-wrap: wrap;
@@ -7064,13 +6900,6 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg-input);
-}
-
-.strava-setup-fields {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 8px;
 }
 
 .strava-setup-heading {
@@ -7570,14 +7399,6 @@ button.tile-row {
 .transaction-detail {
   color: var(--text-muted);
   font-size: 11px;
-}
-
-.transaction-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 14px;
 }
 
 .transaction-filters-account {
@@ -8226,14 +8047,6 @@ button.tile-row {
   font-size: 11px;
 }
 
-.wheel-history-entry {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-  font-weight: 500;
-}
-
 .wheel-history-latest {
   padding: 2px 6px;
   border-radius: var(--radius);
@@ -8476,12 +8289,6 @@ button.tile-row {
   }
 }
 
-@media (max-width: 1200px) {
-  .grid-3col {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
 @media (max-width: 1100px) {
   :root {
     --sidebar-width: 200px;
@@ -8489,15 +8296,6 @@ button.tile-row {
 
   .main-content {
     padding: 20px 24px;
-  }
-}
-
-@media (max-width: 900px) {
-  .grid-2col,
-  .grid-3col,
-  .grid-sidebar-left,
-  .grid-sidebar-right {
-    grid-template-columns: 1fr;
   }
 }
 

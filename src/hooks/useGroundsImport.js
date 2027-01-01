@@ -12,8 +12,8 @@ function getImportedMessage(gameCount, groundCount) {
   return `✅ Imported ${gameCount} new games${grounds}.`
 }
 
-// Takes an export from the myGrounds app from text to games. serverState is 'checking', 'running' or 'offline', and
-// preview has each game with the club whose ground it was at, if it's one of the clubs.
+/** Takes an export from the myGrounds app from text to games. serverState is 'checking', 'running' or 'offline', and
+ * preview has each game with the club whose ground it was at, if it's one of the clubs. */
 export function useGroundsImport({ visited, games, findClub, importGames }) {
   const [serverState, setServerState] = useState('checking')
   const [text, setText] = useState('')

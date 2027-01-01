@@ -1,5 +1,5 @@
-// External Components
-import { useMemo, useState } from 'react'
+// Internal Components
+import { usePagedFilters } from './usePagedFilters'
 
 const PAGE_SIZE = 50
 
@@ -20,21 +20,12 @@ function filterTransactions(transactions, { search, category, account, from, to 
 
 // Searches and filters the transactions, newest first, a page at a time.
 export function useTransactionFilters(transactions) {
-  const [filters, setFilters] = useState(NO_FILTERS)
-  const [page, setPage] = useState(1)
-  const matches = useMemo(() => filterTransactions(transactions, filters), [transactions, filters])
-
-  function update(changes) {
-    setFilters(prev => ({ ...prev, ...changes }))
-    setPage(1)
-  }
+  const pagedFilters = usePagedFilters(transactions, filterTransactions, NO_FILTERS, PAGE_SIZE)
+  const { filters, update } = pagedFilters
 
   return {
-    filters, update, page, setPage,
+    ...pagedFilters,
     clear: () => update(NO_FILTERS),
     isFiltered: Object.keys(NO_FILTERS).some(name => filters[name] !== NO_FILTERS[name]),
-    matchCount: matches.length,
-    pageCount: Math.ceil(matches.length / PAGE_SIZE),
-    shown: matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
   }
 }

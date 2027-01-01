@@ -20,12 +20,14 @@ function ChallengeCard({ game }) {
       <div className="quiz-question-topic">
         <span className="quiz-question-emoji">{topic.emoji}</span><span>{CHALLENGE_PROMPTS[challenge.type]}</span>
       </div>
-      {challenge.q && <p className="challenge-question">{challenge.q}</p>}
+      {challenge.question && <p className="challenge-question">{challenge.question}</p>}
       {challenge.profile && <PlayerProfile profile={challenge.profile} />}
       {challenge.lineup && <Formation challenge={challenge} />}
       <ChallengeAnswer game={game} />
-      {!isAnswered && challenge.h && <p className="challenge-hint">💡 {challenge.h}</p>}
-      {isAnswered && <AnswerFeedback isCorrect={isCorrect} label="Answer:" answer={challenge.a} fact={challenge.f} />}
+      {!isAnswered && challenge.hint && <p className="challenge-hint">💡 {challenge.hint}</p>}
+      {isAnswered && (
+        <AnswerFeedback isCorrect={isCorrect} label="Answer:" answer={challenge.answer} fact={challenge.fact} />
+      )}
       <div className="challenge-buttons">
         {isAnswered ? (
           <>

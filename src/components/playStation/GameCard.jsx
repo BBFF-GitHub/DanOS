@@ -2,10 +2,9 @@
 import { Pencil, Trash2 } from 'lucide-react'
 
 // Internal Components
-import { TROPHY_TYPES } from '../../utils/trophies'
+import { COMPLETE, TROPHY_TYPES } from '../../utils/trophies'
 
 const HALFWAY = 50
-const COMPLETE = 100
 
 function getTone(completion) {
   if (completion === COMPLETE) return 'success'

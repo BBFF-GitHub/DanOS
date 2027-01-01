@@ -40,15 +40,13 @@ except ImportError:
 
 
 # Global Variables
-# ── Date patterns banks commonly use ──────────────────────────────
 DATE_PATTERNS = [
-    (r'(\d{1,2})[/\-](\d{1,2})[/\-](\d{2,4})', 'dmy'),                     # 01/03/2025 or 01-03-25
+    (r'(\d{1,2})[/\-](\d{1,2})[/\-](\d{2,4})', 'dmy'),  # 01/03/2025 or 01-03-25
     (r'(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{2,4})', 'dmonthy'),  # 01 Mar 2025
-    (r'(\d{4})-(\d{2})-(\d{2})', 'ymd'),                                  # 2025-03-01
+    (r'(\d{4})-(\d{2})-(\d{2})', 'ymd')  # 2025-03-01
 ]
-MONTHS = {
-    'jan':1,'feb':2,'mar':3,'apr':4,'may':5,'jun':6,
-    'jul':7,'aug':8,'sep':9,'oct':10,'nov':11,'dec':12
+MONTHS = { 'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'may': 5, 'jun': 6,
+    'jul': 7, 'aug': 8, 'sep': 9, 'oct': 10, 'nov': 11, 'dec': 12
 }
 # Amount pattern: optional minus, optional £, digits with optional comma/decimal
 AMOUNT_PATTERN = re.compile(r'-?£?\s?-?\d[\d,]*\.\d{2}')
@@ -60,6 +58,9 @@ SKIP_KEYWORDS = [
 ]
 # Words that mark a table column as the description
 DESCRIPTION_KEYWORDS = ['description', 'detail', 'narrative', 'payee', 'transaction']
+NO_DESCRIPTION = '(no description)'
+MIN_TABLE_TRANSACTIONS = 2  # with fewer than this from the tables, the text is read line by line instead
+MAX_SKIPPED_SHOWN = 15  # lines listed by --debug
 
 
 def parse_date(text):
@@ -99,8 +100,8 @@ def extract_amounts(text):
 
 
 def looks_like_skip_line(text):
-    low = text.lower()
-    return any(k in low for k in SKIP_KEYWORDS)
+    lower_text = text.lower()
+    return any(k in lower_text for k in SKIP_KEYWORDS)
 
 
 def choose_transaction_amount(amounts):
@@ -144,13 +145,13 @@ def extract_transactions_from_text(full_text, debug=False):
 
         rows.append({
             'date': date_str,
-            'description': desc or '(no description)',
+            'description': desc or NO_DESCRIPTION,
             'amount': choose_transaction_amount(amounts),
         })
 
     if debug and skipped:
         print(f"\n[DEBUG] {len(skipped)} lines had a date but no amount detected:")
-        for s in skipped[:15]:
+        for s in skipped[:MAX_SKIPPED_SHOWN]:
             print(f"    {s}")
 
     return rows
@@ -205,7 +206,7 @@ def read_table_row(row, columns):
     if amount is None or (amount == 0 and not desc):
         return None
 
-    return {'date': date_str, 'description': desc or '(no description)', 'amount': amount}
+    return {'date': date_str, 'description': desc or NO_DESCRIPTION, 'amount': amount}
 
 
 def read_table(table):
@@ -263,7 +264,7 @@ def convert(pdf_path, csv_path, debug=False):
         transactions = extract_transactions_from_tables(pdf, debug=debug)
 
         # Strategy 2: fallback to line-by-line text heuristics
-        if len(transactions) < 2:
+        if len(transactions) < MIN_TABLE_TRANSACTIONS:
             print("  Table extraction found little/nothing — trying text-based extraction...")
             full_text = "\n".join(page.extract_text() or "" for page in pdf.pages)
             transactions = extract_transactions_from_text(full_text, debug=debug)
