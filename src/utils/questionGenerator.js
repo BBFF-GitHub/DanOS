@@ -1,6 +1,7 @@
 // Internal Components
 import { claudeMessage } from './claudeApi'
-import { isChallengeTopic, toCustomQuestion } from './quizQuestions'
+import { isChallengeTopic } from './quiz'
+import { toCustomQuestion } from './quizQuestions'
 
 /** Enough for three full line-ups, which are the longest replies */
 const MAX_TOKENS = 4000

@@ -3,10 +3,10 @@ import { useMemo, useState } from 'react'
 
 // Internal Components
 import {
-  editCustomQuestion, EMPTY_QUESTION, getEditsKey, getFormKind, isQuestionValid, listQuestions, QUESTION_FILTERS,
-  toCustomQuestion, toEdit, toQuestionForm,
+  editCustomQuestion, EMPTY_QUESTION, getFormKind, isQuestionValid, listQuestions, QUESTION_FILTERS, toCustomQuestion,
+  toEdit, toQuestionForm,
 } from '../utils/quizQuestions'
-import { QUESTION_TOPICS } from '../utils/quiz'
+import { getEditsKey, QUESTION_TOPICS } from '../utils/quiz'
 
 // The Manage page: which topic is showing, its questions, and the form for adding and editing them.
 export function useQuestionEditor(customQuestions, setCustomQuestions) {

@@ -1,9 +1,8 @@
 // Internal Components
-import { CHALLENGE_TOPICS, updateOptions } from './quiz'
 import { getChallengeBank } from '../quizChallenges'
+import { getEditsKey, isChallengeTopic, updateOptions } from './quiz'
 import { QUESTION_BANK } from '../quizData'
 
-const CHALLENGE_TOPIC_IDS = new Set(CHALLENGE_TOPICS.map(t => t.id))
 const DEFAULT_FORMATION = '4-4-2'
 
 /** Every field that any of the question forms has */
@@ -19,15 +18,6 @@ export const QUESTION_FILTERS = [
 ]
 
 // #region Listing
-export function isChallengeTopic(topicId) {
-  return CHALLENGE_TOPIC_IDS.has(topicId)
-}
-
-/** Where a topic's edits to its built-in questions are saved */
-export function getEditsKey(topicId) {
-  return `${isChallengeTopic(topicId) ? '_coverrides_' : '_overrides_'}${topicId}`
-}
-
 export function getQuestionBank(topicId) {
   return isChallengeTopic(topicId) ? getChallengeBank(topicId) : QUESTION_BANK[topicId] || []
 }

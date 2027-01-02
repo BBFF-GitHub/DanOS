@@ -2,6 +2,7 @@
 import { useState } from 'react'
 
 // Internal Components
+import { F1_YEAR_KEY } from '../utils/wheelRedirects'
 import { openF1Tracker } from '../utils/f1Tracker'
 
 /** The page on show, and how to change it. */
@@ -17,9 +18,9 @@ export function usePageNavigation() {
       return
     }
 
-    const year = sessionStorage.getItem('f1Year')
+    const year = sessionStorage.getItem(F1_YEAR_KEY)
 
-    sessionStorage.removeItem('f1Year')
+    sessionStorage.removeItem(F1_YEAR_KEY)
     openF1Tracker(year)
   }
 

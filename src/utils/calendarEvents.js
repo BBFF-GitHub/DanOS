@@ -46,8 +46,9 @@ export function isRecurring(event) {
 export function formatOrdinal(number) {
   const suffixes = ['th', 'st', 'nd', 'rd']
   const lastTwoDigits = number % 100
+  const suffix = suffixes[(lastTwoDigits - 20) % 10] || suffixes[lastTwoDigits] || suffixes[0]
 
-  return number + (suffixes[(lastTwoDigits - 20) % 10] || suffixes[lastTwoDigits] || suffixes[0])
+  return `${number}${suffix}`
 }
 
 export function getNextBirthday(event) {
@@ -204,13 +205,7 @@ function getNextOccurrence(event, today) {
   return event.recurrenceEnd && date > new Date(event.recurrenceEnd) ? null : date
 }
 
-function getUpcomingBirthdays(events) {
-  return events
-    .filter(e => e.type === 'birthday' && getNextBirthday(e).daysUntil <= UPCOMING_DAYS)
-    .sort((a, b) => getNextBirthday(a).daysUntil - getNextBirthday(b).daysUntil)
-}
-
-/** Events of one type from today on. Repeating ones get the date of their next repeat. */
+/** The next few events of one type. Repeating ones get the date of their next repeat. */
 function getUpcomingEvents(events, type) {
   const today = getStartOfToday()
   const lastDate = new Date(today)
@@ -227,6 +222,7 @@ function getUpcomingEvents(events, type) {
     .map(e => isRecurring(e) ? { ...e, date: getNextOccurrence(e, today) } : e)
     .filter(e => e.date && isUpcoming(e))
     .sort((a, b) => new Date(a.date) - new Date(b.date))
+    .slice(0, MAX_UPCOMING_PER_TYPE)
 }
 
 function addNextDate(event, today) {
@@ -255,12 +251,12 @@ export function getNextBirthdays(events, { maxItems, daysAhead }) {
   return getNextEvents(birthdays, birthdays.length).filter(e => e.daysUntil <= daysAhead).slice(0, maxItems)
 }
 
-/** The next few events of each type. */
+/** The next few events of each type. Birthdays get the same extras as getNextBirthdays. */
 export function getUpcomingByType(events) {
-  return Object.fromEntries(EVENT_TYPES.map(({ value }) => {
-    const upcoming = value === 'birthday' ? getUpcomingBirthdays(events) : getUpcomingEvents(events, value)
+  const birthdays = getNextBirthdays(events, { maxItems: MAX_UPCOMING_PER_TYPE, daysAhead: UPCOMING_DAYS })
 
-    return [value, upcoming.slice(0, MAX_UPCOMING_PER_TYPE)]
-  }))
+  return Object.fromEntries(EVENT_TYPES.map(({ value }) => (
+    [value, value === 'birthday' ? birthdays : getUpcomingEvents(events, value)]
+  )))
 }
 // #endregion

@@ -1,7 +1,7 @@
 // Internal Components
 import Card from '../Card'
-import { formatHolidayRange, formatOrdinal, formatTime, getBirthdayCountdown, getNextBirthday } from '../../utils/calendarEvents'
-import { MS_PER_DAY } from '../../utils/dates'
+import { formatHolidayRange, formatOrdinal, formatTime, getBirthdayCountdown } from '../../utils/calendarEvents'
+import { getStartOfDay, getStartOfToday, MS_PER_DAY } from '../../utils/dates'
 
 // Global Variables
 const BIRTHDAY_SOON_DAYS = 7
@@ -18,14 +18,12 @@ function describeWhen(event, daysUntil) {
   return `In ${daysUntil} days${time}`
 }
 
-function UpcomingBirthday({ event }) {
-  const { daysUntil, turningAge } = getNextBirthday(event)
-
+function UpcomingBirthday({ event: { title, daysUntil, turningAge } }) {
   return (
     <div className="upcoming-item upcoming-birthday">
       <div className="upcoming-date"><div className="upcoming-day">{formatOrdinal(turningAge)}</div></div>
       <div className="upcoming-text">
-        <p className="upcoming-title">{event.title}</p>
+        <p className="upcoming-title">{title}</p>
         <p className={`upcoming-when ${daysUntil <= BIRTHDAY_SOON_DAYS ? 'is-soon' : ''}`}>
           {getBirthdayCountdown(daysUntil, `In ${daysUntil} days`)}
         </p>
@@ -36,7 +34,7 @@ function UpcomingBirthday({ event }) {
 
 function UpcomingEvent({ event }) {
   const date = new Date(event.date)
-  const daysUntil = Math.round((date - new Date()) / MS_PER_DAY)
+  const daysUntil = Math.round((getStartOfDay(date) - getStartOfToday()) / MS_PER_DAY)
 
   return (
     <div className="upcoming-item">
@@ -52,7 +50,7 @@ function UpcomingEvent({ event }) {
   )
 }
 
-// The next few events of one type. Shows nothing if there aren't any.
+// The next few events of one type, from getUpcomingByType. Shows nothing if there aren't any.
 export default function UpcomingCard({ label, emoji, events }) {
   if (events.length === 0) return null
 

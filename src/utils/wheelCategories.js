@@ -1,6 +1,6 @@
 export const DEFAULT_COLOUR = 'var(--bt-series-5)'
 
-/** The wheel's categories until any of them are changed */
+// The wheel's categories until any of them are changed 
 export const DEFAULT_CATEGORIES = [
   {
     id: 1, name: 'Workouts & Gym', emoji: '🏋️', colour: 'var(--bt-series-9)',
@@ -79,19 +79,19 @@ const COLOURS_BY_OLD_CODE = {
   '#4f6ef7': 'var(--bt-series-5)',
 }
 
-/** A category's colour, however it was saved. Ones chosen with the colour picker are codes that aren't in the palette. */
+// A category's colour, how it was saved. Ones chosen with the colour picker are codes that aren't in the palette.
 export function getCategoryColour({ colour, color: oldCode }) {
   return colour || COLOURS_BY_OLD_CODE[oldCode] || oldCode || DEFAULT_COLOUR
 }
 
-/** The code for a colour, as it looks in the current theme. The browser's colour picker only takes codes. */
+// The code for a colour, as it looks in the current theme. The browser's colour picker only takes codes.
 export function getColourCode(colour) {
   const variable = colour.match(/^var\((.+)\)$/)?.[1]
 
   return variable ? getComputedStyle(document.documentElement).getPropertyValue(variable).trim() : colour
 }
 
-/** Gives each entry a key. The same text can be in the list more than once, so repeats are numbered. */
+// Gives each entry a key. The same text can be in the list more than once, so repeats are numbered.
 export function addEntryKeys(entries) {
   const counts = new Map()
 

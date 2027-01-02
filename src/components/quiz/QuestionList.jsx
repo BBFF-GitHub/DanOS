@@ -3,7 +3,7 @@ import { Pencil, Trash2 } from 'lucide-react'
 
 // Internal Components
 import Card from '../Card'
-import { isChallengeTopic } from '../../utils/quizQuestions'
+import { isChallengeTopic } from '../../utils/quiz'
 
 function DualButton({ isDual, onToggle }) {
   return (

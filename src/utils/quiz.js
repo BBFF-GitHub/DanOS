@@ -29,6 +29,8 @@ export const QUESTION_TOPICS = QUIZ_TOPICS.filter(t => t.id !== MIXED_TOPIC_ID)
 
 export const CHALLENGE_TOPICS = getChallengeTopics()
 
+const CHALLENGE_TOPIC_IDS = new Set(CHALLENGE_TOPICS.map(t => t.id))
+
 const TOPICS_BY_ID = new Map([...QUIZ_TOPICS, ...CHALLENGE_TOPICS].map(t => [t.id, t]))
 
 export const MODES = [
@@ -47,6 +49,15 @@ export const TOTAL_QUESTIONS = QUESTION_TOPICS.reduce((total, t) => total + getB
 // #region Topics
 export function getTopic(id) {
   return TOPICS_BY_ID.get(id)
+}
+
+export function isChallengeTopic(id) {
+  return CHALLENGE_TOPIC_IDS.has(id)
+}
+
+/** Where the edits to a topic's built-in questions are saved. Changing these would lose any that already are. */
+export function getEditsKey(topicId) {
+  return `${isChallengeTopic(topicId) ? '_coverrides_' : '_overrides_'}${topicId}`
 }
 
 /** How much there is to play in a topic, e.g. "46 questions" */
@@ -76,7 +87,7 @@ export function shuffle(items) {
 
 /** A topic's questions: the built-in ones with any edits, then the user's own, then challenges that suit a quiz */
 function getTopicQuestions(topicId, customQuestions) {
-  const edits = customQuestions[`_overrides_${topicId}`] || {}
+  const edits = customQuestions[getEditsKey(topicId)] || {}
   const builtIn = (QUESTION_BANK[topicId] || []).map((q, index) => (
     { ...(edits[index] || q), key: `built-in-${index}` }
   ))
@@ -89,9 +100,8 @@ function getTopicQuestions(topicId, customQuestions) {
 /** A random question that hasn't been used yet, or null if there are none left. usedKeys is a Set of question keys. */
 export function pickQuestion(topicId, usedKeys, customQuestions) {
   const topicIds = topicId === MIXED_TOPIC_ID ? QUESTION_TOPICS.map(t => t.id) : [topicId]
-  const shuffledIds = [...topicIds].sort(() => Math.random() - 0.5)
 
-  for (const id of shuffledIds) {
+  for (const id of shuffle(topicIds)) {
     const available = getTopicQuestions(id, customQuestions).filter(q => !usedKeys.has(q.key))
     if (available.length > 0) return pickRandom(available)
   }
@@ -137,7 +147,7 @@ function applyEdit(challenge, edit) {
 
 /** A topic's challenges: the built-in ones with any edits, then the user's own */
 export function getChallenges(topicId, customQuestions) {
-  const edits = customQuestions[`_coverrides_${topicId}`] || {}
+  const edits = customQuestions[getEditsKey(topicId)] || {}
   const builtIn = getChallengeBank(topicId).map((challenge, index) => applyEdit(challenge, edits[index]))
 
   return [...builtIn, ...(customQuestions[topicId] || []).map(toChallenge)]
@@ -236,10 +246,21 @@ export function getAttemptTotals(attempts) {
   }
 }
 
+/** The attempts at each of QUESTION_TOPICS, by topic id */
+function groupByTopic(attempts) {
+  const attemptsByTopic = new Map(QUESTION_TOPICS.map(t => [t.id, []]))
+
+  attempts.forEach(attempt => attemptsByTopic.get(attempt.topic)?.push(attempt))
+
+  return attemptsByTopic
+}
+
 /** Each topic that's been played, with its number of attempts, best score and overall score */
 export function getTopicStats(attempts) {
+  const attemptsByTopic = groupByTopic(attempts)
+
   return QUESTION_TOPICS.map(topic => {
-    const played = attempts.filter(a => a.topic === topic.id)
+    const played = attemptsByTopic.get(topic.id)
     const score = played.reduce((total, a) => total + a.score, 0)
     const questions = played.reduce((total, a) => total + a.total, 0)
 

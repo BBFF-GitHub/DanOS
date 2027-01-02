@@ -1,8 +1,8 @@
-/** What a filter is set to when it isn't narrowing anything down */
+// What a filter is set to when it isn't narrowing anything down
 export const ALL = 'All'
 
-// type is where an exercise can be done: gym, home or both. difficulty goes from 1 to 3. videoSearch is what to look
-// for on YouTube.
+/** type is where an exercise can be done: gym, home or both. difficulty goes from 1 to 3. videoSearch is what to look
+ * for on YouTube. */ 
 const EXERCISES = [
   // Chest
   {

@@ -1,4 +1,8 @@
-/** The pages that landing on an entry can open. Some can open at a year or a muscle group. */
+// Where a redirect's muscle group or year is left in sessionStorage, for the page it opens to pick up
+export const WORKOUT_GROUP_KEY = 'workoutGroup'
+export const F1_YEAR_KEY = 'f1Year'
+
+// The pages that landing on an entry can open. Some can open at a year or a muscle group.
 export const REDIRECT_PAGES = [
   { id: 'f1sim', label: '🏎️ BBFF F1 Tracker', hasYear: true },
   { id: 'workout', label: '🏋️ Workout Guide', hasGroup: true },
@@ -30,13 +34,13 @@ export function getRedirectPage(id) {
   return PAGES_BY_ID.get(id)
 }
 
-/** The parts of a redirect's name: its page, then its year or muscle group if it has one */
+// The parts of a redirect's name: its page, then its year or muscle group if it has one
 export function getRedirectParts({ page, params }) {
   return [getRedirectPage(page)?.label, params?.year, params?.group].filter(Boolean)
 }
 
-/** Leaves the year or muscle group where the page being opened looks for it */
+// Leaves the year or muscle group where the page being opened looks for it
 export function saveRedirectParams({ page, params }) {
-  if (page === 'workout' && params?.group) sessionStorage.setItem('workoutGroup', params.group)
-  if (page === 'f1sim' && params?.year) sessionStorage.setItem('f1Year', String(params.year))
+  if (page === 'workout' && params?.group) sessionStorage.setItem(WORKOUT_GROUP_KEY, params.group)
+  if (page === 'f1sim' && params?.year) sessionStorage.setItem(F1_YEAR_KEY, String(params.year))
 }
